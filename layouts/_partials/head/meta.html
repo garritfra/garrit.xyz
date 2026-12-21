@@ -1,16 +1,15 @@
-{{- $siteTitle := cond .IsHome site.Title (.Params.siteTitle | default site.Params.defaultSiteTitle) }}
 {{- $title := partial "page-title.html" . }}
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ with $title }}{{ . }} | {{ end }}{{ $siteTitle }}</title>
+<title>{{ with $title }}{{ . }} | {{ end }}{{ site.Title }}</title>
 <meta name="description" content="{{ partial "page-description.html" . }}">
 <meta name="author" content="{{ site.Copyright }}">
 {{- $url := partial "url.html" (dict "page" . "absolute" true) }}
 <link rel="canonical" href="{{ $url }}">
 
-<meta property="og:site_name" content="{{ $siteTitle }}">
-<meta property="og:title" content="{{ $title | default $siteTitle }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title | default site.Title }}">
 <meta property="og:description" content="{{ partial "page-description.html" . }}">
 <meta property="og:url" content="{{ $url }}">
 {{- if and .IsPage (eq .Section "posts") }}

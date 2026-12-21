@@ -88,15 +88,8 @@ disable = true
 [cascade.target]
 path = '/posts/_*'
 
-[[cascade]]
-[cascade.params]
-siteTitle = "Garrit's Notes"
-[cascade.target]
-path = '{/posts,/posts/**,/tags,/tags/**}'
-
 [params]
-description = 'Generalist software developer writing about scalable infrastructure, fullstack development and DevOps practices.'
-defaultSiteTitle = "Garrit's Site"
+description = 'Garrit Franke is a product engineer working across the stack, from infrastructure to AI agents. Guides, notes and opinions since 2018.'
 email = 'garrit@slashdev.space'
 repo = 'https://github.com/garritfra/garrit.xyz'
 editURL = 'https://github.com/garritfra/garrit.xyz/edit/main/content/'
@@ -130,18 +123,18 @@ name = 'Blog'
 pageRef = '/posts'
 weight = 10
 [[menus.main]]
+name = 'CV'
+pageRef = '/cv'
+weight = 20
+[[menus.main]]
 name = 'Contact'
 pageRef = '/contact'
-weight = 20
+weight = 30
 [[menus.main]]
 name = 'More'
 pageRef = '/links'
-weight = 30
+weight = 40
 
-[[menus.links]]
-name = 'RSS Feed'
-url = '/rss.xml'
-weight = 10
 [[menus.links]]
 name = 'Todo List'
 pageRef = '/todo'
@@ -164,7 +157,7 @@ pageRef = '/ctf'
 weight = 60
 
 [[menus.elsewhere]]
-name = 'Github'
+name = 'GitHub'
 url = 'https://github.com/garritfra'
 weight = 10
 [menus.elsewhere.params]
@@ -174,14 +167,14 @@ name = 'LinkedIn'
 url = 'https://www.linkedin.com/in/garritfranke/'
 weight = 20
 [[menus.elsewhere]]
-name = 'Mastodon (ActivityPub)'
+name = 'Mastodon'
 url = 'https://fosstodon.org/@garritfra'
 weight = 30
 [menus.elsewhere.params]
 rel = 'me'
 [[menus.elsewhere]]
-name = 'Contact'
-pageRef = '/contact'
+name = 'RSS'
+url = '/rss.xml'
 weight = 40
 
 # The book cover lives in static/ because posts link to it. Mount it into

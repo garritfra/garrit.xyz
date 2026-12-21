@@ -1,6 +1,5 @@
 ---
 title: "Blogroll"
-siteTitle: "Garrit's Feed"
 ---
 
 This page lists some of my favorite content outlets. If you have any
