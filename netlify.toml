@@ -1,0 +1,13 @@
+# Netlify builds deploy previews for pull requests. Production is served from
+# GitHub Pages (see .github/workflows/deploy.yml).
+#
+# baseURL is not overridden, so canonical links and feeds keep pointing to
+# garrit.xyz. All other links are root-relative and work on any domain.
+
+[build]
+publish = "public"
+command = "hugo build --gc --minify"
+
+[build.environment]
+# Keep in sync with .github/workflows/*.yml
+HUGO_VERSION = "0.172.4"

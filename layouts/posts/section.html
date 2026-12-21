@@ -9,9 +9,10 @@
 {{ partial "post-list.html" $posts }}
 
 {{- /* Lets /posts?tags=<tag>, used by the previous site, forward to the tag page. */}}
-{{- $tags := dict }}
+{{- $tags := slice }}
 {{- range site.Taxonomies.tags }}
-	{{- $tags = merge $tags (dict (lower .Page.Title) (partial "url.html" (dict "page" .Page))) }}
+	{{- $slug := path.Base (partial "url.html" (dict "page" .Page)) }}
+	{{- $tags = $tags | append (dict "name" .Page.Title "slug" $slug) }}
 {{- end }}
 <script type="application/json" id="tag-index">{{ $tags | jsonify | safeJS }}</script>
 {{ end }}
