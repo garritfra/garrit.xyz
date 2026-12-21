@@ -1,6 +1,5 @@
 ---
 title: "Curriculum Vitae"
-siteTitle: "Garrit's CV"
 ---
 
 ## Education
@@ -15,15 +14,24 @@ siteTitle: "Garrit's CV"
 
 ## Professional Experience
 
+### n8n
+
+**Senior Community Engineer** | March 2026 - Present
+
+- Led the rollout of mandatory npm provenance for community nodes: publishing tooling, automated verification and author docs, shipped on schedule with no added manual review work
+- Built 30+ lint rules and an AI-assisted review pipeline in GitHub Actions that automate checks for 190+ verified community node packages
+- Led compatibility safeguards for n8n v3 so instances only install community node versions they support, across catalog, install, update and startup
+- Implemented Client ID Metadata Document (CIMD) support for MCP OAuth on Cloud and self-hosted, and launched a self-serve MCP server submission flow for partners
+
 ### SHAPE DACH GmbH
 
-**DevOps Engineer** | February 2023 - Present
+**DevOps Engineer** | February 2023 - February 2026
 
 - Setup of resilient AWS infrastructure using Terraform and hyperscalable Serverless Framework implementation
 - Containerization of Laravel applications and Kubernetes cluster management with GitOps (FluxCD)
 - Provisioning and management of clusters using OpenStack with end-to-end monitoring (Prometheus/Grafana)
 
-**Software Developer** | March 2021 - Present
+**Software Developer** | March 2021 - February 2026
 
 * Developed agentic conversational experience for a large German automotive manufacturer, integrating online configurator and stock car market into a unified AI-powered platform
 * Developed and maintained internal multi-tenant AI platform for privacy-aware enterprise use, featuring collaborative tools and multi-provider architecture supporting various LLM backends
@@ -87,4 +95,4 @@ siteTitle: "Garrit's CV"
 - **"WirVsVirus" Hackathon** (2020) - Developed solution to entertain children during the pandemic
 - **Programming Workshop Director** (2018) - Taught Scratch and Python to grades 6-8
 - **"Spacecamp" Workshop Organizer** (2018) - Introduced children and teenagers to technology and project management
-- [Various talks throughout my career](https://garrit.xyz/talks)
+- [Articles and talks throughout my career](/talks)

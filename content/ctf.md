@@ -1,6 +1,5 @@
 ---
 title: "Capture the Flag"
-siteTitle: "Garrit's Challenge"
 ---
 
 <img alt="White Flag" style="max-width: 50%; display: block; margin: auto" src="/assets/white_flag.png">

@@ -1,7 +1,6 @@
-{{- $siteTitle := cond .IsHome site.Title (.Params.siteTitle | default site.Params.defaultSiteTitle) }}
 <header class="header full-bleed">
 	<nav class="header__nav" aria-label="Main navigation">
-		<a href="{{ partial "url.html" (dict "page" site.Home) }}" class="header__logo">{{ $siteTitle }}</a>
+		<a href="{{ partial "url.html" (dict "page" site.Home) }}" class="header__logo">{{ site.Title }}</a>
 		<ul class="header__links">
 			{{- range site.Menus.main }}
 			<li>

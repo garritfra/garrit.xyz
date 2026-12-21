@@ -1,6 +1,5 @@
 ---
 title: "Guestbook"
-siteTitle: "Garrit's Guestbook"
 ---
 
 Feel free to leave a message! Press `.` or append `/edit` to the URL to open a
