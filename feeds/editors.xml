@@ -1,136 +1,51 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 15 Jul 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                You should be using a meta harness for agents
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 15 Jul 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>So you&#39;ve been using an agent harness like <a href="https://code.claude.com/docs/de/overview">Claude Code</a>, <a href="https://openai.com/de-DE/codex/">Codex</a>, <a href="https://pi.dev/">Pi</a> or one of the many others on the market. This is great! It&#39;s incredible how quickly these projects are evolving.</p>
-
-<p>After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &quot;an agent&quot; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &quot;I&#39;m scrolling on my phone while I wait for the agent to finish&quot;. This worked fine 6 months ago, but frankly, we&#39;re past that point now.</p>
-
-<p>Recently, there has been an influx of what I&#39;d call &quot;meta harnesses&quot;. I don&#39;t know if this is an official term for these products (yet), but I think it&#39;s quite fitting.</p>
-
-<p>The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.</p>
-
-<p>Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&#39;t have imagined a year ago.</p>
-
-<h2>Which meta harness should I choose?</h2>
-
-<p>These are the three meta harnesses that I&#39;ve worked with extensively and that I am confident in recommending:</p>
-
-<p><strong><a href="https://www.conductor.build/">Conductor</a></strong> was the first meta harness that I&#39;ve tried. It&#39;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&#39;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you </p>
-
-<p><strong><a href="https://cursor.com/">Cursor</a></strong> recently made a huge shift away from &quot;AI IDE&quot; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&#39;ve tried. It&#39;s not really a &quot;meta harness&quot;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.</p>
-
-<p><strong><a href="https://superset.sh/">Superset</a></strong> is by far the most flexible meta harness I&#39;ve tried, and it&#39;s the one I&#39;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.</p>
-
-<h2>When not to use a meta harness</h2>
-
-<p>Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for <strong>quick tasks</strong> like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&#39;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.</p>
-
-<h2>Conclusion</h2>
-
-<p>If you haven&#39;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&#39;ve just started using them or have experience in other meta harnesses, I&#39;d be greatful to hear from you!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A fix for long-pressing movement keys in VSCode with Vim-Mode
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 04 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<h2>The Setup</h2>
-
-<ul><li>MacOS</li><li>VSCode</li><li>Vim Extension</li></ul>
-
-<h2>The Issue</h2>
-
-<p>Long-pressing <code>j</code> or <code>k</code> (think &quot;down&quot; or &quot;up&quot; in Vim) only results in one down or up action, instead of continuous scrolling.</p>
-
-<h2>The Fix</h2>
-
-<p>In a terminal, run the following command:</p>
-
-<p><code>
-defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
-</code></p>
-
-<p>Original post: https://stackoverflow.com/a/44010683</p>
-
-<h2>Additional tip</h2>
-
-<p>In the MacOS settings, set &quot;Key Repeat Rate&quot; and &quot;Delay Until Repeat&quot; to the highest setting to be able to scroll much faster.</p>
-
-<p>&lt;img width=&quot;478&quot; height=&quot;92&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&quot; /&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fullscreen Terminals in VSCode
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-23-fullscreen-terminals-in-vscode
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-23-fullscreen-terminals-in-vscode?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 23 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I often find myself using a &quot;real&quot; terminal alongside my VSCode setup, because for some tasks the built-in terminal, due to its small size, is quite flimsy to use. <em>But</em>! I just found out there&#39;s a a way to switch the terminal into fullscreen mode, using the &quot;View: Toggle Maximized Panel&quot; command.</p>
-
-<p>You can bind it to a shortcut, which makes switching between editor and terminal a breeze! Simply add this to your <code>keybindings.json</code> (also accessible via the <a href="https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette">command palette</a>):</p>
-
-<p><code>
-    {
-        &quot;key&quot;: &quot;cmd+alt+m&quot;,
-        &quot;command&quot;: &quot;workbench.action.toggleMaximizedPanel&quot;
-    }
-</code></p>
-
-<h3>References</h3>
-
-<ul><li><a href="https://stackoverflow.com/a/48512128/9046809">Original StackOverflow answer</a></li></ul>
-
-<hr/>
-
-<p>This is post 059 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #editors</title>
+		<link>https://garrit.xyz/tags/editors</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/editors.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>You should be using a meta harness for agents</title>
+			<link>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents</guid>
+			<pubDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;So you&amp;rsquo;ve been using an agent harness like &lt;a href=&#34;https://code.claude.com/docs/de/overview&#34;&gt;Claude Code&lt;/a&gt;, &lt;a href=&#34;https://openai.com/de-DE/codex/&#34;&gt;Codex&lt;/a&gt;, &lt;a href=&#34;https://pi.dev/&#34;&gt;Pi&lt;/a&gt; or one of the many others on the market. This is great! It&amp;rsquo;s incredible how quickly these projects are evolving.&lt;/p&gt;&#xA;&lt;p&gt;After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &amp;ldquo;an agent&amp;rdquo; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &amp;ldquo;I&amp;rsquo;m scrolling on my phone while I wait for the agent to finish&amp;rdquo;. This worked fine 6 months ago, but frankly, we&amp;rsquo;re past that point now.&lt;/p&gt;&#xA;&lt;p&gt;Recently, there has been an influx of what I&amp;rsquo;d call &amp;ldquo;meta harnesses&amp;rdquo;. I don&amp;rsquo;t know if this is an official term for these products (yet), but I think it&amp;rsquo;s quite fitting.&lt;/p&gt;&#xA;&lt;p&gt;The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.&lt;/p&gt;&#xA;&lt;p&gt;Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&amp;rsquo;t have imagined a year ago.&lt;/p&gt;&#xA;&lt;h2 id=&#34;which-meta-harness-should-i-choose&#34;&gt;Which meta harness should I choose?&lt;/h2&gt;&#xA;&lt;p&gt;These are the three meta harnesses that I&amp;rsquo;ve worked with extensively and that I am confident in recommending:&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://www.conductor.build/&#34;&gt;Conductor&lt;/a&gt;&lt;/strong&gt; was the first meta harness that I&amp;rsquo;ve tried. It&amp;rsquo;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&amp;rsquo;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://cursor.com/&#34;&gt;Cursor&lt;/a&gt;&lt;/strong&gt; recently made a huge shift away from &amp;ldquo;AI IDE&amp;rdquo; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&amp;rsquo;ve tried. It&amp;rsquo;s not really a &amp;ldquo;meta harness&amp;rdquo;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://superset.sh/&#34;&gt;Superset&lt;/a&gt;&lt;/strong&gt; is by far the most flexible meta harness I&amp;rsquo;ve tried, and it&amp;rsquo;s the one I&amp;rsquo;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.&lt;/p&gt;&#xA;&lt;h2 id=&#34;when-not-to-use-a-meta-harness&#34;&gt;When not to use a meta harness&lt;/h2&gt;&#xA;&lt;p&gt;Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for &lt;strong&gt;quick tasks&lt;/strong&gt; like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&amp;rsquo;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;If you haven&amp;rsquo;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&amp;rsquo;ve just started using them or have experience in other meta harnesses, I&amp;rsquo;d be greatful to hear from you!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A fix for long-pressing movement keys in VSCode with Vim-Mode</title>
+			<link>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode</guid>
+			<pubDate>Wed, 04 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>vim</category>
+			<description>&lt;h2 id=&#34;the-setup&#34;&gt;The Setup&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;MacOS&lt;/li&gt;&#xA;&lt;li&gt;VSCode&lt;/li&gt;&#xA;&lt;li&gt;Vim Extension&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;the-issue&#34;&gt;The Issue&lt;/h2&gt;&#xA;&lt;p&gt;Long-pressing &lt;code&gt;j&lt;/code&gt; or &lt;code&gt;k&lt;/code&gt; (think &amp;ldquo;down&amp;rdquo; or &amp;ldquo;up&amp;rdquo; in Vim) only results in one down or up action, instead of continuous scrolling.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-fix&#34;&gt;The Fix&lt;/h2&gt;&#xA;&lt;p&gt;In a terminal, run the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Original post: &lt;a href=&#34;https://stackoverflow.com/a/44010683&#34;&gt;https://stackoverflow.com/a/44010683&lt;/a&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;additional-tip&#34;&gt;Additional tip&lt;/h2&gt;&#xA;&lt;p&gt;In the MacOS settings, set &amp;ldquo;Key Repeat Rate&amp;rdquo; and &amp;ldquo;Delay Until Repeat&amp;rdquo; to the highest setting to be able to scroll much faster.&lt;/p&gt;&#xA;&lt;img width=&#34;478&#34; height=&#34;92&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&#34; /&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fullscreen Terminals in VSCode</title>
+			<link>https://garrit.xyz/posts/2023-03-23-fullscreen-terminals-in-vscode?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-23-fullscreen-terminals-in-vscode</guid>
+			<pubDate>Thu, 23 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>editors</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I often find myself using a &amp;ldquo;real&amp;rdquo; terminal alongside my VSCode setup, because for some tasks the built-in terminal, due to its small size, is quite flimsy to use. &lt;em&gt;But&lt;/em&gt;! I just found out there&amp;rsquo;s a a way to switch the terminal into fullscreen mode, using the &amp;ldquo;View: Toggle Maximized Panel&amp;rdquo; command.&lt;/p&gt;&#xA;&lt;p&gt;You can bind it to a shortcut, which makes switching between editor and terminal a breeze! Simply add this to your &lt;code&gt;keybindings.json&lt;/code&gt; (also accessible via the &lt;a href=&#34;https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette&#34;&gt;command palette&lt;/a&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;    {&#xD;&#xA;        &amp;quot;key&amp;quot;: &amp;quot;cmd+alt+m&amp;quot;,&#xD;&#xA;        &amp;quot;command&amp;quot;: &amp;quot;workbench.action.toggleMaximizedPanel&amp;quot;&#xD;&#xA;    }&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;references&#34;&gt;References&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://stackoverflow.com/a/48512128/9046809&#34;&gt;Original StackOverflow answer&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 059 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

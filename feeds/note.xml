@@ -1,648 +1,135 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 11 Nov 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                llmtee: A lightweight LLM proxy
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Nov 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> <a href="https://github.com/garritfra/llmtee">llmtee</a> is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&#39;s a single Go binary with a SQLite file.</p></blockquote>
-
-<p>I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on <a href="https://garrit.xyz/posts/2024-06-17-host-your-own-llm">Ollama</a>. What I didn&#39;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&#39;t show up in any of them.</p>
-
-<p>The existing tools didn&#39;t fit what I wanted. <a href="https://langfuse.com">Langfuse</a> wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. <a href="https://github.com/BerriAI/litellm">LiteLLM</a> is a full gateway with routing and fallbacks across 100+ providers. <a href="https://www.helicone.ai">Helicone</a> was the closest match, but it&#39;s been in <a href="https://www.mintlify.com/blog/mintlify-acquires-helicone">maintenance mode</a> since March. All I wanted was to answer &quot;what did this cost, and where did it go?&quot;, and to stop a runaway agent before it burns through my monthly budget.</p>
-
-<p>So I built llmtee.</p>
-
-<p><img alt="llmtee overview" src="/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png"/></p>
-
-<h2>How it works</h2>
-
-<p>The name comes from the Unix <code>tee</code>. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&#39;s base URL at it, and that&#39;s the whole integration:</p>
-
-<p><code></code>`sh
-docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \
-  -e LLMTEE<em>ADMIN</em>PASSWORD=change-me ghcr.io/garritfra/llmtee</p>
-
-<p>export OPENAI<em>BASE</em>URL=http://localhost:8080/openai/v1
-export ANTHROPIC<em>BASE</em>URL=http://localhost:8080/anthropic
-<code></code>`</p>
-
-<p>Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open <code>http://localhost:8080</code>, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, ...) with an environment variable like <code>LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434</code>.</p>
-
-<p>A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.</p>
-
-<p>On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with <code>make loadtest</code>.</p>
-
-<h2>Budgets</h2>
-
-<p>This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a <code>429</code> in the provider&#39;s error format and doesn&#39;t forward the request.</p>
-
-<p>You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:</p>
-
-<p><code>sh
-llmtee keys create hermes-agent --budget-day 5 --budget-month 60
-</code></p>
-
-<p>One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.</p>
-
-<h2>Honest numbers</h2>
-
-<p>llmtee never estimates tokens. It reads them from the provider&#39;s response. If a response contains no usage, the request is marked as &quot;usage unknown&quot;. For OpenAI streams, it adds <code>stream_options.include_usage</code> if the client didn&#39;t, so streams report usage too.</p>
-
-<p>Prices come from <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json">LiteLLM&#39;s price table</a>, embedded at build time. The cost is stored with each request, so a price change next month doesn&#39;t rewrite your history.</p>
-
-<h2>Getting your data out</h2>
-
-<ul><li>A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&#39;s server-rendered with Go templates and htmx.</li><li>CSV export, from the UI or with <code>llmtee export --range 30d</code>.</li><li>Prometheus metrics at <code>/metrics</code>.</li><li>An MCP server at <code>/mcp</code>, so you can ask your agent what it has been spending.</li></ul>
-
-<p>Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&#39;re stored. llmtee sends no telemetry.</p>
-
-<h2>What it isn&#39;t</h2>
-
-<p>llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&#39;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.</p>
-
-<p>It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor <code>/healthz</code> and keep the provider&#39;s direct URL at hand.</p>
-
-<p>The native Gemini, Azure OpenAI and Bedrock APIs aren&#39;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.</p>
-
-<h2>Try it</h2>
-
-<p>The code is on <a href="https://github.com/garritfra/llmtee">GitHub</a> under Apache-2.0. Binaries for Linux, macOS and Windows are on the <a href="https://github.com/garritfra/llmtee/releases">releases page</a>, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the <a href="https://github.com/garritfra/llmtee/blob/main/docs/integrations.md">docs</a>. If you&#39;re coming from Helicone, there&#39;s a <a href="https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md">migration guide</a> too.</p>
-
-<p>If you try it, I&#39;d love to hear how it goes. <a href="https://github.com/garritfra/llmtee/issues">Open an issue</a> or <a href="/contact">drop me a line</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                ASCII art of a dolphin looking into a mirror
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 10 Aug 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Simon Willison has an amazing <a href="https://simonwillison.net/tags/pelican-riding-a-bicycle/">personal benchmark</a> that he uses on any new AI model that comes out:</p>
-
-<blockquote><p>&quot;Generate an SVG of a pelican riding a bicycle&quot;</p></blockquote>
-
-<p>The outputs are as funny as they are informative about the AI model. The pelican is very saturated on the internet by now, so it&#39;s hard to tell if an AI is particularly trained against this prompt.</p>
-
-<p>So, for the longest time, I wanted to have my own similar personal benchmark that I can throw at new models to see how they perform. And I think I finally have it:</p>
-
-<blockquote><p>&quot;ASCII art of a dolphin looking into a mirror&quot;</p></blockquote>
-
-<p>As you might imagine, most AIs are neither specifically trained on ASCII art, nor the appearance of a dolphin, nor building asymmetric reflections of said subject. The results so far are very... promising:</p>
-
-<h2>Claude Sonnet 5 (Medium)</h2>
-
-<p>What even is that?</p>
-
-<p><code>
-,-&#39;`-.
-                          ,-&#39;::::::::::`-.
-                     _.--:::::::::::::::::`--.__
-                _.-&#39;`   :::::::::::::::::::::::`-.
-             .-&#39;      ,::::::::::::::::::::::::::`.
-           .&#39;       ,&#39;::::::::::::::::::::::::::::`.
-          /       ,&#39;::::::::::::::::,--._::::::::::\
-         /      ,&#39;::::::::::::::::,&#39;     `-._:::::::\
-        |      /::::::::::::::::,&#39;          _)::::::::\
-        |     /:::::::::::,--&#39;``            `.::::::::|
-        |    |:::::::,--&#39;`    ⚬              |::::::::|
-        |    |::::::/                        /::::::::|
-        |    |:::::|         mirror         /:::::::::|
-         \    \:::::\                      /::::::::::/
-          \    \:::::`-._               ,-&#39;::::::::::/
-           `.   `-:::::::`--.._____..--&#39;:::::::::::.&#39;
-             `-._  `-:::::::::::::::::::::::::::_.-&#39;
-                 `--._``--:::::::::::::::--&#39;&#39;_.-&#39;
-                       ``--..________..--&#39;&#39;
-    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-                    (reflection, same shape)
-</code></p>
-
-<h2>Claude Opus 5 (High)</h2>
-
-<p>This one is my favorite so far!</p>
-
-<p><code>
-                               .------------------------------.
-                               |                              |
-                      __       |      __                      |
-        /\         _-&#39;  `-.    |   .-&#39;  `-_         /\        |
-       /  \     _-&#39;    o   `.  | .&#39;   o    `-_     /  \       |
-   ___/    \_-&#39;             _) |(_             `-_/    \___   |
-  /                      _-&#39;   |  `-_                      \  |
-  \_                __--&#39;      |     `--__                _/  |
-    `--..______..--&#39;           |          `--..______..--&#39;    |
-                               |                              |
-                               &#39;------------------------------&#39;
-</code></p>
-
-<h2>Claude Fable 5 (High)</h2>
-
-<p><code></code>`</p>
-
-<hr/>
-
-<pre><code>    ___                      |  _______  |
- .-&#39;   &#39;-.        _         | |   _..-&#39; |
-/  o      \___..-&#39; \        | | &#39;-.._ o |
-\             __.--&#39;        | |--.__    |
- &#39;-.____..--&#39;&#39;    \         | | /       |
-     \/  \    \    \        | |  /  \/  |
-          \    &#39;.___\       | |_/       |
-           &#39;--&#39;             |  ~~~~~~~  |
-                            |___________|
-          dolphin              mirror</code></pre>
-
-<p><code></code>`</p>
-
-<h2>Claude Fable 5 (Extra)</h2>
-
-<p>Response Suffix: &quot;Fin-tastic reflection, if I may say so.&quot;</p>
-
-<p><code>
-                             .----------------------.
-                             |                      |
-           __                |          __          |
-     _____/  \______         |   ______/  \_____    |
-   =&lt;    _      o   &gt;        |  &lt;   o      _    &gt;=  |
-     \_____________/         |   \_____________/    |
-        o   ..               |                      |
-      o    .                 &#39;----------------------&#39;
-                                       |  |
-                                    ___|__|___
-                                   (__________)
-</code></p>
-
-<h2>GPT-5.6 Sol (Extra High)</h2>
-
-<p><code></code><code>
-                 __
-             ___/  \___
-        ____/          \____
-      _/                    \__
-     /     _..---.._            </code>-.
-    /   .-&#39;         <code>-.            \
-   /   /      __       \            |
-  |   |     .&#39;  </code>.      |           |
-   \   \    _<strong><em>/     /           /
-    <code>-. </code>-.</em>        <em>.-&#39;       </em>.-&#39;
-       <code>---.</code>------&#39;       _.-&#39;
-            \           .-&#39;
-             \   </strong>_   /
-              _/   _/
-                \   /
-                 _/</p>
-
-<pre><code>                  ||  MIRROR  ||
-                  ||          ||
-                  ||    __    ||
-                  || __/  \__ ||
-                  ||/        \||
-                  ||\        /||
-                  || `-.__.-&#39; ||
-                  ||    \/    ||
-                  ||          ||
-                  ||__________||</code></pre>
-
-<p><code></code>`</p>
-
-<h2>Gemini 3.1 Pro</h2>
-
-<p><code>
-_                   _
-           ,&#39; `.      .-.      .&#39; `.
-         ,&#39;     `--.  | |  .--&#39;     `.
-       ,&#39;           `-| |-&#39;           `.
-     ,&#39;               | |               `.
-    /                 | |                 \
-   |         O    _.-.| |.-._    O         |
-   |             (____| |____)             |
-    \          ,&#39;     | |     `.          /
-     `--------&#39;       &#39;-&#39;       `--------&#39;
-         o                           o
-      o     o                     o     o
-~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^
-</code></p>
-
-<h2>Gemini 3.6 Thinking</h2>
-
-<p><code></code>`</p>
-
-<hr/>
-
-<pre><code> .-&#39;     `-.                     .----.                 .-&#39;     `-.</code></pre>
-
-<p>   .&#39;   o       \                    | || |                /       o   &#39;.
-  /      <em>       \                   | || |               /       </em>      \
- /     /&#39; \       \                  | || |              /       / &#39;\     \
-/    /<code>    )       \________         | || |         ________/       (    </code>\    \
-|    |     /                 \       | || |        /                 \     |    |
-|    |    &#39;-----.             \      | || |       /             .----&#39;     |    |
- \    \          <code>----.        \     | || |      /        .----&#39;          /    /
-  &#39;.   &#39;-------------&#39;          \    | || |     /          &#39;-------------&#39;   .&#39;
-    &#39;---------------------------&#39;    &#39;----&#39;     &#39;---------------------------&#39;
-</code><code></code></p>
-
-<h1>Conclusion</h1>
-
-<p>AIs seem to really struggle with this. Some more than others. I believe this will be a fun benchmark in the future, so expect more of where that came from!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                You should be using a meta harness for agents
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 15 Jul 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>So you&#39;ve been using an agent harness like <a href="https://code.claude.com/docs/de/overview">Claude Code</a>, <a href="https://openai.com/de-DE/codex/">Codex</a>, <a href="https://pi.dev/">Pi</a> or one of the many others on the market. This is great! It&#39;s incredible how quickly these projects are evolving.</p>
-
-<p>After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &quot;an agent&quot; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &quot;I&#39;m scrolling on my phone while I wait for the agent to finish&quot;. This worked fine 6 months ago, but frankly, we&#39;re past that point now.</p>
-
-<p>Recently, there has been an influx of what I&#39;d call &quot;meta harnesses&quot;. I don&#39;t know if this is an official term for these products (yet), but I think it&#39;s quite fitting.</p>
-
-<p>The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.</p>
-
-<p>Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&#39;t have imagined a year ago.</p>
-
-<h2>Which meta harness should I choose?</h2>
-
-<p>These are the three meta harnesses that I&#39;ve worked with extensively and that I am confident in recommending:</p>
-
-<p><strong><a href="https://www.conductor.build/">Conductor</a></strong> was the first meta harness that I&#39;ve tried. It&#39;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&#39;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you </p>
-
-<p><strong><a href="https://cursor.com/">Cursor</a></strong> recently made a huge shift away from &quot;AI IDE&quot; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&#39;ve tried. It&#39;s not really a &quot;meta harness&quot;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.</p>
-
-<p><strong><a href="https://superset.sh/">Superset</a></strong> is by far the most flexible meta harness I&#39;ve tried, and it&#39;s the one I&#39;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.</p>
-
-<h2>When not to use a meta harness</h2>
-
-<p>Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for <strong>quick tasks</strong> like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&#39;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.</p>
-
-<h2>Conclusion</h2>
-
-<p>If you haven&#39;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&#39;ve just started using them or have experience in other meta harnesses, I&#39;d be greatful to hear from you!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Pac-Man, but you&apos;re the ghost
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-06-13-pac-man-but-you-re-the-ghost
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-06-13-pac-man-but-you-re-the-ghost?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 13 Jun 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I always felt a little bad for the ghosts in Pac-Man. They patrol the maze, they corner the guy, and then he eats a glowing pellet and suddenly they&#39;re the ones running for their lives. So I built a small game where you finally get to play the other side.</p>
-
-<p>Pac-Man has its own AI, and your job is to catch him before he clears the maze. The twist is the same one that always ruined my day as a ghost: if he eats a power pellet, the tables flip and he hunts you for a few seconds. Then you run.</p>
-
-<p>You can play the game <a href="https://garritfra.github.io/pac-hunt/">here</a>. Have fun!</p>
-
-<p>&lt;img width=&quot;676&quot; height=&quot;867&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/80319217-7cd2-432e-8006-01ff5cefef06&quot; /&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fixing corrupted Home Assistant energy statistics
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 29 May 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> My meter dropped offline for ~13 days. Home Assistant&#39;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a <em>view</em>. The truth is in the <code>statistics</code> table. You fix it with one <code>SELECT</code> to find the damage and one <code>UPDATE</code> to undo it.</p></blockquote>
-
-<p>For a while now, my <a href="https://www.home-assistant.io/docs/energy/">energy dashboard in Home Assistant</a> reports that my house had produced <strong>negative 4,500 kWh</strong> in April. It was finally time to fix that.</p>
-
-<p>&lt;img width=&quot;1080&quot; height=&quot;1527&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&quot; /&gt;</p>
-
-<p>Each sensor stores two values per hour in the <code>statistics</code> table. <code>state</code> is the raw meter reading. <code>sum</code> is HA&#39;s cumulative total, computed from the deltas between readings. When a <code>total_increasing</code> sensor blinks out and back, <code>sum</code> gets corrupted — but <code>state</code> is almost always still fine. So you trust <code>state</code> and rebuild <code>sum</code> to match.</p>
-
-<p>Stop HA and back up the DB first — you&#39;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.</p>
-
-<h3>1. Find it</h3>
-
-<p>Get the <code>metadata_id</code>, then dump the rows around the glitch. Select <code>start_ts</code> too — those raw unix timestamps are what you&#39;ll paste into the fix:</p>
-
-<p><code></code>`sql
-SELECT id, statistic<em>id FROM statistics</em>meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;
--- -&gt; 142</p>
-
-<p>SELECT id, start<em>ts, datetime(start</em>ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum
-FROM statistics
-WHERE metadata<em>id = 142
-  AND start</em>ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)
-ORDER BY start_ts;
-<code></code>`</p>
-
-<p>You&#39;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.</p>
-
-<h3>Fix A — phantom spike (<code>state</code> flat, <code>sum</code> jumps)</h3>
-
-<p>The output:</p>
-
-<p><code>
-id        start_ts     t                     state     sum
-...
-2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &lt;- last sane row
-2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &lt;- sum leapt, state didn&#39;t
-</code></p>
-
-<p><code>state</code> is identical across both rows, so no energy was actually produced. The damage is the jump in <code>sum</code>:</p>
-
-<p><code>
-phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)
-from id = 2643402                          (first row carrying it)
-</code></p>
-
-<p><code>sum</code> is cumulative, so that 862.271 rides along in <em>every</em> later row too. Subtract it once, from the bad row onward:</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum - 862.271
-WHERE metadata_id = 142 AND id &gt;= 2643402;
-</code></p>
-
-<h3>Fix B — gap + reset (<code>state</code> advanced, <code>sum</code> restarted at 0)</h3>
-
-<p>Same <code>SELECT</code>, different sensor (155, the grid meter), around the outage:</p>
-
-<p><code>
-start_ts     t                     state      sum
-1775044800   2026-04-01 14:00:00   4922.912   4792.995   &lt;- last reading before the gap
-1776171600   2026-04-14 15:00:00   5127.167   0.382      &lt;- meter&#39;s back, sum reset to ~0
-</code></p>
-
-<p>Two things broke: <code>sum</code> fell off a cliff to 0.382, and the 13 days between are simply missing. But <code>state</code> kept counting through the outage, so it tells you the truth. Derive everything from those two rows:</p>
-
-<p><code>
-real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255
-where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250
-offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868
-</code></p>
-
-<p>Step one, lift every post-reset row back onto the real baseline (using the gap&#39;s <em>end</em> timestamp, <code>1776171600</code>):</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum + 4996.868
-WHERE metadata_id = 155 AND start_ts &gt;= 1776171600;
-</code></p>
-
-<p>Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (<code>t0=1775044800</code>, <code>s0=4792.995</code>) and the now-corrected end (<code>t1=1776171600</code>, <code>s1=4997.250</code>) — and fills an hourly row for each step between:</p>
-
-<p><code>sql
-WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),
-hours(ts) AS (SELECT t0+3600 FROM v
-  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &lt; v.t1)
-INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)
-SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)
-FROM hours h, v;
-</code></p>
-
-<p>Restart, re-run the <code>SELECT</code>, confirm the line is boring again.</p>
-
-<p>&lt;img width=&quot;3422&quot; height=&quot;1786&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&quot; /&gt;</p>
-
-<h3>UPDATE, some hours later</h3>
-
-<p>I told you it was one <code>UPDATE</code>. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.</p>
-
-<p>Nothing new had broken. My own fix had bounced back.</p>
-
-<p>Here&#39;s what I&#39;d missed. <code>statistics</code> isn&#39;t the only table. There&#39;s a second one — <code>statistics_short_term</code>, five-minute rows that HA rolls up into the hourly <code>statistics</code> table once an hour. And it still held the <em>old</em>, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&#39;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.</p>
-
-<p>Worse: HA was <em>running</em> the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in <code>vim</code> while another process truncates it. Whoever writes last wins, and it isn&#39;t you.</p>
-
-<p>So the boring line I buried up top — <em>stop HA first</em> — turned out to be the whole game. Not a footnote. The rule.</p>
-
-<p>Stop the core properly. On HAOS that&#39;s <code>ha core stop</code> — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix <em>both</em> tables:</p>
-
-<p><code>sql
-UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &gt;= 2643402;
-UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;
-</code></p>
-
-<p>Before you start HA back up, check the seam: the highest <code>sum</code> in short-term should land right where your latest <code>statistics</code> row sits, with no cliff between them.</p>
-
-<p><code>sql
-SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;
-</code></p>
-
-<p>One nuance that explains why the first pass <em>looked</em> fine: short-term only keeps the recent stuff, ~10 days. If the hour you&#39;re editing is older than that, it&#39;s already purged and <code>statistics</code> is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&#39;t — and that&#39;s exactly what came back to bite me.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Don&apos;t trust large context windows
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-05-06-dont-trust-large-context-windows
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-05-06-dont-trust-large-context-windows?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 06 May 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I recently watched <a href="https://youtu.be/-QFHIoCo-Ko">a video</a> that put a name on something I&#39;d been feeling. The author splits an LLM&#39;s context window into two zones. There&#39;s the <strong>smart zone</strong>, where the model is sharp, and the <strong>dumb zone</strong>, where attention drops off and the model starts forgetting what you told it five minutes ago. The cutoff sits somewhere around 100k tokens. It doesn&#39;t matter how big the advertised context window is.</p>
-
-<p>This matters because coding agents will happily walk you straight into the dumb zone. A modern agent burns through tokens fast. A few file reads, a long debug session, a sprawling test run, and you&#39;re at 100k before lunch. Meanwhile vendors keep advertising windows of 200k, 1M, even 2M, as if those numbers represented a usable working set. They don&#39;t. Studies like <a href="https://arxiv.org/abs/2404.06654">RULER</a> and <a href="https://research.trychroma.com/context-rot">Chroma&#39;s report on context rot</a> show that effective context is a fraction of the advertised number, and that performance degrades gradually as you fill the window.</p>
-
-<p>Large context windows are mostly a marketing number. The architectures behind them work, but they paper over a problem the underlying attention mechanism doesn&#39;t really solve. The number on the box gets bigger every release. The usable part doesn&#39;t keep up.</p>
-
-<p>Modern agents are getting smart about this. Tools like Claude Code now auto-compact: when the session gets long, the agent summarizes the history and starts fresh. That helps. But auto-compaction kicks in after you&#39;ve already spent time in the dumb zone, and the summary is itself produced by a model that&#39;s already degraded. Better than nothing, but I&#39;d rather avoid the situation altogether.</p>
-
-<p>What I do is open a new session and pass it a spec I wrote myself. That&#39;s a much higher signal handoff than any automated summary, because I get to decide what matters going forward. It&#39;s the <a href="https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb">breadcrumb</a> approach applied to agents. Leave an artifact that the next session, or the next person, can pick up cleanly.</p>
-
-<p>You can take this further. Projects like <a href="https://github.com/obra/superpowers">obra/superpowers</a> and <a href="https://github.com/mattpocock/skills">mattpocock/skills</a> structure entire agent workflows around small, named artifacts. PRDs, plans, skills, sub-agent handoffs. Each one is a way to keep the working session in the smart zone by deliberately moving information out of the session into something the next session can read.</p>
-
-<p>So I treat my context window like a budget. I assume only the first chunk is really working for me, and everything I can move out of the live session and into a written artifact is one less thing for attention to fight over.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                n8n-nodes-open5e: n8n community node that lets you access D&amp;D 5th edition SRD content
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 13 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://github.com/garritfra/n8n-nodes-open5e">n8n-nodes-open5e</a> is an n8n community node that lets you access <a href="https://www.dndbeyond.com/srd">D&amp;D 5th edition SRD content</a> from the <a href="https://api.open5e.com">Open5e API</a> in your n8n workflows.</p>
-
-<p>The Open5e node provides access to 12 different D&amp;D 5e resources through the Open5e API. Each resource supports three operations:</p>
-
-<ul><li><strong>Get Many</strong>: Retrieve multiple items with optional filters and pagination</li><li><strong>Get</strong>: Retrieve a single item by its identifier (slug or key)</li><li><strong>Search</strong>: Search for items by name or description</li></ul>
-
-<h2>Example Workflows</h2>
-
-<h3>1. Random Encounter Generator</h3>
-
-<p>Create random encounters by fetching monsters filtered by challenge rating:</p>
-
-<ol><li>Add an Open5e node to your workflow</li><li>Select Resource: <strong>Monster</strong></li><li>Select Operation: <strong>Get Many</strong></li><li>In <strong>Filters</strong>, add:<ul><li>Challenge Rating: <code>5</code></li><li>Document Source: <code>wotc-srd</code></li></ul></li><li>Toggle <strong>Return All</strong> ON to get all matching monsters</li><li>Connect to a Function node to randomly select 3-5 monsters</li><li>Format the output as needed (Discord message, email, etc.)</li></ol>
-
-<h3>2. Spell Lookup Bot</h3>
-
-<p>Build a Discord bot that looks up spell information:</p>
-
-<ol><li>Use a Discord Trigger node to listen for commands</li><li>Add a Function node to extract the spell name from the command</li><li>Add an Open5e node:<ul><li>Resource: <strong>Spell</strong></li><li>Operation: <strong>Search</strong></li><li>Search Term: <code>={{ $json.spellName }}</code></li></ul></li><li>Add a Function node to format the spell details</li><li>Send the formatted spell info back to Discord</li></ol>
-
-<h3>3. Item Database Search</h3>
-
-<p>Search for magic items and weapons by name:</p>
-
-<ol><li>Add an HTTP Request trigger or Form trigger to accept search queries</li><li>Add an Open5e node:<ul><li>Resource: <strong>Magic Item</strong> (or <strong>Weapon</strong>)</li><li>Operation: <strong>Search</strong></li><li>Search Term: <code>={{ $json.query }}</code></li><li>Limit: <code>10</code></li></ul></li><li>Format and return the results</li></ol>
-
-<h2>Contributing</h2>
-
-<p>This is my first n8n community node. Contributions are welcome! Please feel free to submit a Pull Request or <a href="https://github.com/garritfra/n8n-nodes-open5e/issues">open an issue</a> if you encounter any issues.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                On Seeking Order in Chaos
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>From my <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">notebook</a>:</p>
-
-<blockquote><p>Brains are pattern recognition machines.</p><p>I seek structure, sometimes meta-structure.</p><p>I try to structure how I structure things.</p><p>Projects, stories and adventures often only become apparent when they are in the past.</p><p>They evolve naturally, organically. Starting a project can result in something completely different. Is there a structure in that?</p><p>I am trying to find structure again.</p><p>Life is chaotic, and that&#39;s okay.</p></blockquote>
-
-<p>I had this on my mind for quite some time. I&#39;m trying to cope with chaos in my life. I <em>like</em> chaos, and I like turning chaos into order. But often, that does not work and I get frustrated.</p>
-
-<p>Projects - no matter if programming, writing, planning an event or woodworking - are inherently chaotic. There is no structure in the concept of a &quot;project&quot;. I want to think of a project as the sum of threads of actions towards a goal, and life is the sum of every project you ever started. I try to find a way to capture and grasp these &quot;threads&quot; - like commits on different branches of a code repository. On projects other than programming, this utterly fails.</p>
-
-<p>I have to keep telling myself to be fine with the fact that life does not follow a structure. My personal takeaway is learning to recognize when I am seeking structure as a response to anxiety vs. when I&#39;m doing it because it&#39;s actually useful.</p>
-
-<p>Am I alone with this? Does this resonate with anyone out there? I&#39;d love to hear from you.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A fix for long-pressing movement keys in VSCode with Vim-Mode
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 04 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<h2>The Setup</h2>
-
-<ul><li>MacOS</li><li>VSCode</li><li>Vim Extension</li></ul>
-
-<h2>The Issue</h2>
-
-<p>Long-pressing <code>j</code> or <code>k</code> (think &quot;down&quot; or &quot;up&quot; in Vim) only results in one down or up action, instead of continuous scrolling.</p>
-
-<h2>The Fix</h2>
-
-<p>In a terminal, run the following command:</p>
-
-<p><code>
-defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
-</code></p>
-
-<p>Original post: https://stackoverflow.com/a/44010683</p>
-
-<h2>Additional tip</h2>
-
-<p>In the MacOS settings, set &quot;Key Repeat Rate&quot; and &quot;Delay Until Repeat&quot; to the highest setting to be able to scroll much faster.</p>
-
-<p>&lt;img width=&quot;478&quot; height=&quot;92&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&quot; /&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                The Scientific Method
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 03 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://en.wikipedia.org/wiki/Scientific_method">The Scientific Method</a> is widely accepted among researchers and academics to be the de facto standard of establishing truth.</p>
-
-<p>Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">many</a> <a href="https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology">different</a> <a href="https://extension.unr.edu/publication.aspx?PubID=4239">resources</a> out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">sciencebuddies.org</a>):</p>
-
-<blockquote><ol><li>Ask a Question</li><li>Do Background Research</li><li>Construct a Hypothesis</li><li>Test Your Hypothesis by Doing an Experiment</li><li>Analyze Your Data and Draw a Conclusion</li><li>Communicate Your Results</li></ol></blockquote>
-
-<p>Related: <a href="https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first">To prove something is true, try disproving it first</a></p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #note</title>
+		<link>https://garrit.xyz/tags/note</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/note.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>llmtee: A lightweight LLM proxy</title>
+			<link>https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-11-11-introducing-llmtee</guid>
+			<pubDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>ai</category>
+			<category>llm</category>
+			<category>homelab</category>
+			<category>infrastructure</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;llmtee&lt;/a&gt; is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&amp;rsquo;s a single Go binary with a SQLite file.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on &lt;a href=&#34;https://garrit.xyz/posts/2024-06-17-host-your-own-llm&#34;&gt;Ollama&lt;/a&gt;. What I didn&amp;rsquo;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&amp;rsquo;t show up in any of them.&lt;/p&gt;&#xA;&lt;p&gt;The existing tools didn&amp;rsquo;t fit what I wanted. &lt;a href=&#34;https://langfuse.com&#34;&gt;Langfuse&lt;/a&gt; wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. &lt;a href=&#34;https://github.com/BerriAI/litellm&#34;&gt;LiteLLM&lt;/a&gt; is a full gateway with routing and fallbacks across 100+ providers. &lt;a href=&#34;https://www.helicone.ai&#34;&gt;Helicone&lt;/a&gt; was the closest match, but it&amp;rsquo;s been in &lt;a href=&#34;https://www.mintlify.com/blog/mintlify-acquires-helicone&#34;&gt;maintenance mode&lt;/a&gt; since March. All I wanted was to answer &amp;ldquo;what did this cost, and where did it go?&amp;rdquo;, and to stop a runaway agent before it burns through my monthly budget.&lt;/p&gt;&#xA;&lt;p&gt;So I built llmtee.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png&#34; alt=&#34;llmtee overview&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-it-works&#34;&gt;How it works&lt;/h2&gt;&#xA;&lt;p&gt;The name comes from the Unix &lt;code&gt;tee&lt;/code&gt;. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&amp;rsquo;s base URL at it, and that&amp;rsquo;s the whole integration:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \&#xA;  -e LLMTEE_ADMIN_PASSWORD=change-me ghcr.io/garritfra/llmtee&#xA;&#xA;export OPENAI_BASE_URL=http://localhost:8080/openai/v1&#xA;export ANTHROPIC_BASE_URL=http://localhost:8080/anthropic&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open &lt;code&gt;http://localhost:8080&lt;/code&gt;, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, &amp;hellip;) with an environment variable like &lt;code&gt;LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.&lt;/p&gt;&#xA;&lt;p&gt;On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with &lt;code&gt;make loadtest&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;budgets&#34;&gt;Budgets&lt;/h2&gt;&#xA;&lt;p&gt;This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a &lt;code&gt;429&lt;/code&gt; in the provider&amp;rsquo;s error format and doesn&amp;rsquo;t forward the request.&lt;/p&gt;&#xA;&lt;p&gt;You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;llmtee keys create hermes-agent --budget-day 5 --budget-month 60&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.&lt;/p&gt;&#xA;&lt;h2 id=&#34;honest-numbers&#34;&gt;Honest numbers&lt;/h2&gt;&#xA;&lt;p&gt;llmtee never estimates tokens. It reads them from the provider&amp;rsquo;s response. If a response contains no usage, the request is marked as &amp;ldquo;usage unknown&amp;rdquo;. For OpenAI streams, it adds &lt;code&gt;stream_options.include_usage&lt;/code&gt; if the client didn&amp;rsquo;t, so streams report usage too.&lt;/p&gt;&#xA;&lt;p&gt;Prices come from &lt;a href=&#34;https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json&#34;&gt;LiteLLM&amp;rsquo;s price table&lt;/a&gt;, embedded at build time. The cost is stored with each request, so a price change next month doesn&amp;rsquo;t rewrite your history.&lt;/p&gt;&#xA;&lt;h2 id=&#34;getting-your-data-out&#34;&gt;Getting your data out&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&amp;rsquo;s server-rendered with Go templates and htmx.&lt;/li&gt;&#xA;&lt;li&gt;CSV export, from the UI or with &lt;code&gt;llmtee export --range 30d&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;Prometheus metrics at &lt;code&gt;/metrics&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;An MCP server at &lt;code&gt;/mcp&lt;/code&gt;, so you can ask your agent what it has been spending.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&amp;rsquo;re stored. llmtee sends no telemetry.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-it-isnt&#34;&gt;What it isn&amp;rsquo;t&lt;/h2&gt;&#xA;&lt;p&gt;llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&amp;rsquo;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.&lt;/p&gt;&#xA;&lt;p&gt;It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor &lt;code&gt;/healthz&lt;/code&gt; and keep the provider&amp;rsquo;s direct URL at hand.&lt;/p&gt;&#xA;&lt;p&gt;The native Gemini, Azure OpenAI and Bedrock APIs aren&amp;rsquo;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.&lt;/p&gt;&#xA;&lt;h2 id=&#34;try-it&#34;&gt;Try it&lt;/h2&gt;&#xA;&lt;p&gt;The code is on &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;GitHub&lt;/a&gt; under Apache-2.0. Binaries for Linux, macOS and Windows are on the &lt;a href=&#34;https://github.com/garritfra/llmtee/releases&#34;&gt;releases page&lt;/a&gt;, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/integrations.md&#34;&gt;docs&lt;/a&gt;. If you&amp;rsquo;re coming from Helicone, there&amp;rsquo;s a &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md&#34;&gt;migration guide&lt;/a&gt; too.&lt;/p&gt;&#xA;&lt;p&gt;If you try it, I&amp;rsquo;d love to hear how it goes. &lt;a href=&#34;https://github.com/garritfra/llmtee/issues&#34;&gt;Open an issue&lt;/a&gt; or &lt;a href=&#34;/contact&#34;&gt;drop me a line&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>ASCII art of a dolphin looking into a mirror</title>
+			<link>https://garrit.xyz/posts/2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror</guid>
+			<pubDate>Mon, 10 Aug 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;Simon Willison has an amazing &lt;a href=&#34;https://simonwillison.net/tags/pelican-riding-a-bicycle/&#34;&gt;personal benchmark&lt;/a&gt; that he uses on any new AI model that comes out:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;Generate an SVG of a pelican riding a bicycle&amp;rdquo;&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;The outputs are as funny as they are informative about the AI model. The pelican is very saturated on the internet by now, so it&amp;rsquo;s hard to tell if an AI is particularly trained against this prompt.&lt;/p&gt;&#xA;&lt;p&gt;So, for the longest time, I wanted to have my own similar personal benchmark that I can throw at new models to see how they perform. And I think I finally have it:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;ASCII art of a dolphin looking into a mirror&amp;rdquo;&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;As you might imagine, most AIs are neither specifically trained on ASCII art, nor the appearance of a dolphin, nor building asymmetric reflections of said subject. The results so far are very&amp;hellip; promising:&lt;/p&gt;&#xA;&lt;h2 id=&#34;claude-sonnet-5-medium&#34;&gt;Claude Sonnet 5 (Medium)&lt;/h2&gt;&#xA;&lt;p&gt;What even is that?&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;,-&#39;`-.&#xA;                          ,-&#39;::::::::::`-.&#xA;                     _.--:::::::::::::::::`--.__&#xA;                _.-&#39;`   :::::::::::::::::::::::`-.&#xA;             .-&#39;      ,::::::::::::::::::::::::::`.&#xA;           .&#39;       ,&#39;::::::::::::::::::::::::::::`.&#xA;          /       ,&#39;::::::::::::::::,--._::::::::::\&#xA;         /      ,&#39;::::::::::::::::,&#39;     `-._:::::::\&#xA;        |      /::::::::::::::::,&#39;          _)::::::::\&#xA;        |     /:::::::::::,--&#39;``            `.::::::::|&#xA;        |    |:::::::,--&#39;`    ⚬              |::::::::|&#xA;        |    |::::::/                        /::::::::|&#xA;        |    |:::::|         mirror         /:::::::::|&#xA;         \    \:::::\                      /::::::::::/&#xA;          \    \:::::`-._               ,-&#39;::::::::::/&#xA;           `.   `-:::::::`--.._____..--&#39;:::::::::::.&#39;&#xA;             `-._  `-:::::::::::::::::::::::::::_.-&#39;&#xA;                 `--._``--:::::::::::::::--&#39;&#39;_.-&#39;&#xA;                       ``--..________..--&#39;&#39;&#xA;    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~&#xA;                    (reflection, same shape)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;claude-opus-5-high&#34;&gt;Claude Opus 5 (High)&lt;/h2&gt;&#xA;&lt;p&gt;This one is my favorite so far!&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;                               .------------------------------.&#xA;                               |                              |&#xA;                      __       |      __                      |&#xA;        /\         _-&#39;  `-.    |   .-&#39;  `-_         /\        |&#xA;       /  \     _-&#39;    o   `.  | .&#39;   o    `-_     /  \       |&#xA;   ___/    \_-&#39;             _) |(_             `-_/    \___   |&#xA;  /                      _-&#39;   |  `-_                      \  |&#xA;  \_                __--&#39;      |     `--__                _/  |&#xA;    `--..______..--&#39;           |          `--..______..--&#39;    |&#xA;                               |                              |&#xA;                               &#39;------------------------------&#39;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;claude-fable-5-high&#34;&gt;Claude Fable 5 (High)&lt;/h2&gt;&#xA;&lt;pre&gt;&lt;code&gt;___________&#xA;        ___                      |  _______  |&#xA;     .-&#39;   &#39;-.        _         | |   _..-&#39; |&#xA;    /  o      \___..-&#39; \        | | &#39;-.._ o |&#xA;    \             __.--&#39;        | |--.__    |&#xA;     &#39;-.____..--&#39;&#39;    \         | | /       |&#xA;         \/  \    \    \        | |  /  \/  |&#xA;              \    &#39;.___\       | |_/       |&#xA;               &#39;--&#39;             |  ~~~~~~~  |&#xA;                                |___________|&#xA;              dolphin              mirror&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;claude-fable-5-extra&#34;&gt;Claude Fable 5 (Extra)&lt;/h2&gt;&#xA;&lt;p&gt;Response Suffix: &amp;ldquo;Fin-tastic reflection, if I may say so.&amp;rdquo;&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;                             .----------------------.&#xA;                             |                      |&#xA;           __                |          __          |&#xA;     _____/  \______         |   ______/  \_____    |&#xA;   =&amp;lt;    _      o   &amp;gt;        |  &amp;lt;   o      _    &amp;gt;=  |&#xA;     \_____________/         |   \_____________/    |&#xA;        o   ..               |                      |&#xA;      o    .                 &#39;----------------------&#39;&#xA;                                       |  |&#xA;                                    ___|__|___&#xA;                                   (__________)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;gpt-56-sol-extra-high&#34;&gt;GPT-5.6 Sol (Extra High)&lt;/h2&gt;&#xA;&lt;pre&gt;&lt;code&gt;                 __&#xA;             ___/  \___&#xA;        ____/          \____&#xA;      _/                    \__&#xA;     /     _..---.._            `-.&#xA;    /   .-&#39;         `-.            \&#xA;   /   /      __       \            |&#xA;  |   |     .&#39;  `.      |           |&#xA;   \   \    \____/     /           /&#xA;    `-. `-._        _.-&#39;       _.-&#39;&#xA;       `---.`------&#39;       _.-&#39;&#xA;            \           .-&#39;&#xA;             \   ___   /&#xA;              \_/   \_/&#xA;                \   /&#xA;                 \_/&#xA;&#xA;                      ||  MIRROR  ||&#xA;                      ||          ||&#xA;                      ||    __    ||&#xA;                      || __/  \__ ||&#xA;                      ||/        \||&#xA;                      ||\        /||&#xA;                      || `-.__.-&#39; ||&#xA;                      ||    \/    ||&#xA;                      ||          ||&#xA;                      ||__________||&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;gemini-31-pro&#34;&gt;Gemini 3.1 Pro&lt;/h2&gt;&#xA;&lt;pre&gt;&lt;code&gt;_                   _&#xA;           ,&#39; `.      .-.      .&#39; `.&#xA;         ,&#39;     `--.  | |  .--&#39;     `.&#xA;       ,&#39;           `-| |-&#39;           `.&#xA;     ,&#39;               | |               `.&#xA;    /                 | |                 \&#xA;   |         O    _.-.| |.-._    O         |&#xA;   |             (____| |____)             |&#xA;    \          ,&#39;     | |     `.          /&#xA;     `--------&#39;       &#39;-&#39;       `--------&#39;&#xA;         o                           o&#xA;      o     o                     o     o&#xA;~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;gemini-36-thinking&#34;&gt;Gemini 3.6 Thinking&lt;/h2&gt;&#xA;&lt;pre&gt;&lt;code&gt;______                                                 ______&#xA;     .-&#39;     `-.                     .----.                 .-&#39;     `-.&#xA;   .&#39;   o       \                    | || |                /       o   &#39;.&#xA;  /      _       \                   | || |               /       _      \&#xA; /     /&#39; \       \                  | || |              /       / &#39;\     \&#xA;/    /`    )       \________         | || |         ________/       (    `\    \&#xA;|    |     /                 \       | || |        /                 \     |    |&#xA;|    |    &#39;-----.             \      | || |       /             .----&#39;     |    |&#xA; \    \          `----.        \     | || |      /        .----&#39;          /    /&#xA;  &#39;.   &#39;-------------&#39;          \    | || |     /          &#39;-------------&#39;   .&#39;&#xA;    &#39;---------------------------&#39;    &#39;----&#39;     &#39;---------------------------&#39;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h1 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h1&gt;&#xA;&lt;p&gt;AIs seem to really struggle with this. Some more than others. I believe this will be a fun benchmark in the future, so expect more of where that came from!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>You should be using a meta harness for agents</title>
+			<link>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents</guid>
+			<pubDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;So you&amp;rsquo;ve been using an agent harness like &lt;a href=&#34;https://code.claude.com/docs/de/overview&#34;&gt;Claude Code&lt;/a&gt;, &lt;a href=&#34;https://openai.com/de-DE/codex/&#34;&gt;Codex&lt;/a&gt;, &lt;a href=&#34;https://pi.dev/&#34;&gt;Pi&lt;/a&gt; or one of the many others on the market. This is great! It&amp;rsquo;s incredible how quickly these projects are evolving.&lt;/p&gt;&#xA;&lt;p&gt;After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &amp;ldquo;an agent&amp;rdquo; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &amp;ldquo;I&amp;rsquo;m scrolling on my phone while I wait for the agent to finish&amp;rdquo;. This worked fine 6 months ago, but frankly, we&amp;rsquo;re past that point now.&lt;/p&gt;&#xA;&lt;p&gt;Recently, there has been an influx of what I&amp;rsquo;d call &amp;ldquo;meta harnesses&amp;rdquo;. I don&amp;rsquo;t know if this is an official term for these products (yet), but I think it&amp;rsquo;s quite fitting.&lt;/p&gt;&#xA;&lt;p&gt;The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.&lt;/p&gt;&#xA;&lt;p&gt;Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&amp;rsquo;t have imagined a year ago.&lt;/p&gt;&#xA;&lt;h2 id=&#34;which-meta-harness-should-i-choose&#34;&gt;Which meta harness should I choose?&lt;/h2&gt;&#xA;&lt;p&gt;These are the three meta harnesses that I&amp;rsquo;ve worked with extensively and that I am confident in recommending:&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://www.conductor.build/&#34;&gt;Conductor&lt;/a&gt;&lt;/strong&gt; was the first meta harness that I&amp;rsquo;ve tried. It&amp;rsquo;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&amp;rsquo;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://cursor.com/&#34;&gt;Cursor&lt;/a&gt;&lt;/strong&gt; recently made a huge shift away from &amp;ldquo;AI IDE&amp;rdquo; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&amp;rsquo;ve tried. It&amp;rsquo;s not really a &amp;ldquo;meta harness&amp;rdquo;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://superset.sh/&#34;&gt;Superset&lt;/a&gt;&lt;/strong&gt; is by far the most flexible meta harness I&amp;rsquo;ve tried, and it&amp;rsquo;s the one I&amp;rsquo;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.&lt;/p&gt;&#xA;&lt;h2 id=&#34;when-not-to-use-a-meta-harness&#34;&gt;When not to use a meta harness&lt;/h2&gt;&#xA;&lt;p&gt;Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for &lt;strong&gt;quick tasks&lt;/strong&gt; like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&amp;rsquo;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;If you haven&amp;rsquo;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&amp;rsquo;ve just started using them or have experience in other meta harnesses, I&amp;rsquo;d be greatful to hear from you!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Pac-Man, but you&#39;re the ghost</title>
+			<link>https://garrit.xyz/posts/2026-06-13-pac-man-but-you-re-the-ghost?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-06-13-pac-man-but-you-re-the-ghost</guid>
+			<pubDate>Sat, 13 Jun 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>random</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I always felt a little bad for the ghosts in Pac-Man. They patrol the maze, they corner the guy, and then he eats a glowing pellet and suddenly they&amp;rsquo;re the ones running for their lives. So I built a small game where you finally get to play the other side.&lt;/p&gt;&#xA;&lt;p&gt;Pac-Man has its own AI, and your job is to catch him before he clears the maze. The twist is the same one that always ruined my day as a ghost: if he eats a power pellet, the tables flip and he hunts you for a few seconds. Then you run.&lt;/p&gt;&#xA;&lt;p&gt;You can play the game &lt;a href=&#34;https://garritfra.github.io/pac-hunt/&#34;&gt;here&lt;/a&gt;. Have fun!&lt;/p&gt;&#xA;&lt;img width=&#34;676&#34; height=&#34;867&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/80319217-7cd2-432e-8006-01ff5cefef06&#34; /&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fixing corrupted Home Assistant energy statistics</title>
+			<link>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics</guid>
+			<pubDate>Fri, 29 May 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>sqlite</category>
+			<category>programming</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; My meter dropped offline for ~13 days. Home Assistant&amp;rsquo;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a &lt;em&gt;view&lt;/em&gt;. The truth is in the &lt;code&gt;statistics&lt;/code&gt; table. You fix it with one &lt;code&gt;SELECT&lt;/code&gt; to find the damage and one &lt;code&gt;UPDATE&lt;/code&gt; to undo it.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;For a while now, my &lt;a href=&#34;https://www.home-assistant.io/docs/energy/&#34;&gt;energy dashboard in Home Assistant&lt;/a&gt; reports that my house had produced &lt;strong&gt;negative 4,500 kWh&lt;/strong&gt; in April. It was finally time to fix that.&lt;/p&gt;&#xA;&lt;img width=&#34;1080&#34; height=&#34;1527&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&#34; /&gt;&#xA;&lt;p&gt;Each sensor stores two values per hour in the &lt;code&gt;statistics&lt;/code&gt; table. &lt;code&gt;state&lt;/code&gt; is the raw meter reading. &lt;code&gt;sum&lt;/code&gt; is HA&amp;rsquo;s cumulative total, computed from the deltas between readings. When a &lt;code&gt;total_increasing&lt;/code&gt; sensor blinks out and back, &lt;code&gt;sum&lt;/code&gt; gets corrupted — but &lt;code&gt;state&lt;/code&gt; is almost always still fine. So you trust &lt;code&gt;state&lt;/code&gt; and rebuild &lt;code&gt;sum&lt;/code&gt; to match.&lt;/p&gt;&#xA;&lt;p&gt;Stop HA and back up the DB first — you&amp;rsquo;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.&lt;/p&gt;&#xA;&lt;h3 id=&#34;1-find-it&#34;&gt;1. Find it&lt;/h3&gt;&#xA;&lt;p&gt;Get the &lt;code&gt;metadata_id&lt;/code&gt;, then dump the rows around the glitch. Select &lt;code&gt;start_ts&lt;/code&gt; too — those raw unix timestamps are what you&amp;rsquo;ll paste into the fix:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT id, statistic_id FROM statistics_meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;&#xA;-- -&amp;gt; 142&#xA;&#xA;SELECT id, start_ts, datetime(start_ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum&#xA;FROM statistics&#xA;WHERE metadata_id = 142&#xA;  AND start_ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)&#xA;ORDER BY start_ts;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You&amp;rsquo;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.&lt;/p&gt;&#xA;&lt;h3 id=&#34;fix-a--phantom-spike-state-flat-sum-jumps&#34;&gt;Fix A — phantom spike (&lt;code&gt;state&lt;/code&gt; flat, &lt;code&gt;sum&lt;/code&gt; jumps)&lt;/h3&gt;&#xA;&lt;p&gt;The output:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;id        start_ts     t                     state     sum&#xA;...&#xA;2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &amp;lt;- last sane row&#xA;2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &amp;lt;- sum leapt, state didn&#39;t&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;state&lt;/code&gt; is identical across both rows, so no energy was actually produced. The damage is the jump in &lt;code&gt;sum&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)&#xA;from id = 2643402                          (first row carrying it)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;sum&lt;/code&gt; is cumulative, so that 862.271 rides along in &lt;em&gt;every&lt;/em&gt; later row too. Subtract it once, from the bad row onward:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum - 862.271&#xA;WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;fix-b--gap--reset-state-advanced-sum-restarted-at-0&#34;&gt;Fix B — gap + reset (&lt;code&gt;state&lt;/code&gt; advanced, &lt;code&gt;sum&lt;/code&gt; restarted at 0)&lt;/h3&gt;&#xA;&lt;p&gt;Same &lt;code&gt;SELECT&lt;/code&gt;, different sensor (155, the grid meter), around the outage:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;start_ts     t                     state      sum&#xA;1775044800   2026-04-01 14:00:00   4922.912   4792.995   &amp;lt;- last reading before the gap&#xA;1776171600   2026-04-14 15:00:00   5127.167   0.382      &amp;lt;- meter&#39;s back, sum reset to ~0&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Two things broke: &lt;code&gt;sum&lt;/code&gt; fell off a cliff to 0.382, and the 13 days between are simply missing. But &lt;code&gt;state&lt;/code&gt; kept counting through the outage, so it tells you the truth. Derive everything from those two rows:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255&#xA;where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250&#xA;offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step one, lift every post-reset row back onto the real baseline (using the gap&amp;rsquo;s &lt;em&gt;end&lt;/em&gt; timestamp, &lt;code&gt;1776171600&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum + 4996.868&#xA;WHERE metadata_id = 155 AND start_ts &amp;gt;= 1776171600;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (&lt;code&gt;t0=1775044800&lt;/code&gt;, &lt;code&gt;s0=4792.995&lt;/code&gt;) and the now-corrected end (&lt;code&gt;t1=1776171600&lt;/code&gt;, &lt;code&gt;s1=4997.250&lt;/code&gt;) — and fills an hourly row for each step between:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),&#xA;hours(ts) AS (SELECT t0+3600 FROM v&#xA;  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &amp;lt; v.t1)&#xA;INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)&#xA;SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)&#xA;FROM hours h, v;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Restart, re-run the &lt;code&gt;SELECT&lt;/code&gt;, confirm the line is boring again.&lt;/p&gt;&#xA;&lt;img width=&#34;3422&#34; height=&#34;1786&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&#34; /&gt;&#xA;&lt;h3 id=&#34;update-some-hours-later&#34;&gt;UPDATE, some hours later&lt;/h3&gt;&#xA;&lt;p&gt;I told you it was one &lt;code&gt;UPDATE&lt;/code&gt;. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.&lt;/p&gt;&#xA;&lt;p&gt;Nothing new had broken. My own fix had bounced back.&lt;/p&gt;&#xA;&lt;p&gt;Here&amp;rsquo;s what I&amp;rsquo;d missed. &lt;code&gt;statistics&lt;/code&gt; isn&amp;rsquo;t the only table. There&amp;rsquo;s a second one — &lt;code&gt;statistics_short_term&lt;/code&gt;, five-minute rows that HA rolls up into the hourly &lt;code&gt;statistics&lt;/code&gt; table once an hour. And it still held the &lt;em&gt;old&lt;/em&gt;, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&amp;rsquo;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.&lt;/p&gt;&#xA;&lt;p&gt;Worse: HA was &lt;em&gt;running&lt;/em&gt; the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in &lt;code&gt;vim&lt;/code&gt; while another process truncates it. Whoever writes last wins, and it isn&amp;rsquo;t you.&lt;/p&gt;&#xA;&lt;p&gt;So the boring line I buried up top — &lt;em&gt;stop HA first&lt;/em&gt; — turned out to be the whole game. Not a footnote. The rule.&lt;/p&gt;&#xA;&lt;p&gt;Stop the core properly. On HAOS that&amp;rsquo;s &lt;code&gt;ha core stop&lt;/code&gt; — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix &lt;em&gt;both&lt;/em&gt; tables:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before you start HA back up, check the seam: the highest &lt;code&gt;sum&lt;/code&gt; in short-term should land right where your latest &lt;code&gt;statistics&lt;/code&gt; row sits, with no cliff between them.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One nuance that explains why the first pass &lt;em&gt;looked&lt;/em&gt; fine: short-term only keeps the recent stuff, ~10 days. If the hour you&amp;rsquo;re editing is older than that, it&amp;rsquo;s already purged and &lt;code&gt;statistics&lt;/code&gt; is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&amp;rsquo;t — and that&amp;rsquo;s exactly what came back to bite me.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Don&#39;t trust large context windows</title>
+			<link>https://garrit.xyz/posts/2026-05-06-dont-trust-large-context-windows?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-05-06-dont-trust-large-context-windows</guid>
+			<pubDate>Wed, 06 May 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>ai</category>
+			<category>llm</category>
+			<category>tech</category>
+			<category>practices</category>
+			<description>&lt;p&gt;I recently watched &lt;a href=&#34;https://youtu.be/-QFHIoCo-Ko&#34;&gt;a video&lt;/a&gt; that put a name on something I&amp;rsquo;d been feeling. The author splits an LLM&amp;rsquo;s context window into two zones. There&amp;rsquo;s the &lt;strong&gt;smart zone&lt;/strong&gt;, where the model is sharp, and the &lt;strong&gt;dumb zone&lt;/strong&gt;, where attention drops off and the model starts forgetting what you told it five minutes ago. The cutoff sits somewhere around 100k tokens. It doesn&amp;rsquo;t matter how big the advertised context window is.&lt;/p&gt;&#xA;&lt;p&gt;This matters because coding agents will happily walk you straight into the dumb zone. A modern agent burns through tokens fast. A few file reads, a long debug session, a sprawling test run, and you&amp;rsquo;re at 100k before lunch. Meanwhile vendors keep advertising windows of 200k, 1M, even 2M, as if those numbers represented a usable working set. They don&amp;rsquo;t. Studies like &lt;a href=&#34;https://arxiv.org/abs/2404.06654&#34;&gt;RULER&lt;/a&gt; and &lt;a href=&#34;https://research.trychroma.com/context-rot&#34;&gt;Chroma&amp;rsquo;s report on context rot&lt;/a&gt; show that effective context is a fraction of the advertised number, and that performance degrades gradually as you fill the window.&lt;/p&gt;&#xA;&lt;p&gt;Large context windows are mostly a marketing number. The architectures behind them work, but they paper over a problem the underlying attention mechanism doesn&amp;rsquo;t really solve. The number on the box gets bigger every release. The usable part doesn&amp;rsquo;t keep up.&lt;/p&gt;&#xA;&lt;p&gt;Modern agents are getting smart about this. Tools like Claude Code now auto-compact: when the session gets long, the agent summarizes the history and starts fresh. That helps. But auto-compaction kicks in after you&amp;rsquo;ve already spent time in the dumb zone, and the summary is itself produced by a model that&amp;rsquo;s already degraded. Better than nothing, but I&amp;rsquo;d rather avoid the situation altogether.&lt;/p&gt;&#xA;&lt;p&gt;What I do is open a new session and pass it a spec I wrote myself. That&amp;rsquo;s a much higher signal handoff than any automated summary, because I get to decide what matters going forward. It&amp;rsquo;s the &lt;a href=&#34;https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb&#34;&gt;breadcrumb&lt;/a&gt; approach applied to agents. Leave an artifact that the next session, or the next person, can pick up cleanly.&lt;/p&gt;&#xA;&lt;p&gt;You can take this further. Projects like &lt;a href=&#34;https://github.com/obra/superpowers&#34;&gt;obra/superpowers&lt;/a&gt; and &lt;a href=&#34;https://github.com/mattpocock/skills&#34;&gt;mattpocock/skills&lt;/a&gt; structure entire agent workflows around small, named artifacts. PRDs, plans, skills, sub-agent handoffs. Each one is a way to keep the working session in the smart zone by deliberately moving information out of the session into something the next session can read.&lt;/p&gt;&#xA;&lt;p&gt;So I treat my context window like a budget. I assume only the first chunk is really working for me, and everything I can move out of the live session and into a written artifact is one less thing for attention to fight over.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>n8n-nodes-open5e: n8n community node that lets you access D&amp;D 5th edition SRD content</title>
+			<link>https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content</guid>
+			<pubDate>Fri, 13 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>n8n</category>
+			<category>automation</category>
+			<category>ttrpg</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://github.com/garritfra/n8n-nodes-open5e&#34;&gt;n8n-nodes-open5e&lt;/a&gt; is an n8n community node that lets you access &lt;a href=&#34;https://www.dndbeyond.com/srd&#34;&gt;D&amp;amp;D 5th edition SRD content&lt;/a&gt; from the &lt;a href=&#34;https://api.open5e.com&#34;&gt;Open5e API&lt;/a&gt; in your n8n workflows.&lt;/p&gt;&#xA;&lt;p&gt;The Open5e node provides access to 12 different D&amp;amp;D 5e resources through the Open5e API. Each resource supports three operations:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;strong&gt;Get Many&lt;/strong&gt;: Retrieve multiple items with optional filters and pagination&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Get&lt;/strong&gt;: Retrieve a single item by its identifier (slug or key)&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Search&lt;/strong&gt;: Search for items by name or description&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;example-workflows&#34;&gt;Example Workflows&lt;/h2&gt;&#xA;&lt;h3 id=&#34;1-random-encounter-generator&#34;&gt;1. Random Encounter Generator&lt;/h3&gt;&#xA;&lt;p&gt;Create random encounters by fetching monsters filtered by challenge rating:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Add an Open5e node to your workflow&lt;/li&gt;&#xA;&lt;li&gt;Select Resource: &lt;strong&gt;Monster&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Select Operation: &lt;strong&gt;Get Many&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;In &lt;strong&gt;Filters&lt;/strong&gt;, add:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Challenge Rating: &lt;code&gt;5&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;Document Source: &lt;code&gt;wotc-srd&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Toggle &lt;strong&gt;Return All&lt;/strong&gt; ON to get all matching monsters&lt;/li&gt;&#xA;&lt;li&gt;Connect to a Function node to randomly select 3-5 monsters&lt;/li&gt;&#xA;&lt;li&gt;Format the output as needed (Discord message, email, etc.)&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h3 id=&#34;2-spell-lookup-bot&#34;&gt;2. Spell Lookup Bot&lt;/h3&gt;&#xA;&lt;p&gt;Build a Discord bot that looks up spell information:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Use a Discord Trigger node to listen for commands&lt;/li&gt;&#xA;&lt;li&gt;Add a Function node to extract the spell name from the command&lt;/li&gt;&#xA;&lt;li&gt;Add an Open5e node:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Resource: &lt;strong&gt;Spell&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Operation: &lt;strong&gt;Search&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Search Term: &lt;code&gt;={{ $json.spellName }}&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Add a Function node to format the spell details&lt;/li&gt;&#xA;&lt;li&gt;Send the formatted spell info back to Discord&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h3 id=&#34;3-item-database-search&#34;&gt;3. Item Database Search&lt;/h3&gt;&#xA;&lt;p&gt;Search for magic items and weapons by name:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Add an HTTP Request trigger or Form trigger to accept search queries&lt;/li&gt;&#xA;&lt;li&gt;Add an Open5e node:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Resource: &lt;strong&gt;Magic Item&lt;/strong&gt; (or &lt;strong&gt;Weapon&lt;/strong&gt;)&lt;/li&gt;&#xA;&lt;li&gt;Operation: &lt;strong&gt;Search&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Search Term: &lt;code&gt;={{ $json.query }}&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;Limit: &lt;code&gt;10&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Format and return the results&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;contributing&#34;&gt;Contributing&lt;/h2&gt;&#xA;&lt;p&gt;This is my first n8n community node. Contributions are welcome! Please feel free to submit a Pull Request or &lt;a href=&#34;https://github.com/garritfra/n8n-nodes-open5e/issues&#34;&gt;open an issue&lt;/a&gt; if you encounter any issues.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>On Seeking Order in Chaos</title>
+			<link>https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos</guid>
+			<pubDate>Wed, 11 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>learnings</category>
+			<category>life</category>
+			<description>&lt;p&gt;From my &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;notebook&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Brains are pattern recognition machines.&lt;/p&gt;&#xA;&lt;p&gt;I seek structure, sometimes meta-structure.&lt;/p&gt;&#xA;&lt;p&gt;I try to structure how I structure things.&lt;/p&gt;&#xA;&lt;p&gt;Projects, stories and adventures often only become apparent when they are in the past.&lt;/p&gt;&#xA;&lt;p&gt;They evolve naturally, organically. Starting a project can result in something completely different. Is there a structure in that?&lt;/p&gt;&#xA;&lt;p&gt;I am trying to find structure again.&lt;/p&gt;&#xA;&lt;p&gt;Life is chaotic, and that&amp;rsquo;s okay.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I had this on my mind for quite some time. I&amp;rsquo;m trying to cope with chaos in my life. I &lt;em&gt;like&lt;/em&gt; chaos, and I like turning chaos into order. But often, that does not work and I get frustrated.&lt;/p&gt;&#xA;&lt;p&gt;Projects - no matter if programming, writing, planning an event or woodworking - are inherently chaotic. There is no structure in the concept of a &amp;ldquo;project&amp;rdquo;. I want to think of a project as the sum of threads of actions towards a goal, and life is the sum of every project you ever started. I try to find a way to capture and grasp these &amp;ldquo;threads&amp;rdquo; - like commits on different branches of a code repository. On projects other than programming, this utterly fails.&lt;/p&gt;&#xA;&lt;p&gt;I have to keep telling myself to be fine with the fact that life does not follow a structure. My personal takeaway is learning to recognize when I am seeking structure as a response to anxiety vs. when I&amp;rsquo;m doing it because it&amp;rsquo;s actually useful.&lt;/p&gt;&#xA;&lt;p&gt;Am I alone with this? Does this resonate with anyone out there? I&amp;rsquo;d love to hear from you.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A fix for long-pressing movement keys in VSCode with Vim-Mode</title>
+			<link>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode</guid>
+			<pubDate>Wed, 04 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>vim</category>
+			<description>&lt;h2 id=&#34;the-setup&#34;&gt;The Setup&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;MacOS&lt;/li&gt;&#xA;&lt;li&gt;VSCode&lt;/li&gt;&#xA;&lt;li&gt;Vim Extension&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;the-issue&#34;&gt;The Issue&lt;/h2&gt;&#xA;&lt;p&gt;Long-pressing &lt;code&gt;j&lt;/code&gt; or &lt;code&gt;k&lt;/code&gt; (think &amp;ldquo;down&amp;rdquo; or &amp;ldquo;up&amp;rdquo; in Vim) only results in one down or up action, instead of continuous scrolling.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-fix&#34;&gt;The Fix&lt;/h2&gt;&#xA;&lt;p&gt;In a terminal, run the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Original post: &lt;a href=&#34;https://stackoverflow.com/a/44010683&#34;&gt;https://stackoverflow.com/a/44010683&lt;/a&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;additional-tip&#34;&gt;Additional tip&lt;/h2&gt;&#xA;&lt;p&gt;In the MacOS settings, set &amp;ldquo;Key Repeat Rate&amp;rdquo; and &amp;ldquo;Delay Until Repeat&amp;rdquo; to the highest setting to be able to scroll much faster.&lt;/p&gt;&#xA;&lt;img width=&#34;478&#34; height=&#34;92&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&#34; /&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>The Scientific Method</title>
+			<link>https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-03-the-scientific-method</guid>
+			<pubDate>Tue, 03 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>life</category>
+			<category>science</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Scientific_method&#34;&gt;The Scientific Method&lt;/a&gt; is widely accepted among researchers and academics to be the de facto standard of establishing truth.&lt;/p&gt;&#xA;&lt;p&gt;Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;many&lt;/a&gt; &lt;a href=&#34;https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology&#34;&gt;different&lt;/a&gt; &lt;a href=&#34;https://extension.unr.edu/publication.aspx?PubID=4239&#34;&gt;resources&lt;/a&gt; out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;sciencebuddies.org&lt;/a&gt;):&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Ask a Question&lt;/li&gt;&#xA;&lt;li&gt;Do Background Research&lt;/li&gt;&#xA;&lt;li&gt;Construct a Hypothesis&lt;/li&gt;&#xA;&lt;li&gt;Test Your Hypothesis by Doing an Experiment&lt;/li&gt;&#xA;&lt;li&gt;Analyze Your Data and Draw a Conclusion&lt;/li&gt;&#xA;&lt;li&gt;Communicate Your Results&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Related: &lt;a href=&#34;https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first&#34;&gt;To prove something is true, try disproving it first&lt;/a&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

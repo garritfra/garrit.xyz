@@ -1,68 +1,26 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Thu, 04 Apr 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Pandoc: Convert links to footnotes (the easy way)
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 04 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Pandoc has <a href="https://pandoc.org/MANUAL.html#links">a feature</a> to covert links to footnotes. Unfortunately, this only applies to LaTeX documents. Since I want to stay away from LaTeX for reasons of bloat, I was looking for a more universal approach.</p>
-
-<p>First, I encountered <a href="https://stackoverflow.com/questions/33900067/pandoc-filter-to-add-footnotes-to-links">this</a> thread suggesting to use a regular <a href="https://pandoc.org/filters.html">Pandoc filter</a>. This has one downside though: you need a Haskell toolchain on your system. So I moved on ... </p>
-
-<p>I eventually stumbled across <a href="https://github.com/jgm/pandoc/discussions/9415">this</a> thread, explaining how to do the same thing but with a Lua filter instead of Haskell. Since Lua is embedded into Pandoc, you don&#39;t need to install anything. Hooray for embeddable languages!</p>
-
-<p>Simply place the following snippet into file (<code>/filters/link-to-footnote.lua</code> for example):</p>
-
-<p><code>lua
-function Link(link)
-    link.content:insert(pandoc.Note(link.target))
-    return link.content
-end
-</code></p>
-
-<blockquote><p><em>Note</em>: If you want to keep the original hyperlink in tact, replace the <code>return link.content</code> with <code>return link</code>.</p></blockquote>
-
-<p>And add the following flag to your Pandoc build command:</p>
-
-<p><code></code>`sh</p>
-
-<h1>!/bin/sh</h1>
-
-<p>pandoc text.md
-    -o book.epub \
-    --lua-filter=filters/link-to-footnote.lua \ # &lt;-- This one
-    --metadata-file metadata.yaml \
-    --standalone \
-    # ...
-<code></code>`</p>
-
-<p>After compiling the document, you should now see that each link has a footnote with the link text.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #pandoc</title>
+		<link>https://garrit.xyz/tags/pandoc</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Thu, 04 Apr 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/pandoc.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Pandoc: Convert links to footnotes (the easy way)</title>
+			<link>https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way</guid>
+			<pubDate>Thu, 04 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>writing</category>
+			<category>til</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>pandoc</category>
+			<description>&lt;p&gt;Pandoc has &lt;a href=&#34;https://pandoc.org/MANUAL.html#links&#34;&gt;a feature&lt;/a&gt; to covert links to footnotes. Unfortunately, this only applies to LaTeX documents. Since I want to stay away from LaTeX for reasons of bloat, I was looking for a more universal approach.&lt;/p&gt;&#xA;&lt;p&gt;First, I encountered &lt;a href=&#34;https://stackoverflow.com/questions/33900067/pandoc-filter-to-add-footnotes-to-links&#34;&gt;this&lt;/a&gt; thread suggesting to use a regular &lt;a href=&#34;https://pandoc.org/filters.html&#34;&gt;Pandoc filter&lt;/a&gt;. This has one downside though: you need a Haskell toolchain on your system. So I moved on &amp;hellip;&lt;/p&gt;&#xA;&lt;p&gt;I eventually stumbled across &lt;a href=&#34;https://github.com/jgm/pandoc/discussions/9415&#34;&gt;this&lt;/a&gt; thread, explaining how to do the same thing but with a Lua filter instead of Haskell. Since Lua is embedded into Pandoc, you don&amp;rsquo;t need to install anything. Hooray for embeddable languages!&lt;/p&gt;&#xA;&lt;p&gt;Simply place the following snippet into file (&lt;code&gt;/filters/link-to-footnote.lua&lt;/code&gt; for example):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-lua&#34;&gt;function Link(link)&#xD;&#xA;    link.content:insert(pandoc.Note(link.target))&#xD;&#xA;    return link.content&#xD;&#xA;end&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;em&gt;Note&lt;/em&gt;: If you want to keep the original hyperlink in tact, replace the &lt;code&gt;return link.content&lt;/code&gt; with &lt;code&gt;return link&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;And add the following flag to your Pandoc build command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;#!/bin/sh&#xD;&#xA;pandoc text.md&#xD;&#xA;    -o book.epub \&#xD;&#xA;    --lua-filter=filters/link-to-footnote.lua \ # &amp;lt;-- This one&#xD;&#xA;    --metadata-file metadata.yaml \&#xD;&#xA;    --standalone \&#xD;&#xA;    # ...&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After compiling the document, you should now see that each link has a footnote with the link text.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

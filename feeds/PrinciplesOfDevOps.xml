@@ -1,134 +1,38 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 12 Jul 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Principles of DevOps: Flow
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 12 Jul 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This post is part of a series called <a href="/posts?tags=PrinciplesOfDevOps">Principles of DevOps</a>.</p></blockquote>
-
-<p>&quot;Flow&quot; refers to the performance of a system, as opposed to the performance of a specific silo or department.</p>
-
-<p>In our daily work, we often only see what&#39;s inside our own silo. As a developer, we see requirements come in and code going out. In operations, we see code being pushed to a repository and pipelines deploying it to production. However, it&#39;s crucial to understand the flow of work in a broader context.</p>
-
-<p>Most services or products have a &quot;value stream&quot; which describes how work is performed. You can think of the value stream as a carrier belt with multiple work centers. The first work center might be the business department, followed by a design team, a dev team, QA, operations and finally the customer. This structure might look different, depending on what product or service you are building.</p>
-
-<h2>The flow of work should always go in one direction</h2>
-
-<p>Work is typically generated at some point of the value stream. A requirement by the business department, an issue created by the QA team, an incident in operations, feedback from a customer, and so on.</p>
-
-<p>Regardless of where the work originates, the flow of work should always go in one direction: forward. Work moving backwards, or even standing still, introduces bottlenecks that prevent downstream work centers from properly working. Always seek to resolve these bottlenecks as soon as possible.</p>
-
-<h2>Always seek to increase flow</h2>
-
-<p>The goal of almost any product or service is to bring value to the customer. More work flowing through the system means more value generated. But how do we increase the flow of work?</p>
-
-<p><strong>Eliminate work in progress</strong>. This almost always indicates a bottleneck in one of the workcenters. Work should always flow smoothly through the system. If a ticket is stuck in one department for too long, ask why and how this can be avoided in the future.</p>
-
-<p><strong>Match the pace of the customer</strong>. If the value stream is pumping out more features than the customer demands, you are not generating value to the business.</p>
-
-<p><strong>Reduce work batch size</strong>. By <a href="https://garrit.xyz/posts/2023-05-19-work-batch-sizing">iterating in small steps</a>, you can adapt to changes more quickly. Split up requirements into smaller tickets and increase the amount of deployments.</p>
-
-<p>If you want to learn more about how to increase flow in a system, see <a href="https://en.wikipedia.org/wiki/Theory_of_constraints">theory of constraints</a> and the <a href="https://hbswk.hbs.edu/item/decoding-the-dna-of-the-toyota-production-system">Toyota production system</a>.</p>
-
-<h2>Never unconsciously pass known defects downstream</h2>
-
-<p>Aim to fix problems immedietely as they occur, especially if it&#39;s higher up in the value stream. Everyone should be responsible for the work of the entire value stream instead of just their work center.</p>
-
-<p>If you notice work or problems being introduced multiple times, it&#39;s likely the upstream work center is unaware of this. Immediately seek awareness and work together on resolving it.</p>
-
-<h2>Never allow local optimization to create global degradation</h2>
-
-<p>Optimizing local work is important, but it should never introduce friction in other workcenters and, by extension, decrease performance of the value stream.</p>
-
-<p>Local optimization is often linked to the &quot;tribal warfare&quot; between organizations (e.g. development vs. operations, business vs. development, etc.).</p>
-
-<h2>Conclusion</h2>
-
-<p>Understanding and optimizing the flow of work within a value stream is crucial for achieving efficient and effective software delivery. By ensuring that work moves in one direction and continuously seeking to increase the flow, we can generate more value for customers and the business.</p>
-
-<p>Eliminating bottlenecks, matching the pace of the customer, and reducing work batch size are all key strategies to enhance flow. Moreover, actively addressing known defects, promoting collaboration across the value stream, and avoiding local optimizations that hinder overall performance are essential for achieving successful outcomes. By embracing these principles, we can unlock the full potential of DevOps and drive continuous improvement in software delivery processes.</p>
-
-<h2>Resources</h2>
-
-<ul><li><a href="https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/">The Three Ways: The Principles Underpinning DevOps</a></li><li><a href="https://itrevolution.com/articles/elements-of-the-first-way-and-the-devops-implications/">Elements Of The First Way: And The DevOps Implications</a></li><li><a href="https://en.wikipedia.org/wiki/Theory_of_constraints">Theory Of Constraints</a></li><li><a href="https://en.wikipedia.org/wiki/Lean_IT">Lean IT</a></li></ul>
-
-<hr/>
-
-<p>This is post 073 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Principles of DevOps: Introduction
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 11 Jul 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I recently changed roles in my company, and I can officially call myself a &quot;DevOps Engineer&quot; now. But what does that really mean?</p>
-
-<p>In an attempt to write down my thoughts about this topic, I&#39;m starting a series of blog posts called &quot;Principles of DevOps&quot;. I&#39;m usually very bad at sticking to things, so I&#39;m curious to see if this series will lead anywhere.</p>
-
-<p>To collect the posts of this series, I created a tag called <a href="/posts?tags=PrinciplesOfDevOps">#PrinciplesOfDevOps</a>. If you&#39;re reading this in the future, be sure to check out this tag to see all installments.</p>
-
-<h2>What is DevOps?</h2>
-
-<p>Let&#39;s kick off the series with a very basic question: What on earth is DevOps?</p>
-
-<p>DevOps is often used as an inflationary term to describe &quot;whatever comes after dev&quot;. This can&#39;t be further from the truth.</p>
-
-<p>In the past, developers, operations, designers, QA and other stakeholders of an applications were often implicitly trained to work in &quot;silos&quot;. Once designers have finished their job, they pass their mockups to developers. When developers are done writing the application, they pass their code to operations, whose job it is to deploy it.</p>
-
-<p>DevOps is a set of practices that aims to combine the work of project stakeholders to unite people, process, and technology in application planning, development, delivery, and operations. Although the term DevOps only consists of &quot;Dev&quot; and &quot;Ops&quot;, it has since evolved to include design, quality assurance and security. You may have heard of &quot;DevSecOps&quot;, which aims to incorporate more roles into the term, but &quot;DevOps&quot; seems to stick the best with most people.</p>
-
-<h2>What does a &quot;DevOps Engineer&quot; do?</h2>
-
-<p>I recently wrote a blog post about this: <a href="/posts/2023-04-22-the-role-of-a-devops-engineer">The role of a DevOps Engineer</a>.</p>
-
-<p>In short, the job of a DevOps Engineer is to reduce the friction between stakeholders of a project. A collegue of mine explained this in a really good way:</p>
-
-<blockquote><p>A DevOps Engineer doesn&#39;t push the button, they enable the developers to push the button themselves.</p></blockquote>
-
-<h2>Let&#39;s jump in!</h2>
-
-<p>I hope by now you have a vague sense of what DevOps is. Next up, I want to uncover the principles and practices of DevOps. Thanks for reading to the end!</p>
-
-<hr/>
-
-<p>This is post 072 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #PrinciplesOfDevOps</title>
+		<link>https://garrit.xyz/tags/PrinciplesOfDevOps</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 12 Jul 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/PrinciplesOfDevOps.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Principles of DevOps: Flow</title>
+			<link>https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow</guid>
+			<pubDate>Wed, 12 Jul 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>devops</category>
+			<category>PrinciplesOfDevOps</category>
+			<category>tech</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This post is part of a series called &lt;a href=&#34;/tags/PrinciplesOfDevOps&#34;&gt;Principles of DevOps&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;Flow&amp;rdquo; refers to the performance of a system, as opposed to the performance of a specific silo or department.&lt;/p&gt;&#xA;&lt;p&gt;In our daily work, we often only see what&amp;rsquo;s inside our own silo. As a developer, we see requirements come in and code going out. In operations, we see code being pushed to a repository and pipelines deploying it to production. However, it&amp;rsquo;s crucial to understand the flow of work in a broader context.&lt;/p&gt;&#xA;&lt;p&gt;Most services or products have a &amp;ldquo;value stream&amp;rdquo; which describes how work is performed. You can think of the value stream as a carrier belt with multiple work centers. The first work center might be the business department, followed by a design team, a dev team, QA, operations and finally the customer. This structure might look different, depending on what product or service you are building.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-flow-of-work-should-always-go-in-one-direction&#34;&gt;The flow of work should always go in one direction&lt;/h2&gt;&#xA;&lt;p&gt;Work is typically generated at some point of the value stream. A requirement by the business department, an issue created by the QA team, an incident in operations, feedback from a customer, and so on.&lt;/p&gt;&#xA;&lt;p&gt;Regardless of where the work originates, the flow of work should always go in one direction: forward. Work moving backwards, or even standing still, introduces bottlenecks that prevent downstream work centers from properly working. Always seek to resolve these bottlenecks as soon as possible.&lt;/p&gt;&#xA;&lt;h2 id=&#34;always-seek-to-increase-flow&#34;&gt;Always seek to increase flow&lt;/h2&gt;&#xA;&lt;p&gt;The goal of almost any product or service is to bring value to the customer. More work flowing through the system means more value generated. But how do we increase the flow of work?&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Eliminate work in progress&lt;/strong&gt;. This almost always indicates a bottleneck in one of the workcenters. Work should always flow smoothly through the system. If a ticket is stuck in one department for too long, ask why and how this can be avoided in the future.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Match the pace of the customer&lt;/strong&gt;. If the value stream is pumping out more features than the customer demands, you are not generating value to the business.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Reduce work batch size&lt;/strong&gt;. By &lt;a href=&#34;https://garrit.xyz/posts/2023-05-19-work-batch-sizing&#34;&gt;iterating in small steps&lt;/a&gt;, you can adapt to changes more quickly. Split up requirements into smaller tickets and increase the amount of deployments.&lt;/p&gt;&#xA;&lt;p&gt;If you want to learn more about how to increase flow in a system, see &lt;a href=&#34;https://en.wikipedia.org/wiki/Theory_of_constraints&#34;&gt;theory of constraints&lt;/a&gt; and the &lt;a href=&#34;https://hbswk.hbs.edu/item/decoding-the-dna-of-the-toyota-production-system&#34;&gt;Toyota production system&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;never-unconsciously-pass-known-defects-downstream&#34;&gt;Never unconsciously pass known defects downstream&lt;/h2&gt;&#xA;&lt;p&gt;Aim to fix problems immedietely as they occur, especially if it&amp;rsquo;s higher up in the value stream. Everyone should be responsible for the work of the entire value stream instead of just their work center.&lt;/p&gt;&#xA;&lt;p&gt;If you notice work or problems being introduced multiple times, it&amp;rsquo;s likely the upstream work center is unaware of this. Immediately seek awareness and work together on resolving it.&lt;/p&gt;&#xA;&lt;h2 id=&#34;never-allow-local-optimization-to-create-global-degradation&#34;&gt;Never allow local optimization to create global degradation&lt;/h2&gt;&#xA;&lt;p&gt;Optimizing local work is important, but it should never introduce friction in other workcenters and, by extension, decrease performance of the value stream.&lt;/p&gt;&#xA;&lt;p&gt;Local optimization is often linked to the &amp;ldquo;tribal warfare&amp;rdquo; between organizations (e.g. development vs. operations, business vs. development, etc.).&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Understanding and optimizing the flow of work within a value stream is crucial for achieving efficient and effective software delivery. By ensuring that work moves in one direction and continuously seeking to increase the flow, we can generate more value for customers and the business.&lt;/p&gt;&#xA;&lt;p&gt;Eliminating bottlenecks, matching the pace of the customer, and reducing work batch size are all key strategies to enhance flow. Moreover, actively addressing known defects, promoting collaboration across the value stream, and avoiding local optimizations that hinder overall performance are essential for achieving successful outcomes. By embracing these principles, we can unlock the full potential of DevOps and drive continuous improvement in software delivery processes.&lt;/p&gt;&#xA;&lt;h2 id=&#34;resources&#34;&gt;Resources&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/&#34;&gt;The Three Ways: The Principles Underpinning DevOps&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://itrevolution.com/articles/elements-of-the-first-way-and-the-devops-implications/&#34;&gt;Elements Of The First Way: And The DevOps Implications&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Theory_of_constraints&#34;&gt;Theory Of Constraints&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Lean_IT&#34;&gt;Lean IT&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 073 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Principles of DevOps: Introduction</title>
+			<link>https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction</guid>
+			<pubDate>Tue, 11 Jul 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>devops</category>
+			<category>PrinciplesOfDevOps</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I recently changed roles in my company, and I can officially call myself a &amp;ldquo;DevOps Engineer&amp;rdquo; now. But what does that really mean?&lt;/p&gt;&#xA;&lt;p&gt;In an attempt to write down my thoughts about this topic, I&amp;rsquo;m starting a series of blog posts called &amp;ldquo;Principles of DevOps&amp;rdquo;. I&amp;rsquo;m usually very bad at sticking to things, so I&amp;rsquo;m curious to see if this series will lead anywhere.&lt;/p&gt;&#xA;&lt;p&gt;To collect the posts of this series, I created a tag called &lt;a href=&#34;/tags/PrinciplesOfDevOps&#34;&gt;#PrinciplesOfDevOps&lt;/a&gt;. If you&amp;rsquo;re reading this in the future, be sure to check out this tag to see all installments.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-devops&#34;&gt;What is DevOps?&lt;/h2&gt;&#xA;&lt;p&gt;Let&amp;rsquo;s kick off the series with a very basic question: What on earth is DevOps?&lt;/p&gt;&#xA;&lt;p&gt;DevOps is often used as an inflationary term to describe &amp;ldquo;whatever comes after dev&amp;rdquo;. This can&amp;rsquo;t be further from the truth.&lt;/p&gt;&#xA;&lt;p&gt;In the past, developers, operations, designers, QA and other stakeholders of an applications were often implicitly trained to work in &amp;ldquo;silos&amp;rdquo;. Once designers have finished their job, they pass their mockups to developers. When developers are done writing the application, they pass their code to operations, whose job it is to deploy it.&lt;/p&gt;&#xA;&lt;p&gt;DevOps is a set of practices that aims to combine the work of project stakeholders to unite people, process, and technology in application planning, development, delivery, and operations. Although the term DevOps only consists of &amp;ldquo;Dev&amp;rdquo; and &amp;ldquo;Ops&amp;rdquo;, it has since evolved to include design, quality assurance and security. You may have heard of &amp;ldquo;DevSecOps&amp;rdquo;, which aims to incorporate more roles into the term, but &amp;ldquo;DevOps&amp;rdquo; seems to stick the best with most people.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-does-a-devops-engineer-do&#34;&gt;What does a &amp;ldquo;DevOps Engineer&amp;rdquo; do?&lt;/h2&gt;&#xA;&lt;p&gt;I recently wrote a blog post about this: &lt;a href=&#34;/posts/2023-04-22-the-role-of-a-devops-engineer&#34;&gt;The role of a DevOps Engineer&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;In short, the job of a DevOps Engineer is to reduce the friction between stakeholders of a project. A collegue of mine explained this in a really good way:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;A DevOps Engineer doesn&amp;rsquo;t push the button, they enable the developers to push the button themselves.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;h2 id=&#34;lets-jump-in&#34;&gt;Let&amp;rsquo;s jump in!&lt;/h2&gt;&#xA;&lt;p&gt;I hope by now you have a vague sense of what DevOps is. Next up, I want to uncover the principles and practices of DevOps. Thanks for reading to the end!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 072 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

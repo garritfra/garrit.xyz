@@ -1,65 +1,28 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Fri, 28 Apr 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Serverless Framework Retrospective
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 28 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>A current project requires the infrastructure to be highly scalable. It&#39;s expected that &gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&#39;t cut it. I decided to go all in on the <a href="https://www.serverless.com/">serverless</a> framework on AWS. Here&#39;s how it went.</p>
-
-<h3>Setup</h3>
-
-<p>Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.</p>
-
-<h3>The rest of the infrastructure</h3>
-
-<p>I decided to define the rest of the infrastructure (VPC, DB, cache, ...) in Terraform. But, since I wasn&#39;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.</p>
-
-<p>I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&#39;s deployed where, which leads to a lot of permission errors.</p>
-
-<p>In retrospect, I should&#39;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&#39;ll probably go that route instead.</p>
-
-<h3>Permissions</h3>
-
-<p>Serverless suggests to use admin permissions for deployments, and I see where they&#39;re coming from. Managing permissions in this framework is an absolute mess. Here&#39;s what the average deployment workflow looks like, if you want to use fine grained permissions:</p>
-
-<ol><li>Wait for CloudFormation to roll back changes (~2 minutes)</li><li>Update IAM role</li><li>Deploy Serverless App</li><li>If there&#39;s an error, go to 1</li></ol>
-
-<p>Thankfully, some people have already gone through the process of figuring this out. <a href="https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions">Here&#39;s</a> a great guide with a starting point of the needed permissions.</p>
-
-<h3>Conclusion</h3>
-
-<p>Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&#39;t &quot;just&quot; a dynamic website. The next time I&#39;m building a serverless application it&#39;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.</p>
-
-<hr/>
-
-<p>This is post 067 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #serverless</title>
+		<link>https://garrit.xyz/tags/serverless</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Fri, 28 Apr 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/serverless.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Serverless Framework Retrospective</title>
+			<link>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective</guid>
+			<pubDate>Fri, 28 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>devops</category>
+			<category>serverless</category>
+			<category>tech</category>
+			<description>&lt;p&gt;A current project requires the infrastructure to be highly scalable. It&amp;rsquo;s expected that &amp;gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&amp;rsquo;t cut it. I decided to go all in on the &lt;a href=&#34;https://www.serverless.com/&#34;&gt;serverless&lt;/a&gt; framework on AWS. Here&amp;rsquo;s how it went.&lt;/p&gt;&#xA;&lt;h3 id=&#34;setup&#34;&gt;Setup&lt;/h3&gt;&#xA;&lt;p&gt;Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.&lt;/p&gt;&#xA;&lt;h3 id=&#34;the-rest-of-the-infrastructure&#34;&gt;The rest of the infrastructure&lt;/h3&gt;&#xA;&lt;p&gt;I decided to define the rest of the infrastructure (VPC, DB, cache, &amp;hellip;) in Terraform. But, since I wasn&amp;rsquo;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.&lt;/p&gt;&#xA;&lt;p&gt;I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&amp;rsquo;s deployed where, which leads to a lot of permission errors.&lt;/p&gt;&#xA;&lt;p&gt;In retrospect, I should&amp;rsquo;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&amp;rsquo;ll probably go that route instead.&lt;/p&gt;&#xA;&lt;h3 id=&#34;permissions&#34;&gt;Permissions&lt;/h3&gt;&#xA;&lt;p&gt;Serverless suggests to use admin permissions for deployments, and I see where they&amp;rsquo;re coming from. Managing permissions in this framework is an absolute mess. Here&amp;rsquo;s what the average deployment workflow looks like, if you want to use fine grained permissions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Wait for CloudFormation to roll back changes (~2 minutes)&lt;/li&gt;&#xA;&lt;li&gt;Update IAM role&lt;/li&gt;&#xA;&lt;li&gt;Deploy Serverless App&lt;/li&gt;&#xA;&lt;li&gt;If there&amp;rsquo;s an error, go to 1&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Thankfully, some people have already gone through the process of figuring this out. &lt;a href=&#34;https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions&#34;&gt;Here&amp;rsquo;s&lt;/a&gt; a great guide with a starting point of the needed permissions.&lt;/p&gt;&#xA;&lt;h3 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h3&gt;&#xA;&lt;p&gt;Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&amp;rsquo;t &amp;ldquo;just&amp;rdquo; a dynamic website. The next time I&amp;rsquo;m building a serverless application it&amp;rsquo;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 067 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

@@ -1,435 +1,101 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Sat, 04 Mar 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Pods vs. Containers
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-04-pods-vs.-containers
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-04-pods-vs.-containers?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 04 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In Kubernetes, pods and containers are often confused. I found a <a href="https://iximiuz.com/en/posts/containers-vs-pods/">great article</a> going over the differences of the two terms.</p>
-
-<blockquote><p>Containers and Pods are alike. Under the hood, they heavily rely on Linux namespaces and cgroups. However, Pods aren&#39;t just groups of containers. A Pod is a self-sufficient higher-level construct. All pod&#39;s containers run on the same machine (cluster node), their lifecycle is synchronized, and mutual isolation is weakened to simplify the inter-container communication. This makes Pods much closer to traditional VMs, <a href="https://www.mirantis.com/blog/multi-container-pods-and-container-communication-in-kubernetes/">bringing back the familiar deployment patterns like sidecar or reverse proxy</a>.</p></blockquote>
-
-<p>In my own words: Containers are made up of Linux namespaces and cgroups. Pods can be thought of as a cgroup of cgroups (though not really), mimicing the behavior of a virtual machine that runs multiple containers with a synchronized lifecycle. The containers in a pod are losely isolated, making it easy to communicate between each other. Containers in a pod can however set individual resource requests, enabled by Linux namespaces.</p>
-
-<p>I&#39;d highly encourage you to check out <a href="https://iximiuz.com/en/posts/containers-vs-pods/">the original article</a> if you want to learn more about this topic.</p>
-
-<hr/>
-
-<p>This is post 053 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Notes on containerizing PHP applications
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 03 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I was recently tasked with building a rudimentary infrastructure for a PHP application. Coming from a Node.js-driven world where every human and their grandmother has a blog post about containerizing your application, it was very interesting to see where PHP differs to other applications.</p>
-
-<p>One major gotcha for me was that PHP code is executed on <strong>request-time</strong>, meaning a new process is spawned for each incoming request. Most other languages have dedicated runtimes that handle incoming requests. This unique approach is very flexible and scalable, but it comes with the implication that there is a <strong>separate webserver</strong> that calls into the PHP interpreter when it needs to.</p>
-
-<p>In Node.js (and most other languages), you can &quot;just run the app&quot;, as demonstrated by this Dockerfile:</p>
-
-<p><code></code>`dockerfile
-FROM node:18.14.2-alpine3.17 AS build</p>
-
-<p>WORKDIR /usr/src/app</p>
-
-<p>COPY package*.json ./</p>
-
-<p>RUN npm ci</p>
-
-<p>COPY . .</p>
-
-<p>EXPOSE 3000</p>
-
-<p>CMD [ &quot;node&quot;, &quot;server.js&quot; ]
-<code></code>`</p>
-
-<p>PHP on the other side is rarely used on its own. Most of the time, it needs a webserver alongside it:</p>
-
-<p><code></code>`dockerfile
-FROM php:8.1-apache-bullseye</p>
-
-<h1>&lt;snip&gt;</h1>
-
-<p>COPY . /var/www/html
-WORKDIR /var/www/html</p>
-
-<h1>&lt;snip&gt;</h1>
-
-<p><code></code>`</p>
-
-<p>As you can see, I&#39;m using the official PHP docker image. The PHP maintainers know that adding a webserver alongside PHP is a very common pattern, so most of the variants of the image ship with a webserver. In this example I&#39;m using Apache, but we might as well use NGINX or some other webserver. There&#39;s also the option to use <a href="https://www.php.net/manual/de/install.fpm.php">FPM</a> as a FastCGI implementation and a webserver in a <strong>separate</strong> container.</p>
-
-<p>Grasping this took me some time, but after it clicked it made many things a lot clearer.</p>
-
-<h2>More complete Dockerfile example</h2>
-
-<p>The Dockerfile above is meant to demonstrate how PHP applications differ from other languages. The following is a more complete example you can use to containerize your PHP application. In this case it’s a Laravel app, so your mileage may vary.</p>
-
-<p><code></code>`dockerfile
-FROM php:8.1-apache-bullseye</p>
-
-<p>RUN apt-get clean &amp;&amp; \
-    apt-get update &amp;&amp; \
-    apt-get install --fix-missing -y \
-        zip &amp;&amp; \
-    docker-php-ext-install \
-        pdo \
-        pdo_mysql \
-        bcmath</p>
-
-<p>COPY --from=composer:2 /usr/bin/composer /usr/bin/composer</p>
-
-<p>COPY . /var/www/html
-WORKDIR /var/www/html</p>
-
-<p>ENV APACHE<em>DOCUMENT</em>ROOT /var/www/html/public</p>
-
-<p>RUN composer install --no-dev --optimize-autoloader --no-interaction &amp;&amp; \
-    sed -ri -e &#39;s!/var/www/html!${APACHE<em>DOCUMENT</em>ROOT}!g&#39; /etc/apache2/sites-available/*.conf &amp;&amp; \
-    sed -ri -e &#39;s!/var/www/!${APACHE<em>DOCUMENT</em>ROOT}!g&#39; /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf &amp;&amp; \
-    php artisan config:cache &amp;&amp; \
-    php artisan view:cache &amp;&amp; \
-    php artisan route:cache &amp;&amp; \
-    php artisan storage:link &amp;&amp; \
-    chmod 777 -R /var/www/html/storage/ &amp;&amp; \
-    chown -R www-data:www-data /var/www/ &amp;&amp; \
-    a2enmod rewrite
-<code></code>`</p>
-
-<hr/>
-
-<p>This is post 052 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Dockerignore troubles
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-02-22-dockerignore-troubles
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-02-22-dockerignore-troubles?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 22 Feb 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I commonly used to create a <code>.Dockerignore</code> file next to my <code>Dockerfile</code>. After countless hours of ignoring the problems in my setup, I found out that the uppercase <code>.Dockerignore</code> doesn&#39;t get picked up by Docker on MacOS. Only the lowercase <code>.dockerignore</code> is valid.</p>
-
-<p>I didn&#39;t find official documentation on this, but I think it&#39;s because both MacOS and Linux are case-sensitive, while Windows isn&#39;t. I don&#39;t remember why I got used to the <code>.Dockerignore</code> convention, but I swear I saw someone using it in the wild. Or it&#39;s my (un)logical reasoning that, because <code>Dockerfile</code> is uppercased, <code>.Dockerignore</code> should be uppercased as well.</p>
-
-<p>Either way, stay away from <code>.Dockerfile</code>s and stick to <code>.dockerfile</code>s.</p>
-
-<p>This is post 050 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Debugging Docker images
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2022-09-30-debugging-docker-images
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2022-09-30-debugging-docker-images?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 30 Sep 2022 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Docker builds images incrementally. Every line in a Dockerfile will generate a
-new image that builds on top of the last one. This can be really handy if
-something is not right in your build.</p>
-
-<p>Since version 18.09 Docker has added a new backend for building images,
-<a href="https://github.com/moby/buildkit#buildkit">buildkit</a>. Unfortunately, buildkit
-does not let you view the IDs of the intermediate containers it uses under the
-hood. To work around that, you can opt out of buildkit by running a build with
-buildkit disabled:</p>
-
-<p><code>sh
-DOCKER_BUILDKIT=0 docker build --pull --rm -t myproject:latest .
-</code></p>
-
-<p>You should now see the IDs of the intermediate containers:</p>
-
-<p><code>sh
-Sending build context to Docker daemon  87.84MB
-Step 1/16 : FROM node:16.15.1-alpine3.16 AS development
-16.15.1-alpine3.16: Pulling from library/node
-Digest: sha256:c785e617c8d7015190c0d41af52cc69be8a16e3d9eb7cb21f0bb58bcfca14d6b
-Status: Image is up to date for node:16.15.1-alpine3.16
- ---&gt; e548f8c9983f
-Step 2/16 : WORKDIR /usr/src/app
- ---&gt; Using cache
- ---&gt; 34e5c9bdb910
-Step 3/16 : COPY package*.json ./
- ---&gt; Using cache
- ---&gt; 626e4ae998fc
-Step 4/16 : RUN npm install glob rimraf
- ---&gt; Using cache
- ---&gt; 2d036b8354e0
-Step 5/16 : RUN npm install
- ---&gt; Using cache
- ---&gt; 948709b4957f      &lt;-- HERE
-Step 6/16 : COPY . .
-...
-</code></p>
-
-<p>As mentioned, these IDs are valid docker images, so you can just launch them
-and attach a shell like every other image:</p>
-
-<p><code>sh
-docker run -ti --rm 948709b4957f
-</code></p>
-
-<p>If you&#39;re not seeing a regular shell, but a Node.js REPL for example, this
-might be because the <code>ENTRYPOINT</code> of that image was set to the binary of that
-REPL. To work around that, you can override the entrypoint:</p>
-
-<p><code>sh
-docker run -ti --rm --entrypoint=/bin/sh 948709b4957f
-</code></p>
-
-<h2>When is this helpful?</h2>
-
-<p>If your build fails at a particular step, you can attach a shell to the <strong>last
-working</strong> step, inspect the filesystem, and execute the failing command manually.</p>
-
-<p>That&#39;s all!</p>
-
-<p>This is post 039 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Postgres Docker Container Migration Cheat Sheet
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 31 May 2022 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just finished migrating a postgres database to a new host. To remember how to
-do it next time, I&#39;m writing down the commands I used here.</p>
-
-<p>I usually just shut down the database and then copy the local directory where
-the volume was mounted onto the new host. This time though, I seemed to be
-getting some I/O errors, so I had to do it the &quot;right&quot; way.</p>
-
-<p>To be fair, this note is based on
-<a href="https://www.netguru.com/blog/how-to-dump-and-restore-postgresql-database">this</a>
-guide. I modified it to fit my workflow with docker.</p>
-
-<h2>Creating a dump</h2>
-
-<p>Log into the old host:</p>
-
-<p><code>
-ssh &lt;user&gt;@host
-</code></p>
-
-<p>Connect to the postgres-container:</p>
-
-<p><code>
-docker exec -ti myservice_db_1 /bin/bash
-</code></p>
-
-<p>Create a dump. You can name your dump as you wish - I&#39;m using dates to
-distinguish multiple dumps:</p>
-
-<p><code>
-pg_dump -U db_user db_name &gt; db_name_20220531.sql
-</code></p>
-
-<p>Copy the dump to the host machine:</p>
-
-<p><code>
-docker cp myservice_db_1:/db_name_20220531.sql ~/
-</code></p>
-
-<h2>Moving the dump to the new host</h2>
-
-<p>The easiest way to get the dump off of the old server and onto the new one is to
-use your local machine as a middleman.</p>
-
-<p>First, download the dump to your machine:</p>
-
-<p><code>
-scp &lt;user&gt;@&lt;host&gt;:~/db_name_20220531.sql .
-</code></p>
-
-<p>Then, do the same thing but reversed, with the new host:</p>
-
-<p><code>
-scp ./db_name_20220531.sql &lt;user&gt;@&lt;host&gt;:~/
-</code></p>
-
-<h2>Restoring the dump</h2>
-
-<p>First, connect to the new host:</p>
-
-<p><code>
-ssh &lt;user&gt;@&lt;host&gt;
-</code></p>
-
-<p>Assuming the docker service is already running on the new host, attach to the
-db-container, just like above:</p>
-
-<p><code>
-docker exec -ti myservice_db_1 /bin/bash
-</code></p>
-
-<p>This time, we have to do some fiddling on the database, so attach a session to
-postgres using their cli:</p>
-
-<p><code>
-psql -U my_user
-</code></p>
-
-<p>Before &quot;resetting&quot; the existing DB to apply the dump, we have to connect to
-another database. The <code>postgres</code> DB is always there, so you can use that.</p>
-
-<p><code>
-\c postgres
-</code></p>
-
-<p>Now, we drop the existing DB and re-add it:</p>
-
-<p><code>sql
-drop database database_name;
-create database database_name with owner your_user_name;
-</code></p>
-
-<p>And now, the moment you&#39;ve been waiting for! Leave the psql-session and apply
-the dump:</p>
-
-<p><code>
-psql -U db_user db_name &lt; db_name_20220531.sql
-</code></p>
-
-<p>That&#39;s all! You now have the exact copy of production database available on your
-machine.</p>
-
-<p>This is post 032 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Docker healthchecks using healthchecks.io
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2021-05-15-healthchecks-io-with-docker
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2021-05-15-healthchecks-io-with-docker?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 15 May 2021 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;m currently in the midst of improving the monitoring of my infrastructure. I
-make heavy use of docker and docker-compose for my hosting, so it&#39;s vital to add
-monitoring for most of the containers.</p>
-
-<p>I&#39;m hosting my own instance of <a href="https://healthchecks.io/">healthchecks.io</a>.
-Their solution to monitoring involves <strong>you</strong> having to ping <strong>them</strong>, instead
-of the other way around. This let&#39;s you add healthchecks to virtually anything
-that can ping a http-endpoint.</p>
-
-<p>docker-compose let&#39;s you define healthchecks to your config that, when
-completing sucessfully, mark the container as &quot;healthy&quot;. The process of adding
-such a healthcheck is simple. First, create a new check in your healthchecks.io
-account and set the ping interval to 1 minute, or a value you prefer. Then, add
-this snippet to your docker-compose file:</p>
-
-<p><code>yaml
-app:
-  image: nextcloud
-  ports:
-    - 127.0.0.1:8080:80
-  healthcheck:
-    test:
-      [
-        &quot;CMD&quot;,
-        &quot;curl&quot;,
-        &quot;-f&quot;,
-        &quot;https://app-endpoint.tld&quot;,
-        &quot;&amp;&amp;&quot;,
-        &quot;curl&quot;,
-        &quot;-fsS&quot;,
-        &quot;-m&quot;,
-        &quot;10&quot;,
-        &quot;--retry&quot;,
-        &quot;5&quot;,
-        &quot;-o&quot;,
-        &quot;/dev/null&quot;,
-        &quot;https://healthchecks.io/ping/&lt;UUID&gt;&quot;,
-      ]
-    interval: 60s
-    timeout: 10s
-    retries: 6
-</code></p>
-
-<p>Change the first url to the url of your app. The second URL is the endpoint of
-your healthchecks.io instance. You can obtain it from the check you configured
-earlier.</p>
-
-<p>This configuration will try to ping your application and, if successful, notify
-the healthcheck that the application is healthy. If the app is not reachable or
-the container is down, the latter request will not be executed and your service
-is marked as &quot;down&quot;.</p>
-
-<p>In addition to the healthchecks of my docker containers, I also added basic
-healthchecks to my servers cronfiles and its backup-commands.</p>
-
-<p>Do you have any suggestions regarding this topic? Feel free to reach out to me
-via Matrix or email!</p>
-
-<p>This is post 017 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #docker</title>
+		<link>https://garrit.xyz/tags/docker</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Sat, 04 Mar 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/docker.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Pods vs. Containers</title>
+			<link>https://garrit.xyz/posts/2023-03-04-pods-vs.-containers?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-04-pods-vs.-containers</guid>
+			<pubDate>Sat, 04 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>kubernetes</category>
+			<category>infrastructure</category>
+			<category>docker</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;In Kubernetes, pods and containers are often confused. I found a &lt;a href=&#34;https://iximiuz.com/en/posts/containers-vs-pods/&#34;&gt;great article&lt;/a&gt; going over the differences of the two terms.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Containers and Pods are alike. Under the hood, they heavily rely on Linux namespaces and cgroups. However, Pods aren&amp;rsquo;t just groups of containers. A Pod is a self-sufficient higher-level construct. All pod&amp;rsquo;s containers run on the same machine (cluster node), their lifecycle is synchronized, and mutual isolation is weakened to simplify the inter-container communication. This makes Pods much closer to traditional VMs, &lt;a href=&#34;https://www.mirantis.com/blog/multi-container-pods-and-container-communication-in-kubernetes/&#34;&gt;bringing back the familiar deployment patterns like sidecar or reverse proxy&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;In my own words: Containers are made up of Linux namespaces and cgroups. Pods can be thought of as a cgroup of cgroups (though not really), mimicing the behavior of a virtual machine that runs multiple containers with a synchronized lifecycle. The containers in a pod are losely isolated, making it easy to communicate between each other. Containers in a pod can however set individual resource requests, enabled by Linux namespaces.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;d highly encourage you to check out &lt;a href=&#34;https://iximiuz.com/en/posts/containers-vs-pods/&#34;&gt;the original article&lt;/a&gt; if you want to learn more about this topic.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 053 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Notes on containerizing PHP applications</title>
+			<link>https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications</guid>
+			<pubDate>Fri, 03 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>infrastructure</category>
+			<category>docker</category>
+			<category>php</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I was recently tasked with building a rudimentary infrastructure for a PHP application. Coming from a Node.js-driven world where every human and their grandmother has a blog post about containerizing your application, it was very interesting to see where PHP differs to other applications.&lt;/p&gt;&#xA;&lt;p&gt;One major gotcha for me was that PHP code is executed on &lt;strong&gt;request-time&lt;/strong&gt;, meaning a new process is spawned for each incoming request. Most other languages have dedicated runtimes that handle incoming requests. This unique approach is very flexible and scalable, but it comes with the implication that there is a &lt;strong&gt;separate webserver&lt;/strong&gt; that calls into the PHP interpreter when it needs to.&lt;/p&gt;&#xA;&lt;p&gt;In Node.js (and most other languages), you can &amp;ldquo;just run the app&amp;rdquo;, as demonstrated by this Dockerfile:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM node:18.14.2-alpine3.17 AS build&#xD;&#xA;&#xD;&#xA;WORKDIR /usr/src/app&#xD;&#xA;&#xD;&#xA;COPY package*.json ./&#xD;&#xA;&#xD;&#xA;RUN npm ci&#xD;&#xA;&#xD;&#xA;COPY . .&#xD;&#xA;&#xD;&#xA;EXPOSE 3000&#xD;&#xA;&#xD;&#xA;CMD [ &amp;quot;node&amp;quot;, &amp;quot;server.js&amp;quot; ]&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;PHP on the other side is rarely used on its own. Most of the time, it needs a webserver alongside it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM php:8.1-apache-bullseye&#xD;&#xA;&#xD;&#xA;# &amp;lt;snip&amp;gt;&#xD;&#xA;&#xD;&#xA;COPY . /var/www/html&#xD;&#xA;WORKDIR /var/www/html&#xD;&#xA;&#xD;&#xA;# &amp;lt;snip&amp;gt;&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;As you can see, I&amp;rsquo;m using the official PHP docker image. The PHP maintainers know that adding a webserver alongside PHP is a very common pattern, so most of the variants of the image ship with a webserver. In this example I&amp;rsquo;m using Apache, but we might as well use NGINX or some other webserver. There&amp;rsquo;s also the option to use &lt;a href=&#34;https://www.php.net/manual/de/install.fpm.php&#34;&gt;FPM&lt;/a&gt; as a FastCGI implementation and a webserver in a &lt;strong&gt;separate&lt;/strong&gt; container.&lt;/p&gt;&#xA;&lt;p&gt;Grasping this took me some time, but after it clicked it made many things a lot clearer.&lt;/p&gt;&#xA;&lt;h2 id=&#34;more-complete-dockerfile-example&#34;&gt;More complete Dockerfile example&lt;/h2&gt;&#xA;&lt;p&gt;The Dockerfile above is meant to demonstrate how PHP applications differ from other languages. The following is a more complete example you can use to containerize your PHP application. In this case it’s a Laravel app, so your mileage may vary.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM php:8.1-apache-bullseye&#xD;&#xA;&#xD;&#xA;RUN apt-get clean &amp;amp;&amp;amp; \&#xD;&#xA;    apt-get update &amp;amp;&amp;amp; \&#xD;&#xA;    apt-get install --fix-missing -y \&#xD;&#xA;        zip &amp;amp;&amp;amp; \&#xD;&#xA;    docker-php-ext-install \&#xD;&#xA;        pdo \&#xD;&#xA;        pdo_mysql \&#xD;&#xA;        bcmath&#xD;&#xA;&#xD;&#xA;COPY --from=composer:2 /usr/bin/composer /usr/bin/composer&#xD;&#xA;&#xD;&#xA;COPY . /var/www/html&#xD;&#xA;WORKDIR /var/www/html&#xD;&#xA;&#xD;&#xA;ENV APACHE_DOCUMENT_ROOT /var/www/html/public&#xD;&#xA;&#xD;&#xA;RUN composer install --no-dev --optimize-autoloader --no-interaction &amp;amp;&amp;amp; \&#xD;&#xA;    sed -ri -e &#39;s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g&#39; /etc/apache2/sites-available/*.conf &amp;amp;&amp;amp; \&#xD;&#xA;    sed -ri -e &#39;s!/var/www/!${APACHE_DOCUMENT_ROOT}!g&#39; /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan config:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan view:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan route:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan storage:link &amp;amp;&amp;amp; \&#xD;&#xA;    chmod 777 -R /var/www/html/storage/ &amp;amp;&amp;amp; \&#xD;&#xA;    chown -R www-data:www-data /var/www/ &amp;amp;&amp;amp; \&#xD;&#xA;    a2enmod rewrite&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 052 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Dockerignore troubles</title>
+			<link>https://garrit.xyz/posts/2023-02-22-dockerignore-troubles?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-02-22-dockerignore-troubles</guid>
+			<pubDate>Wed, 22 Feb 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>docker</category>
+			<category>web</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I commonly used to create a &lt;code&gt;.Dockerignore&lt;/code&gt; file next to my &lt;code&gt;Dockerfile&lt;/code&gt;. After countless hours of ignoring the problems in my setup, I found out that the uppercase &lt;code&gt;.Dockerignore&lt;/code&gt; doesn&amp;rsquo;t get picked up by Docker on MacOS. Only the lowercase &lt;code&gt;.dockerignore&lt;/code&gt; is valid.&lt;/p&gt;&#xA;&lt;p&gt;I didn&amp;rsquo;t find official documentation on this, but I think it&amp;rsquo;s because both MacOS and Linux are case-sensitive, while Windows isn&amp;rsquo;t. I don&amp;rsquo;t remember why I got used to the &lt;code&gt;.Dockerignore&lt;/code&gt; convention, but I swear I saw someone using it in the wild. Or it&amp;rsquo;s my (un)logical reasoning that, because &lt;code&gt;Dockerfile&lt;/code&gt; is uppercased, &lt;code&gt;.Dockerignore&lt;/code&gt; should be uppercased as well.&lt;/p&gt;&#xA;&lt;p&gt;Either way, stay away from &lt;code&gt;.Dockerfile&lt;/code&gt;s and stick to &lt;code&gt;.dockerfile&lt;/code&gt;s.&lt;/p&gt;&#xA;&lt;p&gt;This is post 050 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Debugging Docker images</title>
+			<link>https://garrit.xyz/posts/2022-09-30-debugging-docker-images?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2022-09-30-debugging-docker-images</guid>
+			<pubDate>Fri, 30 Sep 2022 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>programming</category>
+			<category>docker</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Docker builds images incrementally. Every line in a Dockerfile will generate a&#xA;new image that builds on top of the last one. This can be really handy if&#xA;something is not right in your build.&lt;/p&gt;&#xA;&lt;p&gt;Since version 18.09 Docker has added a new backend for building images,&#xA;&lt;a href=&#34;https://github.com/moby/buildkit#buildkit&#34;&gt;buildkit&lt;/a&gt;. Unfortunately, buildkit&#xA;does not let you view the IDs of the intermediate containers it uses under the&#xA;hood. To work around that, you can opt out of buildkit by running a build with&#xA;buildkit disabled:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;DOCKER_BUILDKIT=0 docker build --pull --rm -t myproject:latest .&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You should now see the IDs of the intermediate containers:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;Sending build context to Docker daemon  87.84MB&#xA;Step 1/16 : FROM node:16.15.1-alpine3.16 AS development&#xA;16.15.1-alpine3.16: Pulling from library/node&#xA;Digest: sha256:c785e617c8d7015190c0d41af52cc69be8a16e3d9eb7cb21f0bb58bcfca14d6b&#xA;Status: Image is up to date for node:16.15.1-alpine3.16&#xA; ---&amp;gt; e548f8c9983f&#xA;Step 2/16 : WORKDIR /usr/src/app&#xA; ---&amp;gt; Using cache&#xA; ---&amp;gt; 34e5c9bdb910&#xA;Step 3/16 : COPY package*.json ./&#xA; ---&amp;gt; Using cache&#xA; ---&amp;gt; 626e4ae998fc&#xA;Step 4/16 : RUN npm install glob rimraf&#xA; ---&amp;gt; Using cache&#xA; ---&amp;gt; 2d036b8354e0&#xA;Step 5/16 : RUN npm install&#xA; ---&amp;gt; Using cache&#xA; ---&amp;gt; 948709b4957f      &amp;lt;-- HERE&#xA;Step 6/16 : COPY . .&#xA;...&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;As mentioned, these IDs are valid docker images, so you can just launch them&#xA;and attach a shell like every other image:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -ti --rm 948709b4957f&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re not seeing a regular shell, but a Node.js REPL for example, this&#xA;might be because the &lt;code&gt;ENTRYPOINT&lt;/code&gt; of that image was set to the binary of that&#xA;REPL. To work around that, you can override the entrypoint:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -ti --rm --entrypoint=/bin/sh 948709b4957f&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;when-is-this-helpful&#34;&gt;When is this helpful?&lt;/h2&gt;&#xA;&lt;p&gt;If your build fails at a particular step, you can attach a shell to the &lt;strong&gt;last&#xA;working&lt;/strong&gt; step, inspect the filesystem, and execute the failing command manually.&lt;/p&gt;&#xA;&lt;p&gt;That&amp;rsquo;s all!&lt;/p&gt;&#xA;&lt;p&gt;This is post 039 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Postgres Docker Container Migration Cheat Sheet</title>
+			<link>https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet</guid>
+			<pubDate>Tue, 31 May 2022 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>guide</category>
+			<category>100DaysToOffload</category>
+			<category>database</category>
+			<category>docker</category>
+			<category>postgres</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just finished migrating a postgres database to a new host. To remember how to&#xA;do it next time, I&amp;rsquo;m writing down the commands I used here.&lt;/p&gt;&#xA;&lt;p&gt;I usually just shut down the database and then copy the local directory where&#xA;the volume was mounted onto the new host. This time though, I seemed to be&#xA;getting some I/O errors, so I had to do it the &amp;ldquo;right&amp;rdquo; way.&lt;/p&gt;&#xA;&lt;p&gt;To be fair, this note is based on&#xA;&lt;a href=&#34;https://www.netguru.com/blog/how-to-dump-and-restore-postgresql-database&#34;&gt;this&lt;/a&gt;&#xA;guide. I modified it to fit my workflow with docker.&lt;/p&gt;&#xA;&lt;h2 id=&#34;creating-a-dump&#34;&gt;Creating a dump&lt;/h2&gt;&#xA;&lt;p&gt;Log into the old host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ssh &amp;lt;user&amp;gt;@host&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Connect to the postgres-container:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker exec -ti myservice_db_1 /bin/bash&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Create a dump. You can name your dump as you wish - I&amp;rsquo;m using dates to&#xA;distinguish multiple dumps:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;pg_dump -U db_user db_name &amp;gt; db_name_20220531.sql&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Copy the dump to the host machine:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker cp myservice_db_1:/db_name_20220531.sql ~/&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;moving-the-dump-to-the-new-host&#34;&gt;Moving the dump to the new host&lt;/h2&gt;&#xA;&lt;p&gt;The easiest way to get the dump off of the old server and onto the new one is to&#xA;use your local machine as a middleman.&lt;/p&gt;&#xA;&lt;p&gt;First, download the dump to your machine:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;scp &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;:~/db_name_20220531.sql .&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Then, do the same thing but reversed, with the new host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;scp ./db_name_20220531.sql &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;:~/&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;restoring-the-dump&#34;&gt;Restoring the dump&lt;/h2&gt;&#xA;&lt;p&gt;First, connect to the new host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ssh &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Assuming the docker service is already running on the new host, attach to the&#xA;db-container, just like above:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker exec -ti myservice_db_1 /bin/bash&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This time, we have to do some fiddling on the database, so attach a session to&#xA;postgres using their cli:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;psql -U my_user&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before &amp;ldquo;resetting&amp;rdquo; the existing DB to apply the dump, we have to connect to&#xA;another database. The &lt;code&gt;postgres&lt;/code&gt; DB is always there, so you can use that.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;\c postgres&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Now, we drop the existing DB and re-add it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;drop database database_name;&#xA;create database database_name with owner your_user_name;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And now, the moment you&amp;rsquo;ve been waiting for! Leave the psql-session and apply&#xA;the dump:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;psql -U db_user db_name &amp;lt; db_name_20220531.sql&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;That&amp;rsquo;s all! You now have the exact copy of production database available on your&#xA;machine.&lt;/p&gt;&#xA;&lt;p&gt;This is post 032 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Docker in plain english</title>
+			<link>https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english</guid>
+			<pubDate>Mon, 02 May 2022 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>docker</category>
+			<category>infrastructure</category>
+			<category>100DaysToOffload</category>
+			<description>&lt;p&gt;Recently I saw some fellow Mastodon-users discussing resources and guides to get&#xA;into the docker ecosystem. Given that most of my private infrastructure is built&#xA;upon docker and docker-compose, I thought I&amp;rsquo;d share how &lt;strong&gt;I&lt;/strong&gt; use this tool. I&#xA;will try to assume no prior container-knowledge, but if anything isn&amp;rsquo;t clear to&#xA;you, feel free to &lt;a href=&#34;/contact&#34;&gt;contact me&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;docker-101&#34;&gt;Docker 101&lt;/h2&gt;&#xA;&lt;p&gt;First up: What on earth is Docker, and why should I use it?&lt;/p&gt;&#xA;&lt;p&gt;Docker is a &lt;em&gt;container runtime&lt;/em&gt;. It can be used to isolate system resources in a&#xA;reproducible manner, meaning if I containerize an application on my machine, I&#xA;can be sure that it will function exactly the same on all machines. The benefits&#xA;of this are obvious: You more or less eliminate all dependencies to a specific&#xA;environment, like the operating system and other software. As long as it&amp;rsquo;s the&#xA;same CPU-architecture, this sentence holds true: If it runs docker, it can run&#xA;your application.&lt;/p&gt;&#xA;&lt;p&gt;Things running in a container also can&amp;rsquo;t break out of this &amp;ldquo;sandbox&amp;rdquo;. A process&#xA;in a container is only aware of the resources around it, not on the host&#xA;machine. Each container is kind of like an operating system &lt;strong&gt;inside&lt;/strong&gt; your&#xA;actual operating system.&lt;/p&gt;&#xA;&lt;p&gt;To describe what a container should look like, we need to write a &amp;ldquo;recipe&amp;rdquo; for&#xA;it. In it, you describe a starting point from which you want to build upon, and&#xA;the necessary steps to achieve the desired state. This &amp;ldquo;recipe&amp;rdquo; is called a&#xA;&lt;code&gt;Dockerfile&lt;/code&gt;. A very simple Dockerfile might look like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;FROM ubuntu&#xA;&#xA;RUN apt update &amp;amp;&amp;amp; apt upgrade -y&#xA;&#xA;CMD [&amp;quot;echo&amp;quot;, &amp;quot;Hello World!&amp;quot;]&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you now run &lt;code&gt;docker build -t hello-world .&lt;/code&gt;, docker will take this recipe and&#xA;build an &lt;strong&gt;image&lt;/strong&gt; called &amp;ldquo;hello-world&amp;rdquo;. This image is a template that describes&#xA;the state of your application. In our case, we take the definition provided by&#xA;the &amp;ldquo;ubuntu&amp;rdquo; image and simply do a system update. Whenever you spawn a container&#xA;from this image, it will always start from exactly this state. Note that the&#xA;commands in the Dockerfile do not run every time you launch a container! An&#xA;image is the &lt;strong&gt;result&lt;/strong&gt; of running the commands. The final instruction, &lt;code&gt;CMD&lt;/code&gt;,&#xA;is the command to run whenever you spawn a container, but more on that later.&lt;/p&gt;&#xA;&lt;p&gt;Congrats! You just built your very first docker image. To verify that it&amp;rsquo;s&#xA;actually there, try running &lt;code&gt;docker image ls&lt;/code&gt;. This will list all images on your&#xA;system:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;➜  garrit.xyz git:(master) ✗ docker image ls&#xA;REPOSITORY               TAG             IMAGE ID       CREATED          SIZE&#xA;hello-world              latest          6e2240011a89   8 minutes ago    109MB&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;An image doesn&amp;rsquo;t really do anything on its own. You need to tell docker to&#xA;construct a container out of that image. A container is essentially an&#xA;&lt;strong&gt;instance&lt;/strong&gt; of that image. Try running this command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker run hello-world&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And, as instructed with the &lt;code&gt;CMD&lt;/code&gt; line, you should see the words &amp;ldquo;Hello World!&amp;rdquo;&#xA;printed on the screen. You can verify that it&amp;rsquo;s still there by running &lt;code&gt;docker ps -a&lt;/code&gt;, which will list all containers on your system, including the one you&#xA;just ran:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS                      PORTS                                            NAMES&#xA;05415bf66a91   hello-world              &amp;quot;bash&amp;quot;                   3 seconds ago    Exited (0) 2 seconds ago&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&amp;ldquo;This isn&amp;rsquo;t really helpful!&amp;rdquo;, I hear you yell. You&amp;rsquo;re right, so let&amp;rsquo;s look at a&#xA;real world example.&lt;/p&gt;&#xA;&lt;h2 id=&#34;example-a-simple-nodejs-application&#34;&gt;Example: A simple Node.js application&lt;/h2&gt;&#xA;&lt;p&gt;A real world use case for a docker container is run your home-built application.&#xA;Say we have a basic Node.js app that we wanted to containerize:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;.&#xA;├── app.js&#xA;├── package-lock.json&#xA;└── package.json&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And your main setup-workflow for this application looks something like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;npm install&#xA;npm start&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Remember that a Dockerfile is a &lt;strong&gt;recipe&lt;/strong&gt; of how an application is built. A&#xA;corresponding recipe could look like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-Dockerfile&#34;&gt;# Declare base image&#xA;FROM node:16&#xA;&#xA;# Copy the application into the container&#xA;COPY . .&#xA;&#xA;# Install dependencies&#xA;RUN npm install&#xA;&#xA;# Launch the application&#xA;CMD [&amp;quot;npm&amp;quot;, &amp;quot;start&amp;quot;]&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Like above, you can build this Dockerfile using &lt;code&gt;docker build -t testapp .&lt;/code&gt;, or&#xA;any name you&amp;rsquo;d like to use.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;Quick Tip&lt;/strong&gt;: You might also want to add a &lt;code&gt;.Dockerignore&lt;/code&gt; file, which lists&#xA;files and directories which should not be copied inside the container, just like&#xA;a &lt;code&gt;.gitignore&lt;/code&gt; file. I usually add &lt;code&gt;node_modules&lt;/code&gt; since it will be recreated&#xA;when building the image, and some files that are not relevant at runtime, like a&#xA;README.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Running &lt;code&gt;docker image ls&lt;/code&gt; should now show the image you just created:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;REPOSITORY               TAG             IMAGE ID       CREATED             SIZE&#xA;testapp                  latest          463e68d86eee   5 minutes ago       857MB&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You can now &amp;ldquo;run&amp;rdquo; the image, which will result in a spawned container. Since&#xA;Containers run in their own environment, they won&amp;rsquo;t be able to receive any&#xA;keystrokes by default, so you can&amp;rsquo;t stop the application. To fix this, you can&#xA;use the &lt;code&gt;-it&lt;/code&gt; flags, which will establish an interactive session to the process&#xA;inside the container. This makes it easier to stop the container after it is&#xA;created:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker run -it testapp&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And voila! You should see the output of your application in the terminal. If&#xA;you&amp;rsquo;ve done some Node.js, this output might be familiar:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;➜  testapp git:(master) ✗ docker run -ti testapp&#xA;&#xA;&amp;gt; testapp@1.0.0 start&#xA;&amp;gt; node app.js&#xA;&#xA;Example app listening at http://:::8080&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You&amp;rsquo;ll soon discover that you can&amp;rsquo;t access port 8080 on your machine. Docker has&#xA;a powerful networking engine, and each container has its own IP. You &lt;em&gt;could&lt;/em&gt;&#xA;figure out the IP of your container and access it like that. A simpler approach&#xA;though is to just bind a port of your host machine to the container. For&#xA;example, let&amp;rsquo;s bind our port 4000 to port 8081 of the container. This can be&#xA;done using the &lt;code&gt;-p&lt;/code&gt; flag of the cli:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker run -p 4000:8081 -it testapp&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;Quick Tip&lt;/strong&gt;: To remember the order of the container- and the host-port, I&#xA;always think of the container as laying on my desk. First, I grab the cable (the&#xA;host machine) and then plug it into the container. Weird analogy, I know. But it&#xA;really helped me make sense of this!&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;If you now access &lt;code&gt;http://localhost:4000&lt;/code&gt; on your host machine, you should see&#xA;your application!&lt;/p&gt;&#xA;&lt;h2 id=&#34;docker-compose-101&#34;&gt;Docker Compose 101&lt;/h2&gt;&#xA;&lt;p&gt;Now that we&amp;rsquo;ve looked at the basics of Docker, let&amp;rsquo;s talk about Docker Compose.&#xA;Docker Compose is a tool that allows you to define and manage multi-container&#xA;applications. This means you can use a single docker-compose.yml file to define&#xA;the services and dependencies of your application, and then use Docker Compose&#xA;to start and stop all of the containers at once.&lt;/p&gt;&#xA;&lt;p&gt;Using Docker Compose can save you a lot of time and hassle, especially if you&#xA;have a complex application with multiple components that need to work together.&#xA;With Docker Compose, you can specify the dependencies between your containers,&#xA;as well as the ports, volumes, and other settings that they need to run&#xA;properly. This makes it much easier to manage and maintain your application, and&#xA;allows you to make changes to your environment quickly and easily.&lt;/p&gt;&#xA;&lt;p&gt;Here is an example docker-compose.yml file for a simple Node.js application:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;version: &#39;3&#39;&#xA;services:&#xA;  app:&#xA;    build: .&#xA;    ports:&#xA;      - 3000:3000&#xA;    volumes:&#xA;      - .:/usr/src/app&#xA;    command: npm start&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;In this file, we define a single service called &amp;ldquo;app&amp;rdquo; that uses the Dockerfile&#xA;in the current directory to build an image. We then map port 3000 on the host&#xA;machine to port 3000 on the container, mount the current directory as a volume,&#xA;and specify the command to run when the container is started.&lt;/p&gt;&#xA;&lt;p&gt;To start the containers defined in this docker-compose.yml file, you can run the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker-compose up&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will build the images, create the containers, and start all of the&#xA;services. You can then access your application at http://localhost:3000.&lt;/p&gt;&#xA;&lt;p&gt;To stop the containers and remove them, you can run the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker-compose down&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will stop and remove the containers, as well as the networks and volumes&#xA;that we&amp;rsquo;ve created.&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-i-deploy-my-services&#34;&gt;How I deploy my services&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Walkthrough of a simple deployment (miniflux?)&lt;/li&gt;&#xA;&lt;li&gt;Traefik&lt;/li&gt;&#xA;&lt;li&gt;Local volumes&lt;/li&gt;&#xA;&lt;li&gt;Permissions&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Image size optimizations&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;This is post 030 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Docker healthchecks using healthchecks.io</title>
+			<link>https://garrit.xyz/posts/2021-05-15-healthchecks-io-with-docker?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2021-05-15-healthchecks-io-with-docker</guid>
+			<pubDate>Sat, 15 May 2021 00:00:00 &#43;0000</pubDate>
+			<category>docker</category>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I&amp;rsquo;m currently in the midst of improving the monitoring of my infrastructure. I&#xA;make heavy use of docker and docker-compose for my hosting, so it&amp;rsquo;s vital to add&#xA;monitoring for most of the containers.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m hosting my own instance of &lt;a href=&#34;https://healthchecks.io/&#34;&gt;healthchecks.io&lt;/a&gt;.&#xA;Their solution to monitoring involves &lt;strong&gt;you&lt;/strong&gt; having to ping &lt;strong&gt;them&lt;/strong&gt;, instead&#xA;of the other way around. This let&amp;rsquo;s you add healthchecks to virtually anything&#xA;that can ping a http-endpoint.&lt;/p&gt;&#xA;&lt;p&gt;docker-compose let&amp;rsquo;s you define healthchecks to your config that, when&#xA;completing sucessfully, mark the container as &amp;ldquo;healthy&amp;rdquo;. The process of adding&#xA;such a healthcheck is simple. First, create a new check in your healthchecks.io&#xA;account and set the ping interval to 1 minute, or a value you prefer. Then, add&#xA;this snippet to your docker-compose file:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;app:&#xA;  image: nextcloud&#xA;  ports:&#xA;    - 127.0.0.1:8080:80&#xA;  healthcheck:&#xA;    test:&#xA;      [&#xA;        &amp;quot;CMD&amp;quot;,&#xA;        &amp;quot;curl&amp;quot;,&#xA;        &amp;quot;-f&amp;quot;,&#xA;        &amp;quot;https://app-endpoint.tld&amp;quot;,&#xA;        &amp;quot;&amp;amp;&amp;amp;&amp;quot;,&#xA;        &amp;quot;curl&amp;quot;,&#xA;        &amp;quot;-fsS&amp;quot;,&#xA;        &amp;quot;-m&amp;quot;,&#xA;        &amp;quot;10&amp;quot;,&#xA;        &amp;quot;--retry&amp;quot;,&#xA;        &amp;quot;5&amp;quot;,&#xA;        &amp;quot;-o&amp;quot;,&#xA;        &amp;quot;/dev/null&amp;quot;,&#xA;        &amp;quot;https://healthchecks.io/ping/&amp;lt;UUID&amp;gt;&amp;quot;,&#xA;      ]&#xA;    interval: 60s&#xA;    timeout: 10s&#xA;    retries: 6&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Change the first url to the url of your app. The second URL is the endpoint of&#xA;your healthchecks.io instance. You can obtain it from the check you configured&#xA;earlier.&lt;/p&gt;&#xA;&lt;p&gt;This configuration will try to ping your application and, if successful, notify&#xA;the healthcheck that the application is healthy. If the app is not reachable or&#xA;the container is down, the latter request will not be executed and your service&#xA;is marked as &amp;ldquo;down&amp;rdquo;.&lt;/p&gt;&#xA;&lt;p&gt;In addition to the healthchecks of my docker containers, I also added basic&#xA;healthchecks to my servers cronfiles and its backup-commands.&lt;/p&gt;&#xA;&lt;p&gt;Do you have any suggestions regarding this topic? Feel free to reach out to me&#xA;via Matrix or email!&lt;/p&gt;&#xA;&lt;p&gt;This is post 017 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

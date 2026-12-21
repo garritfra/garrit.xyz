@@ -1,103 +1,47 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Sun, 07 Apr 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Five Years of Blogging
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-07-five-years-of-blogging
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-07-five-years-of-blogging?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 07 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My blog just turned five years old! 🎉</p>
-
-<p>To celebrate this unique occasion, I want to announce something I&#39;ve been secretly working on: I wrote a book!</p>
-
-<p><img alt="The cover of Five Years of Blogging" src="/assets/five-years-of-blogging-cover-3d.png"/></p>
-
-<p><a href="https://www.buymeacoffee.com/garrit/e/233695"><em>Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</em></a> serves as a memoir for the first five years of this blog. It&#39;s a collection of not all, but my most valuable blog posts capturing my ideas, opinions and the lessons I learned. The book is quite messy, but that&#39;s by design. I want to preserve all posts in the state that they have originally been written in. Where necessary, you may find introductory paragraphs or footnotes to explain something in more detail, but the original posts have all been left untouched.</p>
-
-<p>Getting a copy of this book is the best way to support my writing. You can either <a href="https://www.buymeacoffee.com/garrit/extras">buy the book directly on Buy Me a Coffee</a>, or you can <a href="https://www.buymeacoffee.com/garrit/membership">become a monthly supporter</a>, which grants you a free copy after signing up.</p>
-
-<p>I&#39;m extremely grateful for the journey this blog has taken me on, and the people I met along the way. Who knows, maybe there will be a &quot;Ten Years of Blogging&quot; book in the future?</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                10.000 Hours
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-22-10-000-hours
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-22-10-000-hours?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 22 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In his book <a href="https://en.m.wikipedia.org/wiki/Outliers_(book)">Outliers</a>, Malcolm Gladwell popularized the idea that it takes 10.000 hours of concentrated practice to master a skill.</p>
-
-<p>According to my <a href="https://wakatime.com">WakaTime</a> stats, I spent 2.384 hours writing code in an editor (December 2023). If you&#39;re reading this post in the future, this is my current record:</p>
-
-<p><a href="https://wakatime.com/@811525e7-5cc5-4eef-9e29-3cece3a03847"><img alt="wakatime" src="https://wakatime.com/badge/user/811525e7-5cc5-4eef-9e29-3cece3a03847.svg"/></a></p>
-
-<p>This time is the time actually spent writing code. It doesn&#39;t track the time reading or thinking about it, nor the time spent in editors without the WakaTime plugin. It&#39;s hard to say how much time I spent engulfed in code, but this number is a good indicator as to how far I&#39;ve come in my programming journey.</p>
-
-<p>I believe we should never say that we&#39;ve &quot;mastered&quot; a craft, even after spending 10.000 hours practicing it. There are always so many things to learn, so many novel ideas to catch up with.</p>
-
-<p>So far, each of my 7 years of working as a software developer has advanced me tremendously. I&#39;m curious to see where I am once I reach 10.000 hours of practice.</p>
-
-<hr/>
-
-<p>This is post 099 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Project Hail Mary
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-10-03-project-hail-mary
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-10-03-project-hail-mary?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 03 Oct 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just finished the book <a href="https://wikipedia.org/wiki/Project_Hail_Mary">Project Hail Mary</a> by Andy Weir. Rating: ⭐⭐⭐⭐⭐</p>
-
-<p>I&#39;m completely nerdsniped. I was looking forward to each chapter, eagerly waiting for what will happen next. This book is full of completely unexpected turns, though I never felt lost. The plot is well thought out. Every chapter is like a puzzle piece that perfectly adds to the greater picture.</p>
-
-<p>When I first heard about this book I was a bit skeptical. &quot;Human stranded in space&quot; surely can&#39;t fill some 500 pages (I&#39;m looking at you, <a href="https://wikipedia.org/wiki/Gravity_(2013_film)">Gravity</a>). But having read <a href="https://wikipedia.org/wiki/The_Martian_(Weir_novel)#">The Martian</a> some time ago, I knew that Andy Weir&#39;s style of writing would catch me. And catch me he did. The way he describes complex topics completely resonates with me. No matter how unsolvable the problems of the protagonist seem, it&#39;s always an invitation to get your mind blown by the solution.</p>
-
-<hr/>
-
-<p>This is post 080 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #books</title>
+		<link>https://garrit.xyz/tags/books</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Sun, 07 Apr 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/books.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Five Years of Blogging</title>
+			<link>https://garrit.xyz/posts/2024-04-07-five-years-of-blogging?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-07-five-years-of-blogging</guid>
+			<pubDate>Sun, 07 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>books</category>
+			<category>writing</category>
+			<category>meta</category>
+			<description>&lt;p&gt;My blog just turned five years old! 🎉&lt;/p&gt;&#xA;&lt;p&gt;To celebrate this unique occasion, I want to announce something I&amp;rsquo;ve been secretly working on: I wrote a book!&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/five-years-of-blogging-cover-3d.png&#34; alt=&#34;The cover of Five Years of Blogging&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://www.buymeacoffee.com/garrit/e/233695&#34;&gt;&lt;em&gt;Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024&lt;/em&gt;&lt;/a&gt; serves as a memoir for the first five years of this blog. It&amp;rsquo;s a collection of not all, but my most valuable blog posts capturing my ideas, opinions and the lessons I learned. The book is quite messy, but that&amp;rsquo;s by design. I want to preserve all posts in the state that they have originally been written in. Where necessary, you may find introductory paragraphs or footnotes to explain something in more detail, but the original posts have all been left untouched.&lt;/p&gt;&#xA;&lt;p&gt;Getting a copy of this book is the best way to support my writing. You can either &lt;a href=&#34;https://www.buymeacoffee.com/garrit/extras&#34;&gt;buy the book directly on Buy Me a Coffee&lt;/a&gt;, or you can &lt;a href=&#34;https://www.buymeacoffee.com/garrit/membership&#34;&gt;become a monthly supporter&lt;/a&gt;, which grants you a free copy after signing up.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m extremely grateful for the journey this blog has taken me on, and the people I met along the way. Who knows, maybe there will be a &amp;ldquo;Ten Years of Blogging&amp;rdquo; book in the future?&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>10.000 Hours</title>
+			<link>https://garrit.xyz/posts/2023-12-22-10-000-hours?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-22-10-000-hours</guid>
+			<pubDate>Fri, 22 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>books</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;In his book &lt;a href=&#34;https://en.m.wikipedia.org/wiki/Outliers_%28book%29&#34;&gt;Outliers&lt;/a&gt;, Malcolm Gladwell popularized the idea that it takes 10.000 hours of concentrated practice to master a skill.&lt;/p&gt;&#xA;&lt;p&gt;According to my &lt;a href=&#34;https://wakatime.com&#34;&gt;WakaTime&lt;/a&gt; stats, I spent 2.384 hours writing code in an editor (December 2023). If you&amp;rsquo;re reading this post in the future, this is my current record:&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://wakatime.com/@811525e7-5cc5-4eef-9e29-3cece3a03847&#34;&gt;&lt;img src=&#34;https://wakatime.com/badge/user/811525e7-5cc5-4eef-9e29-3cece3a03847.svg&#34; alt=&#34;wakatime&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;This time is the time actually spent writing code. It doesn&amp;rsquo;t track the time reading or thinking about it, nor the time spent in editors without the WakaTime plugin. It&amp;rsquo;s hard to say how much time I spent engulfed in code, but this number is a good indicator as to how far I&amp;rsquo;ve come in my programming journey.&lt;/p&gt;&#xA;&lt;p&gt;I believe we should never say that we&amp;rsquo;ve &amp;ldquo;mastered&amp;rdquo; a craft, even after spending 10.000 hours practicing it. There are always so many things to learn, so many novel ideas to catch up with.&lt;/p&gt;&#xA;&lt;p&gt;So far, each of my 7 years of working as a software developer has advanced me tremendously. I&amp;rsquo;m curious to see where I am once I reach 10.000 hours of practice.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 099 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Project Hail Mary</title>
+			<link>https://garrit.xyz/posts/2023-10-03-project-hail-mary?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-10-03-project-hail-mary</guid>
+			<pubDate>Tue, 03 Oct 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>books</category>
+			<category>review</category>
+			<description>&lt;p&gt;I just finished the book &lt;a href=&#34;https://wikipedia.org/wiki/Project_Hail_Mary&#34;&gt;Project Hail Mary&lt;/a&gt; by Andy Weir. Rating: ⭐⭐⭐⭐⭐&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m completely nerdsniped. I was looking forward to each chapter, eagerly waiting for what will happen next. This book is full of completely unexpected turns, though I never felt lost. The plot is well thought out. Every chapter is like a puzzle piece that perfectly adds to the greater picture.&lt;/p&gt;&#xA;&lt;p&gt;When I first heard about this book I was a bit skeptical. &amp;ldquo;Human stranded in space&amp;rdquo; surely can&amp;rsquo;t fill some 500 pages (I&amp;rsquo;m looking at you, &lt;a href=&#34;https://wikipedia.org/wiki/Gravity_%282013_film%29&#34;&gt;Gravity&lt;/a&gt;). But having read &lt;a href=&#34;https://wikipedia.org/wiki/The_Martian_%28Weir_novel%29#&#34;&gt;The Martian&lt;/a&gt; some time ago, I knew that Andy Weir&amp;rsquo;s style of writing would catch me. And catch me he did. The way he describes complex topics completely resonates with me. No matter how unsolvable the problems of the protagonist seem, it&amp;rsquo;s always an invitation to get your mind blown by the solution.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 080 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

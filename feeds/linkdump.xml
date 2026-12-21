@@ -1,99 +1,47 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Tue, 02 Jul 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                🔗 Linkdump: LLMs
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-07-02-linkdump-llms
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-07-02-linkdump-llms?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 02 Jul 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The more I&#39;m getting into large language models (LLMs), the more I&#39;m fascinated about what you can do with them. To &quot;digest&quot; my reading list of cool articles and projects regarding LLMs, I assembled the following list. If you&#39;re also interested but haven&#39;t started your journey into this neverending rabbit hole, these may contain some good pointers:</p>
-
-<h2>Running LLMs</h2>
-
-<ul><li><a href="https://ollama.com/">Ollama</a> - Host different LLMs locally (extremely easy!)</li><li><a href="https://docs.vllm.ai">vLLM</a> - Like Ollama but more scalable and production-ready</li><li><a href="https://github.com/Mozilla-Ocho/llamafile">llamafile</a> - LLMs as a single, portable binary</li></ul>
-
-<h2>Building Chatbots &amp; Applications</h2>
-
-<ul><li><a href="https://www.llamaindex.ai/">LlamaIndex</a> - Framework for building LLM applications</li><li><a href="https://github.com/run-llama/create-llama/">create-llama</a> - LlamaIndex template generator (perfect for if you don&#39;t know how to structure your app)</li><li><a href="https://www.langchain.com/">LangChain</a> - Like LlamaIndex with a less clean interface IMO</li><li><a href="https://haystack.deepset.ai/overview/intro">Haystack</a> - Another LLM framework. Haven&#39;t tested it though</li><li><a href="https://sdk.vercel.ai/docs/introduction">Vercel AI SDK</a> - For integrating your LLM app into a web frontend</li></ul>
-
-<h2>Training and finetuning</h2>
-
-<ul><li><a href="https://huggingface.co/">HuggingFace</a> - GitHub but for LLMs</li><li><a href="https://medium.com/data-science-in-your-pocket/lora-for-fine-tuning-llms-explained-with-codes-and-example-62a7ac5a3578">LoRA for Fine-Tuning LLMs explained with codes and example</a> - Great LoRA Primer</li><li><a href="https://huggingface.co/autotrain">AutoTrain</a> - NoCode LLM finetuning</li><li><a href="https://github.com/georgian-io/LLM-Finetuning-Toolkit">llm-toolkit</a> - Another finetuning framework</li><li><a href="https://mlflow.org/">MLFlow</a> - End to End platform for LLM training</li></ul>
-
-<h2>Miscellaneous projects</h2>
-
-<ul><li><a href="https://github.com/iyaja/llama-fs">llama-fs</a> - Self-organinizing filesystem</li><li><a href="https://github.com/ask-fini/paramount">paramount</a> - Measure agent accuracy</li></ul>
-
-<h2>Blogs</h2>
-
-<ul><li><a href="https://simonwillison.net/tags/llms/">Simon Willison</a> - Awesome posts from a LLM enthusiast</li><li><a href="https://matt-rickard.com/tags/ai">Matt Richard</a> - Matt is currently inactive, but his blog is a treasure trove</li></ul>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Linkdump #2
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-28-linkdump-2
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-28-linkdump-2?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 28 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>A while back <a href="/posts/2023-09-11-linkdump-software-development">I did a linkdump</a> to get some links out of my system that deserve some special attention. Since my &quot;to read&quot; list is filling up once again, I decided to do another link dump. I hope you find these articles as interesting as I do!</p>
-
-<ul><li><a href="https://dubroy.com/blog/cold-blooded-software/">Cold-blooded software</a> - On maintainability and simplicity</li><li><a href="https://www.industriallogic.com/blog/discovery-trees/">Working With Discovery Trees</a> - An interesting alternative to the Kanban-Board</li><li><a href="https://www.berkansasmaz.com/every-programmer-should-know-idempotency/">Every Programmer Should Know #1: Idempotency</a> - The title says it all</li><li><a href="https://blog.alexewerlof.com/p/broken-ownership">6 Archetypes of Broken Ownership</a> - Responsibilities in a DevOps environment</li><li><a href="https://read.engineerscodex.com/p/how-pinterest-scaled-to-11-million">How Pinterest scaled to 11 million users with only 6 engineers</a> - On going from simple, to complex, and back to simple</li><li><a href="https://iximiuz.com/en/posts/on-software-design-and-good-writing/">On Software Design... and Good Writing</a> - Essentially <a href="https://spacecraft.ssl.umd.edu/akins_laws.html">this amazing post</a> with additional notes for software developers</li><li><a href="https://andreasjhkarlsson.github.io//jekyll/update/2023/12/27/4-billion-if-statements.html">4 billion if statements</a> - A fun analysis of a silly solution to a simple problem. Teaches critical thinking</li></ul>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                🔗 Linkdump: Software Development
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-09-11-linkdump-software-development
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-09-11-linkdump-software-development?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 11 Sep 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Today, my feed is full of super interesting links. Here&#39;s a bunch of them, in no particular order. Some of them might be a bit older, but just as interesting:</p>
-
-<ul><li><a href="https://henrikwarne.com/2023/09/10/what-i-have-changed-my-mind-about-in-software-development/">What I Have Changed My Mind About in Software Development</a></li><li><a href="https://littleblah.com/post/2019-09-01-senior-engineer-checklist/">A Senior Engineer&#39;s CheckList</a></li><li><a href="https://thoughtshrapnel.com/2023/09/11/the-burnout-curve/">The burnout curve</a></li><li><a href="https://staysaasy.com/engineering/2023/06/18/how-to-be-an-engineer-pms-down-hate.html">How To Be An Engineer That PMs Don&#39;t Hate</a></li><li><a href="https://www.allthingsdistributed.com/2023/07/building-and-operating-a-pretty-big-storage-system.html">Building and operating a pretty big storage system called S3</a></li><li><a href="https://pdx.su/blog/2023-07-26-tailwind-and-the-death-of-craftsmanship/">Tailwind, and the death of web craftsmanship</a></li><li><a href="https://taylor.town/entire-career">Man Spends Entire Career Mastering Crappy Codebase</a></li><li><a href="https://lukeplant.me.uk/blog/posts/no-one-actually-wants-simplicity/">No one actually wants simplicity</a></li></ul>
-
-<hr/>
-
-<p>This is post 077 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #linkdump</title>
+		<link>https://garrit.xyz/tags/linkdump</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Tue, 02 Jul 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/linkdump.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>🔗 Linkdump: LLMs</title>
+			<link>https://garrit.xyz/posts/2024-07-02-linkdump-llms?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-07-02-linkdump-llms</guid>
+			<pubDate>Tue, 02 Jul 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>linkdump</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;The more I&amp;rsquo;m getting into large language models (LLMs), the more I&amp;rsquo;m fascinated about what you can do with them. To &amp;ldquo;digest&amp;rdquo; my reading list of cool articles and projects regarding LLMs, I assembled the following list. If you&amp;rsquo;re also interested but haven&amp;rsquo;t started your journey into this neverending rabbit hole, these may contain some good pointers:&lt;/p&gt;&#xA;&lt;h2 id=&#34;running-llms&#34;&gt;Running LLMs&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://ollama.com/&#34;&gt;Ollama&lt;/a&gt; - Host different LLMs locally (extremely easy!)&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://docs.vllm.ai&#34;&gt;vLLM&lt;/a&gt; - Like Ollama but more scalable and production-ready&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/Mozilla-Ocho/llamafile&#34;&gt;llamafile&lt;/a&gt; - LLMs as a single, portable binary&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;building-chatbots--applications&#34;&gt;Building Chatbots &amp;amp; Applications&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.llamaindex.ai/&#34;&gt;LlamaIndex&lt;/a&gt; - Framework for building LLM applications&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/run-llama/create-llama/&#34;&gt;create-llama&lt;/a&gt; - LlamaIndex template generator (perfect for if you don&amp;rsquo;t know how to structure your app)&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.langchain.com/&#34;&gt;LangChain&lt;/a&gt; - Like LlamaIndex with a less clean interface IMO&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://haystack.deepset.ai/overview/intro&#34;&gt;Haystack&lt;/a&gt; - Another LLM framework. Haven&amp;rsquo;t tested it though&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://sdk.vercel.ai/docs/introduction&#34;&gt;Vercel AI SDK&lt;/a&gt; - For integrating your LLM app into a web frontend&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;training-and-finetuning&#34;&gt;Training and finetuning&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://huggingface.co/&#34;&gt;HuggingFace&lt;/a&gt; - GitHub but for LLMs&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://medium.com/data-science-in-your-pocket/lora-for-fine-tuning-llms-explained-with-codes-and-example-62a7ac5a3578&#34;&gt;LoRA for Fine-Tuning LLMs explained with codes and example&lt;/a&gt; - Great LoRA Primer&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://huggingface.co/autotrain&#34;&gt;AutoTrain&lt;/a&gt; - NoCode LLM finetuning&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/georgian-io/LLM-Finetuning-Toolkit&#34;&gt;llm-toolkit&lt;/a&gt; - Another finetuning framework&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://mlflow.org/&#34;&gt;MLFlow&lt;/a&gt; - End to End platform for LLM training&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;miscellaneous-projects&#34;&gt;Miscellaneous projects&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/iyaja/llama-fs&#34;&gt;llama-fs&lt;/a&gt; - Self-organinizing filesystem&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/ask-fini/paramount&#34;&gt;paramount&lt;/a&gt; - Measure agent accuracy&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;blogs&#34;&gt;Blogs&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://simonwillison.net/tags/llms/&#34;&gt;Simon Willison&lt;/a&gt; - Awesome posts from a LLM enthusiast&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://matt-rickard.com/tags/ai&#34;&gt;Matt Richard&lt;/a&gt; - Matt is currently inactive, but his blog is a treasure trove&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Linkdump #2</title>
+			<link>https://garrit.xyz/posts/2023-12-28-linkdump-2?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-28-linkdump-2</guid>
+			<pubDate>Thu, 28 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>linkdump</category>
+			<description>&lt;p&gt;A while back &lt;a href=&#34;/posts/2023-09-11-linkdump-software-development&#34;&gt;I did a linkdump&lt;/a&gt; to get some links out of my system that deserve some special attention. Since my &amp;ldquo;to read&amp;rdquo; list is filling up once again, I decided to do another link dump. I hope you find these articles as interesting as I do!&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://dubroy.com/blog/cold-blooded-software/&#34;&gt;Cold-blooded software&lt;/a&gt; - On maintainability and simplicity&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.industriallogic.com/blog/discovery-trees/&#34;&gt;Working With Discovery Trees&lt;/a&gt; - An interesting alternative to the Kanban-Board&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.berkansasmaz.com/every-programmer-should-know-idempotency/&#34;&gt;Every Programmer Should Know #1: Idempotency&lt;/a&gt; - The title says it all&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://blog.alexewerlof.com/p/broken-ownership&#34;&gt;6 Archetypes of Broken Ownership&lt;/a&gt; - Responsibilities in a DevOps environment&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://read.engineerscodex.com/p/how-pinterest-scaled-to-11-million&#34;&gt;How Pinterest scaled to 11 million users with only 6 engineers&lt;/a&gt; - On going from simple, to complex, and back to simple&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://iximiuz.com/en/posts/on-software-design-and-good-writing/&#34;&gt;On Software Design&amp;hellip; and Good Writing&lt;/a&gt; - Essentially &lt;a href=&#34;https://spacecraft.ssl.umd.edu/akins_laws.html&#34;&gt;this amazing post&lt;/a&gt; with additional notes for software developers&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://andreasjhkarlsson.github.io//jekyll/update/2023/12/27/4-billion-if-statements.html&#34;&gt;4 billion if statements&lt;/a&gt; - A fun analysis of a silly solution to a simple problem. Teaches critical thinking&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>🔗 Linkdump: Software Development</title>
+			<link>https://garrit.xyz/posts/2023-09-11-linkdump-software-development?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-09-11-linkdump-software-development</guid>
+			<pubDate>Mon, 11 Sep 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>100DaysToOffload</category>
+			<category>linkdump</category>
+			<category>programming</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Today, my feed is full of super interesting links. Here&amp;rsquo;s a bunch of them, in no particular order. Some of them might be a bit older, but just as interesting:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://henrikwarne.com/2023/09/10/what-i-have-changed-my-mind-about-in-software-development/&#34;&gt;What I Have Changed My Mind About in Software Development&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://littleblah.com/post/2019-09-01-senior-engineer-checklist/&#34;&gt;A Senior Engineer&amp;rsquo;s CheckList&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://thoughtshrapnel.com/2023/09/11/the-burnout-curve/&#34;&gt;The burnout curve&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://staysaasy.com/engineering/2023/06/18/how-to-be-an-engineer-pms-down-hate.html&#34;&gt;How To Be An Engineer That PMs Don&amp;rsquo;t Hate&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.allthingsdistributed.com/2023/07/building-and-operating-a-pretty-big-storage-system.html&#34;&gt;Building and operating a pretty big storage system called S3&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://pdx.su/blog/2023-07-26-tailwind-and-the-death-of-craftsmanship/&#34;&gt;Tailwind, and the death of web craftsmanship&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://taylor.town/entire-career&#34;&gt;Man Spends Entire Career Mastering Crappy Codebase&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://lukeplant.me.uk/blog/posts/no-one-actually-wants-simplicity/&#34;&gt;No one actually wants simplicity&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 077 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

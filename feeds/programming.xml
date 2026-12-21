@@ -1,684 +1,146 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 11 Nov 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                llmtee: A lightweight LLM proxy
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Nov 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> <a href="https://github.com/garritfra/llmtee">llmtee</a> is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&#39;s a single Go binary with a SQLite file.</p></blockquote>
-
-<p>I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on <a href="https://garrit.xyz/posts/2024-06-17-host-your-own-llm">Ollama</a>. What I didn&#39;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&#39;t show up in any of them.</p>
-
-<p>The existing tools didn&#39;t fit what I wanted. <a href="https://langfuse.com">Langfuse</a> wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. <a href="https://github.com/BerriAI/litellm">LiteLLM</a> is a full gateway with routing and fallbacks across 100+ providers. <a href="https://www.helicone.ai">Helicone</a> was the closest match, but it&#39;s been in <a href="https://www.mintlify.com/blog/mintlify-acquires-helicone">maintenance mode</a> since March. All I wanted was to answer &quot;what did this cost, and where did it go?&quot;, and to stop a runaway agent before it burns through my monthly budget.</p>
-
-<p>So I built llmtee.</p>
-
-<p><img alt="llmtee overview" src="/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png"/></p>
-
-<h2>How it works</h2>
-
-<p>The name comes from the Unix <code>tee</code>. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&#39;s base URL at it, and that&#39;s the whole integration:</p>
-
-<p><code></code>`sh
-docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \
-  -e LLMTEE<em>ADMIN</em>PASSWORD=change-me ghcr.io/garritfra/llmtee</p>
-
-<p>export OPENAI<em>BASE</em>URL=http://localhost:8080/openai/v1
-export ANTHROPIC<em>BASE</em>URL=http://localhost:8080/anthropic
-<code></code>`</p>
-
-<p>Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open <code>http://localhost:8080</code>, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, ...) with an environment variable like <code>LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434</code>.</p>
-
-<p>A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.</p>
-
-<p>On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with <code>make loadtest</code>.</p>
-
-<h2>Budgets</h2>
-
-<p>This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a <code>429</code> in the provider&#39;s error format and doesn&#39;t forward the request.</p>
-
-<p>You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:</p>
-
-<p><code>sh
-llmtee keys create hermes-agent --budget-day 5 --budget-month 60
-</code></p>
-
-<p>One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.</p>
-
-<h2>Honest numbers</h2>
-
-<p>llmtee never estimates tokens. It reads them from the provider&#39;s response. If a response contains no usage, the request is marked as &quot;usage unknown&quot;. For OpenAI streams, it adds <code>stream_options.include_usage</code> if the client didn&#39;t, so streams report usage too.</p>
-
-<p>Prices come from <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json">LiteLLM&#39;s price table</a>, embedded at build time. The cost is stored with each request, so a price change next month doesn&#39;t rewrite your history.</p>
-
-<h2>Getting your data out</h2>
-
-<ul><li>A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&#39;s server-rendered with Go templates and htmx.</li><li>CSV export, from the UI or with <code>llmtee export --range 30d</code>.</li><li>Prometheus metrics at <code>/metrics</code>.</li><li>An MCP server at <code>/mcp</code>, so you can ask your agent what it has been spending.</li></ul>
-
-<p>Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&#39;re stored. llmtee sends no telemetry.</p>
-
-<h2>What it isn&#39;t</h2>
-
-<p>llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&#39;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.</p>
-
-<p>It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor <code>/healthz</code> and keep the provider&#39;s direct URL at hand.</p>
-
-<p>The native Gemini, Azure OpenAI and Bedrock APIs aren&#39;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.</p>
-
-<h2>Try it</h2>
-
-<p>The code is on <a href="https://github.com/garritfra/llmtee">GitHub</a> under Apache-2.0. Binaries for Linux, macOS and Windows are on the <a href="https://github.com/garritfra/llmtee/releases">releases page</a>, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the <a href="https://github.com/garritfra/llmtee/blob/main/docs/integrations.md">docs</a>. If you&#39;re coming from Helicone, there&#39;s a <a href="https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md">migration guide</a> too.</p>
-
-<p>If you try it, I&#39;d love to hear how it goes. <a href="https://github.com/garritfra/llmtee/issues">Open an issue</a> or <a href="/contact">drop me a line</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                You should be using a meta harness for agents
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 15 Jul 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>So you&#39;ve been using an agent harness like <a href="https://code.claude.com/docs/de/overview">Claude Code</a>, <a href="https://openai.com/de-DE/codex/">Codex</a>, <a href="https://pi.dev/">Pi</a> or one of the many others on the market. This is great! It&#39;s incredible how quickly these projects are evolving.</p>
-
-<p>After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &quot;an agent&quot; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &quot;I&#39;m scrolling on my phone while I wait for the agent to finish&quot;. This worked fine 6 months ago, but frankly, we&#39;re past that point now.</p>
-
-<p>Recently, there has been an influx of what I&#39;d call &quot;meta harnesses&quot;. I don&#39;t know if this is an official term for these products (yet), but I think it&#39;s quite fitting.</p>
-
-<p>The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.</p>
-
-<p>Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&#39;t have imagined a year ago.</p>
-
-<h2>Which meta harness should I choose?</h2>
-
-<p>These are the three meta harnesses that I&#39;ve worked with extensively and that I am confident in recommending:</p>
-
-<p><strong><a href="https://www.conductor.build/">Conductor</a></strong> was the first meta harness that I&#39;ve tried. It&#39;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&#39;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you </p>
-
-<p><strong><a href="https://cursor.com/">Cursor</a></strong> recently made a huge shift away from &quot;AI IDE&quot; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&#39;ve tried. It&#39;s not really a &quot;meta harness&quot;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.</p>
-
-<p><strong><a href="https://superset.sh/">Superset</a></strong> is by far the most flexible meta harness I&#39;ve tried, and it&#39;s the one I&#39;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.</p>
-
-<h2>When not to use a meta harness</h2>
-
-<p>Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for <strong>quick tasks</strong> like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&#39;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.</p>
-
-<h2>Conclusion</h2>
-
-<p>If you haven&#39;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&#39;ve just started using them or have experience in other meta harnesses, I&#39;d be greatful to hear from you!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fixing corrupted Home Assistant energy statistics
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 29 May 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> My meter dropped offline for ~13 days. Home Assistant&#39;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a <em>view</em>. The truth is in the <code>statistics</code> table. You fix it with one <code>SELECT</code> to find the damage and one <code>UPDATE</code> to undo it.</p></blockquote>
-
-<p>For a while now, my <a href="https://www.home-assistant.io/docs/energy/">energy dashboard in Home Assistant</a> reports that my house had produced <strong>negative 4,500 kWh</strong> in April. It was finally time to fix that.</p>
-
-<p>&lt;img width=&quot;1080&quot; height=&quot;1527&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&quot; /&gt;</p>
-
-<p>Each sensor stores two values per hour in the <code>statistics</code> table. <code>state</code> is the raw meter reading. <code>sum</code> is HA&#39;s cumulative total, computed from the deltas between readings. When a <code>total_increasing</code> sensor blinks out and back, <code>sum</code> gets corrupted — but <code>state</code> is almost always still fine. So you trust <code>state</code> and rebuild <code>sum</code> to match.</p>
-
-<p>Stop HA and back up the DB first — you&#39;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.</p>
-
-<h3>1. Find it</h3>
-
-<p>Get the <code>metadata_id</code>, then dump the rows around the glitch. Select <code>start_ts</code> too — those raw unix timestamps are what you&#39;ll paste into the fix:</p>
-
-<p><code></code>`sql
-SELECT id, statistic<em>id FROM statistics</em>meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;
--- -&gt; 142</p>
-
-<p>SELECT id, start<em>ts, datetime(start</em>ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum
-FROM statistics
-WHERE metadata<em>id = 142
-  AND start</em>ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)
-ORDER BY start_ts;
-<code></code>`</p>
-
-<p>You&#39;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.</p>
-
-<h3>Fix A — phantom spike (<code>state</code> flat, <code>sum</code> jumps)</h3>
-
-<p>The output:</p>
-
-<p><code>
-id        start_ts     t                     state     sum
-...
-2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &lt;- last sane row
-2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &lt;- sum leapt, state didn&#39;t
-</code></p>
-
-<p><code>state</code> is identical across both rows, so no energy was actually produced. The damage is the jump in <code>sum</code>:</p>
-
-<p><code>
-phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)
-from id = 2643402                          (first row carrying it)
-</code></p>
-
-<p><code>sum</code> is cumulative, so that 862.271 rides along in <em>every</em> later row too. Subtract it once, from the bad row onward:</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum - 862.271
-WHERE metadata_id = 142 AND id &gt;= 2643402;
-</code></p>
-
-<h3>Fix B — gap + reset (<code>state</code> advanced, <code>sum</code> restarted at 0)</h3>
-
-<p>Same <code>SELECT</code>, different sensor (155, the grid meter), around the outage:</p>
-
-<p><code>
-start_ts     t                     state      sum
-1775044800   2026-04-01 14:00:00   4922.912   4792.995   &lt;- last reading before the gap
-1776171600   2026-04-14 15:00:00   5127.167   0.382      &lt;- meter&#39;s back, sum reset to ~0
-</code></p>
-
-<p>Two things broke: <code>sum</code> fell off a cliff to 0.382, and the 13 days between are simply missing. But <code>state</code> kept counting through the outage, so it tells you the truth. Derive everything from those two rows:</p>
-
-<p><code>
-real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255
-where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250
-offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868
-</code></p>
-
-<p>Step one, lift every post-reset row back onto the real baseline (using the gap&#39;s <em>end</em> timestamp, <code>1776171600</code>):</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum + 4996.868
-WHERE metadata_id = 155 AND start_ts &gt;= 1776171600;
-</code></p>
-
-<p>Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (<code>t0=1775044800</code>, <code>s0=4792.995</code>) and the now-corrected end (<code>t1=1776171600</code>, <code>s1=4997.250</code>) — and fills an hourly row for each step between:</p>
-
-<p><code>sql
-WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),
-hours(ts) AS (SELECT t0+3600 FROM v
-  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &lt; v.t1)
-INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)
-SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)
-FROM hours h, v;
-</code></p>
-
-<p>Restart, re-run the <code>SELECT</code>, confirm the line is boring again.</p>
-
-<p>&lt;img width=&quot;3422&quot; height=&quot;1786&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&quot; /&gt;</p>
-
-<h3>UPDATE, some hours later</h3>
-
-<p>I told you it was one <code>UPDATE</code>. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.</p>
-
-<p>Nothing new had broken. My own fix had bounced back.</p>
-
-<p>Here&#39;s what I&#39;d missed. <code>statistics</code> isn&#39;t the only table. There&#39;s a second one — <code>statistics_short_term</code>, five-minute rows that HA rolls up into the hourly <code>statistics</code> table once an hour. And it still held the <em>old</em>, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&#39;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.</p>
-
-<p>Worse: HA was <em>running</em> the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in <code>vim</code> while another process truncates it. Whoever writes last wins, and it isn&#39;t you.</p>
-
-<p>So the boring line I buried up top — <em>stop HA first</em> — turned out to be the whole game. Not a footnote. The rule.</p>
-
-<p>Stop the core properly. On HAOS that&#39;s <code>ha core stop</code> — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix <em>both</em> tables:</p>
-
-<p><code>sql
-UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &gt;= 2643402;
-UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;
-</code></p>
-
-<p>Before you start HA back up, check the seam: the highest <code>sum</code> in short-term should land right where your latest <code>statistics</code> row sits, with no cliff between them.</p>
-
-<p><code>sql
-SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;
-</code></p>
-
-<p>One nuance that explains why the first pass <em>looked</em> fine: short-term only keeps the recent stuff, ~10 days. If the hour you&#39;re editing is older than that, it&#39;s already purged and <code>statistics</code> is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&#39;t — and that&#39;s exactly what came back to bite me.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                n8n-nodes-open5e: n8n community node that lets you access D&amp;D 5th edition SRD content
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 13 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://github.com/garritfra/n8n-nodes-open5e">n8n-nodes-open5e</a> is an n8n community node that lets you access <a href="https://www.dndbeyond.com/srd">D&amp;D 5th edition SRD content</a> from the <a href="https://api.open5e.com">Open5e API</a> in your n8n workflows.</p>
-
-<p>The Open5e node provides access to 12 different D&amp;D 5e resources through the Open5e API. Each resource supports three operations:</p>
-
-<ul><li><strong>Get Many</strong>: Retrieve multiple items with optional filters and pagination</li><li><strong>Get</strong>: Retrieve a single item by its identifier (slug or key)</li><li><strong>Search</strong>: Search for items by name or description</li></ul>
-
-<h2>Example Workflows</h2>
-
-<h3>1. Random Encounter Generator</h3>
-
-<p>Create random encounters by fetching monsters filtered by challenge rating:</p>
-
-<ol><li>Add an Open5e node to your workflow</li><li>Select Resource: <strong>Monster</strong></li><li>Select Operation: <strong>Get Many</strong></li><li>In <strong>Filters</strong>, add:<ul><li>Challenge Rating: <code>5</code></li><li>Document Source: <code>wotc-srd</code></li></ul></li><li>Toggle <strong>Return All</strong> ON to get all matching monsters</li><li>Connect to a Function node to randomly select 3-5 monsters</li><li>Format the output as needed (Discord message, email, etc.)</li></ol>
-
-<h3>2. Spell Lookup Bot</h3>
-
-<p>Build a Discord bot that looks up spell information:</p>
-
-<ol><li>Use a Discord Trigger node to listen for commands</li><li>Add a Function node to extract the spell name from the command</li><li>Add an Open5e node:<ul><li>Resource: <strong>Spell</strong></li><li>Operation: <strong>Search</strong></li><li>Search Term: <code>={{ $json.spellName }}</code></li></ul></li><li>Add a Function node to format the spell details</li><li>Send the formatted spell info back to Discord</li></ol>
-
-<h3>3. Item Database Search</h3>
-
-<p>Search for magic items and weapons by name:</p>
-
-<ol><li>Add an HTTP Request trigger or Form trigger to accept search queries</li><li>Add an Open5e node:<ul><li>Resource: <strong>Magic Item</strong> (or <strong>Weapon</strong>)</li><li>Operation: <strong>Search</strong></li><li>Search Term: <code>={{ $json.query }}</code></li><li>Limit: <code>10</code></li></ul></li><li>Format and return the results</li></ol>
-
-<h2>Contributing</h2>
-
-<p>This is my first n8n community node. Contributions are welcome! Please feel free to submit a Pull Request or <a href="https://github.com/garritfra/n8n-nodes-open5e/issues">open an issue</a> if you encounter any issues.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A fix for long-pressing movement keys in VSCode with Vim-Mode
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 04 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<h2>The Setup</h2>
-
-<ul><li>MacOS</li><li>VSCode</li><li>Vim Extension</li></ul>
-
-<h2>The Issue</h2>
-
-<p>Long-pressing <code>j</code> or <code>k</code> (think &quot;down&quot; or &quot;up&quot; in Vim) only results in one down or up action, instead of continuous scrolling.</p>
-
-<h2>The Fix</h2>
-
-<p>In a terminal, run the following command:</p>
-
-<p><code>
-defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
-</code></p>
-
-<p>Original post: https://stackoverflow.com/a/44010683</p>
-
-<h2>Additional tip</h2>
-
-<p>In the MacOS settings, set &quot;Key Repeat Rate&quot; and &quot;Delay Until Repeat&quot; to the highest setting to be able to scroll much faster.</p>
-
-<p>&lt;img width=&quot;478&quot; height=&quot;92&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&quot; /&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Custom Entities in Home Assistant
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 11 Dec 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid <a href="https://www.home-assistant.io/">Home Assistant</a> user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple <a href="https://n8n.io/">n8n</a> workflow that scrapes the data off the gym&#39;s site and dumps it into a custom entity.</p>
-
-<p>Because creating a custom entity was not quite so straight forward as I&#39;d hoped, I wanted to share how I did it.</p>
-
-<p>I ended up using the <code>input_number</code> integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:</p>
-
-<p><code></code>`yaml</p>
-
-<h1>configuration.yaml</h1>
-
-<p>input<em>number:
-  easyfitness</em>auslastung:
-    name: EasyFitness Auslastung
-    initial: 0
-    min: 0
-    max: 100
-    step: 1
-<code></code>`</p>
-
-<p>After reloading the configuration, the entity was ready to be written to.</p>
-
-<p>As mentioned, I&#39;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their <a href="https://n8n.io/integrations/home-assistant/">Home Assistant Integration</a>, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                git diff --ignore-all-space makes code review way easier
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-06-11-git-diff-ignore-all-space-makes-code-reviews-way-easier
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-06-11-git-diff-ignore-all-space-makes-code-reviews-way-easier?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Jun 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just learned a cool trick that I want to share. Let&#39;s review the diff of a file using <code>git diff</code>. I redacted most of it, but you probably found yourself in the situation of extremely long changes before:</p>
-
-<p><code></code>`
-diff --git a/lib/ui/screens/detail/components/body/event<em>body.dart b/lib/ui/screens/detail/components/body/event</em>body.dart
-index d19d70a..1a61380 100644
---- a/lib/ui/screens/detail/components/body/event<em>body.dart
-+++ b/lib/ui/screens/detail/components/body/event</em>body.dart
-@@ -3,6 +3,7 @@
- class EventBody extends StatelessWidget {
-   final EventDetails details;
-@@ -18,35 +19,43 @@ class EventBody extends StatelessWidget {</p>
-
-<p>   @override
-   Widget build(BuildContext context) =&gt; Column(
--        crossAxisAlignment: CrossAxisAlignment.stretch,
--        children: [
--          EventInfoView(
--            location: details.location,
--            start: details.start,
--            end: details.end,
--            certified: details.certified,
--            paid: details.paid,
--            points: null, // Already shown in app bar
-+    crossAxisAlignment: CrossAxisAlignment.stretch,
-+    children: [
-+      EventInfoView(
-+        location: details.location,
-+        start: details.start,
-+        end: details.end,
-+        certified: details.certified,
-+        paid: details.paid,
-+        points: null, // Already shown in app bar
-+      ),
-+      const SizedBox(height: 24),
-+      Html(
-+        data: details.description,
-+        style: {
-+          &#39;body&#39;: Style(
-+            margin: Margins.zero,
-...
- }
-<code></code>`</p>
-
-<p>But do you spot what has ACTUALLY been changed? In a real world scenario, it probably took you a while before you realised that it&#39;s the result of formatting the entire file. Nobody cares about whitespace when reviewing code. Or rather, your brain should not take the burden of having to care about that. That&#39;s what linters are for!</p>
-
-<p>Let&#39;s look at the same diff with the <code>--ignore-all-space</code> (shorthand <code>-w</code>) flag activated:</p>
-
-<p><code>
-diff --git a/lib/ui/screens/detail/components/body/event_body.dart b/lib/ui/screens/detail/components/body/event_body.dart
-index d19d70a..1a61380 100644
---- a/lib/ui/screens/detail/components/body/event_body.dart
-+++ b/lib/ui/screens/detail/components/body/event_body.dart
-@@ -3,6 +3,7 @@
- class EventBody extends StatelessWidget {
-   final EventDetails details;
-@@ -29,6 +30,14 @@ class EventBody extends StatelessWidget {
-         points: null, // Already shown in app bar
-       ),
-       const SizedBox(height: 24),
-+      Html(
-+        data: details.description,
-+        style: {
-+          &#39;body&#39;: Style(
-+            margin: Margins.zero,
-+          ),
-+        },
-+      ),
-       Text(details.description, style: context.theme.textTheme.body2Regular),
-       if (details.registrationUrl != null || details.programUrl != null) const SizedBox(height: 16),
-       if (details.registrationUrl != null) ...[
-</code></p>
-
-<p>Huh, so it&#39;s NOT just a formatted file. All whitespace changes have been stripped out, and you only see the changes that are relevant for the review. Neat!</p>
-
-<p>Many tools also support ignoring whitespace. GitLab let&#39;s you disable <code>Show whitespace changes</code> in the merge request diff viewer. VSCode has the <code>diffEditor.ignoreTrimWhitespace</code> setting. So, if you want to make this the default in your tools, chances are there&#39;s an option for only showing relevant changes.</p>
-
-<p>A bit of a sloppy post, but I hope this is useful to someone. Happy code reviewing!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Installing MSSQL Client Drivers for a PHP Application
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 24 Sep 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just had the pleasure (<em>cough</em>) to connect an <a href="https://de.wikipedia.org/wiki/Microsoft_SQL_Server">MSSQL</a> database to a <a href="https://laravel.com/">Laravel</a> application at work. Because the process was <em>super</em> tedious, I wanted to quickly jot this down so I will never have to go through this again.</p>
-
-<h2>Our setup</h2>
-
-<p>We&#39;re building a Laravel application with <a href="https://ddev.com/">DDEV</a>. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.</p>
-
-<h2>The process</h2>
-
-<p>Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use <code>sqlsrv</code>:</p>
-
-<p><code>php
-    &#39;connections&#39; =&gt; [
-        &#39;sqlsrv&#39; =&gt; [
-            &#39;driver&#39; =&gt; &#39;sqlsrv&#39;,
-            &#39;url&#39; =&gt; env(&#39;DB_URL&#39;),
-            &#39;host&#39; =&gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),
-            &#39;port&#39; =&gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),
-            &#39;database&#39; =&gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),
-            &#39;username&#39; =&gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),
-            &#39;password&#39; =&gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),
-            &#39;unix_socket&#39; =&gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),
-            &#39;charset&#39; =&gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),
-            &#39;prefix&#39; =&gt; &#39;&#39;,
-            &#39;prefix_indexes&#39; =&gt; true,
-            // &#39;encrypt&#39; =&gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),
-            // &#39;trust_server_certificate&#39; =&gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),
-        ],
-    ],
-</code></p>
-
-<p>You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through <a href="https://getcomposer.org/">Composer</a> (a widely adopted package manager for PHP), you have to install the ODBC drivers <strong>through the system package manager</strong>, because Microsoft doesn&#39;t maintain a PHP package. Furthermore, you also have to install the driver repository because <strong>Microsoft doesn&#39;t even maintain packages for the major Linux distributions</strong>. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at <code>.ddev/web-build/Dockerfile</code> and add the following contents:</p>
-
-<p><code></code>`dockerfile</p>
-
-<h1>https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage</h1>
-
-<h1>https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer</h1>
-
-<p>ARG BASE<em>IMAGE
-FROM $BASE</em>IMAGE</p>
-
-<p>RUN npm install --global forever
-RUN echo &quot;Built on $(date)&quot; &gt; /build-date.txt</p>
-
-<h1>RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -</h1>
-
-<h1>RUN curl https://packages.microsoft.com/config/debian/11/prod.list &gt; /etc/apt/sources.list.d/mssql-release.list</h1>
-
-<p>RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list</p>
-
-<p>RUN apt-get update
-RUN apt-get --allow-downgrades -y install libssl-dev
-RUN apt-get -y update &amp;&amp; yes | ACCEPT<em>EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop
-RUN ACCEPT</em>EULA=Y apt-get -y install msodbcsql18 mssql-tools18
-RUN sudo pecl channel-update pecl.php.net
-RUN sudo pecl install sqlsrv
-RUN sudo pecl install pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN echo &#39;export PATH=&quot;$PATH:/opt/mssql-tools/bin&quot;&#39; &gt;&gt; ~/.bash_profile
-<code></code>`</p>
-
-<p>If you&#39;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new <a href="https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18">installation instructions from their documentation</a>. It took me a while to realize that I couldn&#39;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.</p>
-
-<p>I hope that you&#39;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Beware of base64 encoded strings
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 15 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just encountered a fun little bug that I thought is worth sharing.</p>
-
-<p><strong>TL;DR</strong>: the base64 util breaks lines after a certain number of columns. Use a <a href="https://www.man7.org/linux/man-pages/man1/base64.1.html">flag</a> to specify &quot;don&#39;t break&quot;. Here&#39;s the commit that fixes the issue:</p>
-
-<p>&lt;img width=&quot;1588&quot; alt=&quot;image (3)&quot; src=&quot;https://github.com/garritfra/garrit.xyz/assets/32395585/dba76692-c89f-44da-b70a-f6732a406d75&quot;&gt;</p>
-
-<p>It started when we noticed that a cronjob that used wget to regularly call an endpoint failed on one specific environment. The endpoint uses <a href="https://en.wikipedia.org/wiki/Basic_access_authentication">Basic Auth</a>, which is essentially a header with a <a href="https://en.wikipedia.org/wiki/Base64">Base64</a> encoded representation of a username and password. <a href="https://curl.se/">Curl</a> has this functionality <a href="https://curl.se/docs/manpage.html#-u">built in</a>, but to keep the attack surface as small as possible, we decided to stick to <a href="https://www.gnu.org/software/wget/">wget</a>, which is part of busybox, to keep the container image size under 1 MB (!). After all, all we want to do is ping an endpoint.</p>
-
-<p>This is the command we used up to this point:</p>
-
-<p><code>
-wget --post-data=&quot;&quot; -O - --header=&quot;Authorization: Basic $(echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64)&quot; http://endpoint:8080/v1/cache
-</code></p>
-
-<p>We noticed that the request worked fine on non-prod environments, but it failed on production with the following error:</p>
-
-<p><code>
-The HTTP header line [b2verlk1rwjsnutbcapkjh==] does not conform to RFC 7230. The request has been rejected.
-</code></p>
-
-<p>After digging around for a while and separating out the individual pieces of the commands, I noticed that the subcommand to build the header value (<code>echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64</code>) behaved differently on prod vs. non-prod. The password on prod is way longer compared to the other environments. Let&#39;s run this command with a short input:</p>
-
-<p><code>sh
-/ $ echo -n someuser:somepassword | base64
-c29tZXVzZXI6c29tZXBhc3N3b3Jk
-/ $
-</code></p>
-
-<p>And again with a long input:</p>
-
-<p><code>sh
-/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64
-c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNv
-dmVyeXNlY3VyZWFuZHNhZmU=
-/ $
-</code></p>
-
-<p>Bingo! There&#39;s a rogue newline character in the output of <code>base64</code>. The fix is very straight-forward. Using the <code>-w0</code> <a href="https://www.man7.org/linux/man-pages/man1/base64.1.html">flag for base64</a>, we can force the output to be on the same line:</p>
-
-<p><code>
-/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64 -w0
-c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNvdmVyeXNlY3VyZWFuZHNhZmU=
-</code></p>
-
-<p>This eventually fixed the issue. Not something I would&#39;ve ever thought of!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A simple search bar
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-11-a-simple-search-bar
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-11-a-simple-search-bar?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 11 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just added a simple search bar to my <a href="/links">&quot;More ...&quot;</a> page. It just redirects to a <a href="https://duckduckgo.com">DuckDuckGo</a> search with your search term and limits it to my site. Simple, yet effective!</p>
-
-<p>The inspiration for this feature came from <a href="https://smeso.it/">Salvatore Mesoraca</a>&#39;s site. Here&#39;s the snippet, feel free to steal it:</p>
-
-<p><code>jsx
-&lt;form className=&quot;search&quot; method=&quot;get&quot; action=&quot;https://duckduckgo.com/&quot; target=&quot;_blank&quot;&gt;
-    &lt;input id=&quot;search&quot; type=&quot;search&quot; name=&quot;q&quot; placeholder=&quot;Search via DDG&quot; /&gt;
-    &lt;input type=&quot;hidden&quot; name=&quot;sites&quot; value=&quot;garrit.xyz&quot; /&gt;
-    &lt;input type=&quot;submit&quot; value=&quot;Search&quot; /&gt;
-&lt;/form&gt;
-</code></p>
-
-<h2>Try it out</h2>
-
-<p>Try searching for anything!</p>
-
-<p>&lt;form className=&quot;search&quot; method=&quot;get&quot; action=&quot;https://duckduckgo.com/&quot; target=&quot;_blank&quot;&gt;
-    &lt;input id=&quot;search&quot; type=&quot;search&quot; name=&quot;q&quot; placeholder=&quot;Search via DDG&quot; /&gt;
-    &lt;input type=&quot;hidden&quot; name=&quot;sites&quot; value=&quot;garrit.xyz&quot; /&gt;
-    &lt;input type=&quot;submit&quot; value=&quot;Search&quot; /&gt;
-&lt;/form&gt;</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #programming</title>
+		<link>https://garrit.xyz/tags/programming</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/programming.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>llmtee: A lightweight LLM proxy</title>
+			<link>https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-11-11-introducing-llmtee</guid>
+			<pubDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>ai</category>
+			<category>llm</category>
+			<category>homelab</category>
+			<category>infrastructure</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;llmtee&lt;/a&gt; is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&amp;rsquo;s a single Go binary with a SQLite file.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on &lt;a href=&#34;https://garrit.xyz/posts/2024-06-17-host-your-own-llm&#34;&gt;Ollama&lt;/a&gt;. What I didn&amp;rsquo;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&amp;rsquo;t show up in any of them.&lt;/p&gt;&#xA;&lt;p&gt;The existing tools didn&amp;rsquo;t fit what I wanted. &lt;a href=&#34;https://langfuse.com&#34;&gt;Langfuse&lt;/a&gt; wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. &lt;a href=&#34;https://github.com/BerriAI/litellm&#34;&gt;LiteLLM&lt;/a&gt; is a full gateway with routing and fallbacks across 100+ providers. &lt;a href=&#34;https://www.helicone.ai&#34;&gt;Helicone&lt;/a&gt; was the closest match, but it&amp;rsquo;s been in &lt;a href=&#34;https://www.mintlify.com/blog/mintlify-acquires-helicone&#34;&gt;maintenance mode&lt;/a&gt; since March. All I wanted was to answer &amp;ldquo;what did this cost, and where did it go?&amp;rdquo;, and to stop a runaway agent before it burns through my monthly budget.&lt;/p&gt;&#xA;&lt;p&gt;So I built llmtee.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png&#34; alt=&#34;llmtee overview&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-it-works&#34;&gt;How it works&lt;/h2&gt;&#xA;&lt;p&gt;The name comes from the Unix &lt;code&gt;tee&lt;/code&gt;. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&amp;rsquo;s base URL at it, and that&amp;rsquo;s the whole integration:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \&#xA;  -e LLMTEE_ADMIN_PASSWORD=change-me ghcr.io/garritfra/llmtee&#xA;&#xA;export OPENAI_BASE_URL=http://localhost:8080/openai/v1&#xA;export ANTHROPIC_BASE_URL=http://localhost:8080/anthropic&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open &lt;code&gt;http://localhost:8080&lt;/code&gt;, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, &amp;hellip;) with an environment variable like &lt;code&gt;LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.&lt;/p&gt;&#xA;&lt;p&gt;On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with &lt;code&gt;make loadtest&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;budgets&#34;&gt;Budgets&lt;/h2&gt;&#xA;&lt;p&gt;This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a &lt;code&gt;429&lt;/code&gt; in the provider&amp;rsquo;s error format and doesn&amp;rsquo;t forward the request.&lt;/p&gt;&#xA;&lt;p&gt;You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;llmtee keys create hermes-agent --budget-day 5 --budget-month 60&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.&lt;/p&gt;&#xA;&lt;h2 id=&#34;honest-numbers&#34;&gt;Honest numbers&lt;/h2&gt;&#xA;&lt;p&gt;llmtee never estimates tokens. It reads them from the provider&amp;rsquo;s response. If a response contains no usage, the request is marked as &amp;ldquo;usage unknown&amp;rdquo;. For OpenAI streams, it adds &lt;code&gt;stream_options.include_usage&lt;/code&gt; if the client didn&amp;rsquo;t, so streams report usage too.&lt;/p&gt;&#xA;&lt;p&gt;Prices come from &lt;a href=&#34;https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json&#34;&gt;LiteLLM&amp;rsquo;s price table&lt;/a&gt;, embedded at build time. The cost is stored with each request, so a price change next month doesn&amp;rsquo;t rewrite your history.&lt;/p&gt;&#xA;&lt;h2 id=&#34;getting-your-data-out&#34;&gt;Getting your data out&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&amp;rsquo;s server-rendered with Go templates and htmx.&lt;/li&gt;&#xA;&lt;li&gt;CSV export, from the UI or with &lt;code&gt;llmtee export --range 30d&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;Prometheus metrics at &lt;code&gt;/metrics&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;An MCP server at &lt;code&gt;/mcp&lt;/code&gt;, so you can ask your agent what it has been spending.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&amp;rsquo;re stored. llmtee sends no telemetry.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-it-isnt&#34;&gt;What it isn&amp;rsquo;t&lt;/h2&gt;&#xA;&lt;p&gt;llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&amp;rsquo;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.&lt;/p&gt;&#xA;&lt;p&gt;It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor &lt;code&gt;/healthz&lt;/code&gt; and keep the provider&amp;rsquo;s direct URL at hand.&lt;/p&gt;&#xA;&lt;p&gt;The native Gemini, Azure OpenAI and Bedrock APIs aren&amp;rsquo;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.&lt;/p&gt;&#xA;&lt;h2 id=&#34;try-it&#34;&gt;Try it&lt;/h2&gt;&#xA;&lt;p&gt;The code is on &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;GitHub&lt;/a&gt; under Apache-2.0. Binaries for Linux, macOS and Windows are on the &lt;a href=&#34;https://github.com/garritfra/llmtee/releases&#34;&gt;releases page&lt;/a&gt;, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/integrations.md&#34;&gt;docs&lt;/a&gt;. If you&amp;rsquo;re coming from Helicone, there&amp;rsquo;s a &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md&#34;&gt;migration guide&lt;/a&gt; too.&lt;/p&gt;&#xA;&lt;p&gt;If you try it, I&amp;rsquo;d love to hear how it goes. &lt;a href=&#34;https://github.com/garritfra/llmtee/issues&#34;&gt;Open an issue&lt;/a&gt; or &lt;a href=&#34;/contact&#34;&gt;drop me a line&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>You should be using a meta harness for agents</title>
+			<link>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents</guid>
+			<pubDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;So you&amp;rsquo;ve been using an agent harness like &lt;a href=&#34;https://code.claude.com/docs/de/overview&#34;&gt;Claude Code&lt;/a&gt;, &lt;a href=&#34;https://openai.com/de-DE/codex/&#34;&gt;Codex&lt;/a&gt;, &lt;a href=&#34;https://pi.dev/&#34;&gt;Pi&lt;/a&gt; or one of the many others on the market. This is great! It&amp;rsquo;s incredible how quickly these projects are evolving.&lt;/p&gt;&#xA;&lt;p&gt;After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &amp;ldquo;an agent&amp;rdquo; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &amp;ldquo;I&amp;rsquo;m scrolling on my phone while I wait for the agent to finish&amp;rdquo;. This worked fine 6 months ago, but frankly, we&amp;rsquo;re past that point now.&lt;/p&gt;&#xA;&lt;p&gt;Recently, there has been an influx of what I&amp;rsquo;d call &amp;ldquo;meta harnesses&amp;rdquo;. I don&amp;rsquo;t know if this is an official term for these products (yet), but I think it&amp;rsquo;s quite fitting.&lt;/p&gt;&#xA;&lt;p&gt;The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.&lt;/p&gt;&#xA;&lt;p&gt;Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&amp;rsquo;t have imagined a year ago.&lt;/p&gt;&#xA;&lt;h2 id=&#34;which-meta-harness-should-i-choose&#34;&gt;Which meta harness should I choose?&lt;/h2&gt;&#xA;&lt;p&gt;These are the three meta harnesses that I&amp;rsquo;ve worked with extensively and that I am confident in recommending:&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://www.conductor.build/&#34;&gt;Conductor&lt;/a&gt;&lt;/strong&gt; was the first meta harness that I&amp;rsquo;ve tried. It&amp;rsquo;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&amp;rsquo;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://cursor.com/&#34;&gt;Cursor&lt;/a&gt;&lt;/strong&gt; recently made a huge shift away from &amp;ldquo;AI IDE&amp;rdquo; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&amp;rsquo;ve tried. It&amp;rsquo;s not really a &amp;ldquo;meta harness&amp;rdquo;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://superset.sh/&#34;&gt;Superset&lt;/a&gt;&lt;/strong&gt; is by far the most flexible meta harness I&amp;rsquo;ve tried, and it&amp;rsquo;s the one I&amp;rsquo;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.&lt;/p&gt;&#xA;&lt;h2 id=&#34;when-not-to-use-a-meta-harness&#34;&gt;When not to use a meta harness&lt;/h2&gt;&#xA;&lt;p&gt;Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for &lt;strong&gt;quick tasks&lt;/strong&gt; like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&amp;rsquo;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;If you haven&amp;rsquo;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&amp;rsquo;ve just started using them or have experience in other meta harnesses, I&amp;rsquo;d be greatful to hear from you!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fixing corrupted Home Assistant energy statistics</title>
+			<link>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics</guid>
+			<pubDate>Fri, 29 May 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>sqlite</category>
+			<category>programming</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; My meter dropped offline for ~13 days. Home Assistant&amp;rsquo;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a &lt;em&gt;view&lt;/em&gt;. The truth is in the &lt;code&gt;statistics&lt;/code&gt; table. You fix it with one &lt;code&gt;SELECT&lt;/code&gt; to find the damage and one &lt;code&gt;UPDATE&lt;/code&gt; to undo it.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;For a while now, my &lt;a href=&#34;https://www.home-assistant.io/docs/energy/&#34;&gt;energy dashboard in Home Assistant&lt;/a&gt; reports that my house had produced &lt;strong&gt;negative 4,500 kWh&lt;/strong&gt; in April. It was finally time to fix that.&lt;/p&gt;&#xA;&lt;img width=&#34;1080&#34; height=&#34;1527&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&#34; /&gt;&#xA;&lt;p&gt;Each sensor stores two values per hour in the &lt;code&gt;statistics&lt;/code&gt; table. &lt;code&gt;state&lt;/code&gt; is the raw meter reading. &lt;code&gt;sum&lt;/code&gt; is HA&amp;rsquo;s cumulative total, computed from the deltas between readings. When a &lt;code&gt;total_increasing&lt;/code&gt; sensor blinks out and back, &lt;code&gt;sum&lt;/code&gt; gets corrupted — but &lt;code&gt;state&lt;/code&gt; is almost always still fine. So you trust &lt;code&gt;state&lt;/code&gt; and rebuild &lt;code&gt;sum&lt;/code&gt; to match.&lt;/p&gt;&#xA;&lt;p&gt;Stop HA and back up the DB first — you&amp;rsquo;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.&lt;/p&gt;&#xA;&lt;h3 id=&#34;1-find-it&#34;&gt;1. Find it&lt;/h3&gt;&#xA;&lt;p&gt;Get the &lt;code&gt;metadata_id&lt;/code&gt;, then dump the rows around the glitch. Select &lt;code&gt;start_ts&lt;/code&gt; too — those raw unix timestamps are what you&amp;rsquo;ll paste into the fix:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT id, statistic_id FROM statistics_meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;&#xA;-- -&amp;gt; 142&#xA;&#xA;SELECT id, start_ts, datetime(start_ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum&#xA;FROM statistics&#xA;WHERE metadata_id = 142&#xA;  AND start_ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)&#xA;ORDER BY start_ts;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You&amp;rsquo;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.&lt;/p&gt;&#xA;&lt;h3 id=&#34;fix-a--phantom-spike-state-flat-sum-jumps&#34;&gt;Fix A — phantom spike (&lt;code&gt;state&lt;/code&gt; flat, &lt;code&gt;sum&lt;/code&gt; jumps)&lt;/h3&gt;&#xA;&lt;p&gt;The output:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;id        start_ts     t                     state     sum&#xA;...&#xA;2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &amp;lt;- last sane row&#xA;2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &amp;lt;- sum leapt, state didn&#39;t&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;state&lt;/code&gt; is identical across both rows, so no energy was actually produced. The damage is the jump in &lt;code&gt;sum&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)&#xA;from id = 2643402                          (first row carrying it)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;sum&lt;/code&gt; is cumulative, so that 862.271 rides along in &lt;em&gt;every&lt;/em&gt; later row too. Subtract it once, from the bad row onward:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum - 862.271&#xA;WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;fix-b--gap--reset-state-advanced-sum-restarted-at-0&#34;&gt;Fix B — gap + reset (&lt;code&gt;state&lt;/code&gt; advanced, &lt;code&gt;sum&lt;/code&gt; restarted at 0)&lt;/h3&gt;&#xA;&lt;p&gt;Same &lt;code&gt;SELECT&lt;/code&gt;, different sensor (155, the grid meter), around the outage:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;start_ts     t                     state      sum&#xA;1775044800   2026-04-01 14:00:00   4922.912   4792.995   &amp;lt;- last reading before the gap&#xA;1776171600   2026-04-14 15:00:00   5127.167   0.382      &amp;lt;- meter&#39;s back, sum reset to ~0&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Two things broke: &lt;code&gt;sum&lt;/code&gt; fell off a cliff to 0.382, and the 13 days between are simply missing. But &lt;code&gt;state&lt;/code&gt; kept counting through the outage, so it tells you the truth. Derive everything from those two rows:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255&#xA;where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250&#xA;offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step one, lift every post-reset row back onto the real baseline (using the gap&amp;rsquo;s &lt;em&gt;end&lt;/em&gt; timestamp, &lt;code&gt;1776171600&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum + 4996.868&#xA;WHERE metadata_id = 155 AND start_ts &amp;gt;= 1776171600;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (&lt;code&gt;t0=1775044800&lt;/code&gt;, &lt;code&gt;s0=4792.995&lt;/code&gt;) and the now-corrected end (&lt;code&gt;t1=1776171600&lt;/code&gt;, &lt;code&gt;s1=4997.250&lt;/code&gt;) — and fills an hourly row for each step between:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),&#xA;hours(ts) AS (SELECT t0+3600 FROM v&#xA;  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &amp;lt; v.t1)&#xA;INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)&#xA;SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)&#xA;FROM hours h, v;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Restart, re-run the &lt;code&gt;SELECT&lt;/code&gt;, confirm the line is boring again.&lt;/p&gt;&#xA;&lt;img width=&#34;3422&#34; height=&#34;1786&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&#34; /&gt;&#xA;&lt;h3 id=&#34;update-some-hours-later&#34;&gt;UPDATE, some hours later&lt;/h3&gt;&#xA;&lt;p&gt;I told you it was one &lt;code&gt;UPDATE&lt;/code&gt;. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.&lt;/p&gt;&#xA;&lt;p&gt;Nothing new had broken. My own fix had bounced back.&lt;/p&gt;&#xA;&lt;p&gt;Here&amp;rsquo;s what I&amp;rsquo;d missed. &lt;code&gt;statistics&lt;/code&gt; isn&amp;rsquo;t the only table. There&amp;rsquo;s a second one — &lt;code&gt;statistics_short_term&lt;/code&gt;, five-minute rows that HA rolls up into the hourly &lt;code&gt;statistics&lt;/code&gt; table once an hour. And it still held the &lt;em&gt;old&lt;/em&gt;, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&amp;rsquo;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.&lt;/p&gt;&#xA;&lt;p&gt;Worse: HA was &lt;em&gt;running&lt;/em&gt; the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in &lt;code&gt;vim&lt;/code&gt; while another process truncates it. Whoever writes last wins, and it isn&amp;rsquo;t you.&lt;/p&gt;&#xA;&lt;p&gt;So the boring line I buried up top — &lt;em&gt;stop HA first&lt;/em&gt; — turned out to be the whole game. Not a footnote. The rule.&lt;/p&gt;&#xA;&lt;p&gt;Stop the core properly. On HAOS that&amp;rsquo;s &lt;code&gt;ha core stop&lt;/code&gt; — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix &lt;em&gt;both&lt;/em&gt; tables:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before you start HA back up, check the seam: the highest &lt;code&gt;sum&lt;/code&gt; in short-term should land right where your latest &lt;code&gt;statistics&lt;/code&gt; row sits, with no cliff between them.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One nuance that explains why the first pass &lt;em&gt;looked&lt;/em&gt; fine: short-term only keeps the recent stuff, ~10 days. If the hour you&amp;rsquo;re editing is older than that, it&amp;rsquo;s already purged and &lt;code&gt;statistics&lt;/code&gt; is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&amp;rsquo;t — and that&amp;rsquo;s exactly what came back to bite me.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>n8n-nodes-open5e: n8n community node that lets you access D&amp;D 5th edition SRD content</title>
+			<link>https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-13-n8n-nodes-open5e-n8n-community-node-that-lets-you-access-d-d-5th-edition-srd-content</guid>
+			<pubDate>Fri, 13 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>n8n</category>
+			<category>automation</category>
+			<category>ttrpg</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://github.com/garritfra/n8n-nodes-open5e&#34;&gt;n8n-nodes-open5e&lt;/a&gt; is an n8n community node that lets you access &lt;a href=&#34;https://www.dndbeyond.com/srd&#34;&gt;D&amp;amp;D 5th edition SRD content&lt;/a&gt; from the &lt;a href=&#34;https://api.open5e.com&#34;&gt;Open5e API&lt;/a&gt; in your n8n workflows.&lt;/p&gt;&#xA;&lt;p&gt;The Open5e node provides access to 12 different D&amp;amp;D 5e resources through the Open5e API. Each resource supports three operations:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;strong&gt;Get Many&lt;/strong&gt;: Retrieve multiple items with optional filters and pagination&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Get&lt;/strong&gt;: Retrieve a single item by its identifier (slug or key)&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Search&lt;/strong&gt;: Search for items by name or description&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;example-workflows&#34;&gt;Example Workflows&lt;/h2&gt;&#xA;&lt;h3 id=&#34;1-random-encounter-generator&#34;&gt;1. Random Encounter Generator&lt;/h3&gt;&#xA;&lt;p&gt;Create random encounters by fetching monsters filtered by challenge rating:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Add an Open5e node to your workflow&lt;/li&gt;&#xA;&lt;li&gt;Select Resource: &lt;strong&gt;Monster&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Select Operation: &lt;strong&gt;Get Many&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;In &lt;strong&gt;Filters&lt;/strong&gt;, add:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Challenge Rating: &lt;code&gt;5&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;Document Source: &lt;code&gt;wotc-srd&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Toggle &lt;strong&gt;Return All&lt;/strong&gt; ON to get all matching monsters&lt;/li&gt;&#xA;&lt;li&gt;Connect to a Function node to randomly select 3-5 monsters&lt;/li&gt;&#xA;&lt;li&gt;Format the output as needed (Discord message, email, etc.)&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h3 id=&#34;2-spell-lookup-bot&#34;&gt;2. Spell Lookup Bot&lt;/h3&gt;&#xA;&lt;p&gt;Build a Discord bot that looks up spell information:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Use a Discord Trigger node to listen for commands&lt;/li&gt;&#xA;&lt;li&gt;Add a Function node to extract the spell name from the command&lt;/li&gt;&#xA;&lt;li&gt;Add an Open5e node:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Resource: &lt;strong&gt;Spell&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Operation: &lt;strong&gt;Search&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Search Term: &lt;code&gt;={{ $json.spellName }}&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Add a Function node to format the spell details&lt;/li&gt;&#xA;&lt;li&gt;Send the formatted spell info back to Discord&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h3 id=&#34;3-item-database-search&#34;&gt;3. Item Database Search&lt;/h3&gt;&#xA;&lt;p&gt;Search for magic items and weapons by name:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Add an HTTP Request trigger or Form trigger to accept search queries&lt;/li&gt;&#xA;&lt;li&gt;Add an Open5e node:&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Resource: &lt;strong&gt;Magic Item&lt;/strong&gt; (or &lt;strong&gt;Weapon&lt;/strong&gt;)&lt;/li&gt;&#xA;&lt;li&gt;Operation: &lt;strong&gt;Search&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Search Term: &lt;code&gt;={{ $json.query }}&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;Limit: &lt;code&gt;10&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;Format and return the results&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;contributing&#34;&gt;Contributing&lt;/h2&gt;&#xA;&lt;p&gt;This is my first n8n community node. Contributions are welcome! Please feel free to submit a Pull Request or &lt;a href=&#34;https://github.com/garritfra/n8n-nodes-open5e/issues&#34;&gt;open an issue&lt;/a&gt; if you encounter any issues.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A fix for long-pressing movement keys in VSCode with Vim-Mode</title>
+			<link>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-04-a-fix-for-long-pressing-movement-keys-in-vscode-with-vim-mode</guid>
+			<pubDate>Wed, 04 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>vim</category>
+			<description>&lt;h2 id=&#34;the-setup&#34;&gt;The Setup&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;MacOS&lt;/li&gt;&#xA;&lt;li&gt;VSCode&lt;/li&gt;&#xA;&lt;li&gt;Vim Extension&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;the-issue&#34;&gt;The Issue&lt;/h2&gt;&#xA;&lt;p&gt;Long-pressing &lt;code&gt;j&lt;/code&gt; or &lt;code&gt;k&lt;/code&gt; (think &amp;ldquo;down&amp;rdquo; or &amp;ldquo;up&amp;rdquo; in Vim) only results in one down or up action, instead of continuous scrolling.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-fix&#34;&gt;The Fix&lt;/h2&gt;&#xA;&lt;p&gt;In a terminal, run the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Original post: &lt;a href=&#34;https://stackoverflow.com/a/44010683&#34;&gt;https://stackoverflow.com/a/44010683&lt;/a&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;additional-tip&#34;&gt;Additional tip&lt;/h2&gt;&#xA;&lt;p&gt;In the MacOS settings, set &amp;ldquo;Key Repeat Rate&amp;rdquo; and &amp;ldquo;Delay Until Repeat&amp;rdquo; to the highest setting to be able to scroll much faster.&lt;/p&gt;&#xA;&lt;img width=&#34;478&#34; height=&#34;92&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/7bf85853-377d-4727-a5c8-2766f2794e8a&#34; /&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Custom Entities in Home Assistant</title>
+			<link>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant</guid>
+			<pubDate>Thu, 11 Dec 2025 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid &lt;a href=&#34;https://www.home-assistant.io/&#34;&gt;Home Assistant&lt;/a&gt; user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple &lt;a href=&#34;https://n8n.io/&#34;&gt;n8n&lt;/a&gt; workflow that scrapes the data off the gym&amp;rsquo;s site and dumps it into a custom entity.&lt;/p&gt;&#xA;&lt;p&gt;Because creating a custom entity was not quite so straight forward as I&amp;rsquo;d hoped, I wanted to share how I did it.&lt;/p&gt;&#xA;&lt;p&gt;I ended up using the &lt;code&gt;input_number&lt;/code&gt; integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;# configuration.yaml&#xA;input_number:&#xA;  easyfitness_auslastung:&#xA;    name: EasyFitness Auslastung&#xA;    initial: 0&#xA;    min: 0&#xA;    max: 100&#xA;    step: 1&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After reloading the configuration, the entity was ready to be written to.&lt;/p&gt;&#xA;&lt;p&gt;As mentioned, I&amp;rsquo;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their &lt;a href=&#34;https://n8n.io/integrations/home-assistant/&#34;&gt;Home Assistant Integration&lt;/a&gt;, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>git diff --ignore-all-space makes code review way easier</title>
+			<link>https://garrit.xyz/posts/2025-06-11-git-diff-ignore-all-space-makes-code-reviews-way-easier?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-06-11-git-diff-ignore-all-space-makes-code-reviews-way-easier</guid>
+			<pubDate>Wed, 11 Jun 2025 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>til</category>
+			<category>git</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;I just learned a cool trick that I want to share. Let&amp;rsquo;s review the diff of a file using &lt;code&gt;git diff&lt;/code&gt;. I redacted most of it, but you probably found yourself in the situation of extremely long changes before:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;diff --git a/lib/ui/screens/detail/components/body/event_body.dart b/lib/ui/screens/detail/components/body/event_body.dart&#xA;index d19d70a..1a61380 100644&#xA;--- a/lib/ui/screens/detail/components/body/event_body.dart&#xA;+++ b/lib/ui/screens/detail/components/body/event_body.dart&#xA;@@ -3,6 +3,7 @@&#xA; class EventBody extends StatelessWidget {&#xA;   final EventDetails details;&#xA;@@ -18,35 +19,43 @@ class EventBody extends StatelessWidget {&#xA; &#xA;   @override&#xA;   Widget build(BuildContext context) =&amp;gt; Column(&#xA;-        crossAxisAlignment: CrossAxisAlignment.stretch,&#xA;-        children: [&#xA;-          EventInfoView(&#xA;-            location: details.location,&#xA;-            start: details.start,&#xA;-            end: details.end,&#xA;-            certified: details.certified,&#xA;-            paid: details.paid,&#xA;-            points: null, // Already shown in app bar&#xA;+    crossAxisAlignment: CrossAxisAlignment.stretch,&#xA;+    children: [&#xA;+      EventInfoView(&#xA;+        location: details.location,&#xA;+        start: details.start,&#xA;+        end: details.end,&#xA;+        certified: details.certified,&#xA;+        paid: details.paid,&#xA;+        points: null, // Already shown in app bar&#xA;+      ),&#xA;+      const SizedBox(height: 24),&#xA;+      Html(&#xA;+        data: details.description,&#xA;+        style: {&#xA;+          &#39;body&#39;: Style(&#xA;+            margin: Margins.zero,&#xA;...&#xA; }&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;But do you spot what has ACTUALLY been changed? In a real world scenario, it probably took you a while before you realised that it&amp;rsquo;s the result of formatting the entire file. Nobody cares about whitespace when reviewing code. Or rather, your brain should not take the burden of having to care about that. That&amp;rsquo;s what linters are for!&lt;/p&gt;&#xA;&lt;p&gt;Let&amp;rsquo;s look at the same diff with the &lt;code&gt;--ignore-all-space&lt;/code&gt; (shorthand &lt;code&gt;-w&lt;/code&gt;) flag activated:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;diff --git a/lib/ui/screens/detail/components/body/event_body.dart b/lib/ui/screens/detail/components/body/event_body.dart&#xA;index d19d70a..1a61380 100644&#xA;--- a/lib/ui/screens/detail/components/body/event_body.dart&#xA;+++ b/lib/ui/screens/detail/components/body/event_body.dart&#xA;@@ -3,6 +3,7 @@&#xA; class EventBody extends StatelessWidget {&#xA;   final EventDetails details;&#xA;@@ -29,6 +30,14 @@ class EventBody extends StatelessWidget {&#xA;         points: null, // Already shown in app bar&#xA;       ),&#xA;       const SizedBox(height: 24),&#xA;+      Html(&#xA;+        data: details.description,&#xA;+        style: {&#xA;+          &#39;body&#39;: Style(&#xA;+            margin: Margins.zero,&#xA;+          ),&#xA;+        },&#xA;+      ),&#xA;       Text(details.description, style: context.theme.textTheme.body2Regular),&#xA;       if (details.registrationUrl != null || details.programUrl != null) const SizedBox(height: 16),&#xA;       if (details.registrationUrl != null) ...[&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Huh, so it&amp;rsquo;s NOT just a formatted file. All whitespace changes have been stripped out, and you only see the changes that are relevant for the review. Neat!&lt;/p&gt;&#xA;&lt;p&gt;Many tools also support ignoring whitespace. GitLab let&amp;rsquo;s you disable &lt;code&gt;Show whitespace changes&lt;/code&gt; in the merge request diff viewer. VSCode has the &lt;code&gt;diffEditor.ignoreTrimWhitespace&lt;/code&gt; setting. So, if you want to make this the default in your tools, chances are there&amp;rsquo;s an option for only showing relevant changes.&lt;/p&gt;&#xA;&lt;p&gt;A bit of a sloppy post, but I hope this is useful to someone. Happy code reviewing!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Installing MSSQL Client Drivers for a PHP Application</title>
+			<link>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application</guid>
+			<pubDate>Tue, 24 Sep 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>web</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>php</category>
+			<description>&lt;p&gt;I just had the pleasure (&lt;em&gt;cough&lt;/em&gt;) to connect an &lt;a href=&#34;https://de.wikipedia.org/wiki/Microsoft_SQL_Server&#34;&gt;MSSQL&lt;/a&gt; database to a &lt;a href=&#34;https://laravel.com/&#34;&gt;Laravel&lt;/a&gt; application at work. Because the process was &lt;em&gt;super&lt;/em&gt; tedious, I wanted to quickly jot this down so I will never have to go through this again.&lt;/p&gt;&#xA;&lt;h2 id=&#34;our-setup&#34;&gt;Our setup&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;re building a Laravel application with &lt;a href=&#34;https://ddev.com/&#34;&gt;DDEV&lt;/a&gt;. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-process&#34;&gt;The process&lt;/h2&gt;&#xA;&lt;p&gt;Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use &lt;code&gt;sqlsrv&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-php&#34;&gt;    &#39;connections&#39; =&amp;gt; [&#xD;&#xA;        &#39;sqlsrv&#39; =&amp;gt; [&#xD;&#xA;            &#39;driver&#39; =&amp;gt; &#39;sqlsrv&#39;,&#xD;&#xA;            &#39;url&#39; =&amp;gt; env(&#39;DB_URL&#39;),&#xD;&#xA;            &#39;host&#39; =&amp;gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),&#xD;&#xA;            &#39;port&#39; =&amp;gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),&#xD;&#xA;            &#39;database&#39; =&amp;gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),&#xD;&#xA;            &#39;username&#39; =&amp;gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),&#xD;&#xA;            &#39;password&#39; =&amp;gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),&#xD;&#xA;            &#39;unix_socket&#39; =&amp;gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),&#xD;&#xA;            &#39;charset&#39; =&amp;gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),&#xD;&#xA;            &#39;prefix&#39; =&amp;gt; &#39;&#39;,&#xD;&#xA;            &#39;prefix_indexes&#39; =&amp;gt; true,&#xD;&#xA;            // &#39;encrypt&#39; =&amp;gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),&#xD;&#xA;            // &#39;trust_server_certificate&#39; =&amp;gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),&#xD;&#xA;        ],&#xD;&#xA;    ],&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through &lt;a href=&#34;https://getcomposer.org/&#34;&gt;Composer&lt;/a&gt; (a widely adopted package manager for PHP), you have to install the ODBC drivers &lt;strong&gt;through the system package manager&lt;/strong&gt;, because Microsoft doesn&amp;rsquo;t maintain a PHP package. Furthermore, you also have to install the driver repository because &lt;strong&gt;Microsoft doesn&amp;rsquo;t even maintain packages for the major Linux distributions&lt;/strong&gt;. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at &lt;code&gt;.ddev/web-build/Dockerfile&lt;/code&gt; and add the following contents:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;# https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage&#xD;&#xA;# https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer&#xD;&#xA;ARG BASE_IMAGE&#xD;&#xA;FROM $BASE_IMAGE&#xD;&#xA;&#xD;&#xA;RUN npm install --global forever&#xD;&#xA;RUN echo &amp;quot;Built on $(date)&amp;quot; &amp;gt; /build-date.txt&#xD;&#xA;&#xD;&#xA;# RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -&#xD;&#xA;# RUN curl https://packages.microsoft.com/config/debian/11/prod.list &amp;gt; /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&#xD;&#xA;RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN apt-get update&#xD;&#xA;RUN apt-get --allow-downgrades -y install libssl-dev&#xD;&#xA;RUN apt-get -y update &amp;amp;&amp;amp; yes | ACCEPT_EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop&#xD;&#xA;RUN ACCEPT_EULA=Y apt-get -y install msodbcsql18 mssql-tools18&#xD;&#xA;RUN sudo pecl channel-update pecl.php.net&#xD;&#xA;RUN sudo pecl install sqlsrv&#xD;&#xA;RUN sudo pecl install pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN echo &#39;export PATH=&amp;quot;$PATH:/opt/mssql-tools/bin&amp;quot;&#39; &amp;gt;&amp;gt; ~/.bash_profile&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new &lt;a href=&#34;https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18&#34;&gt;installation instructions from their documentation&lt;/a&gt;. It took me a while to realize that I couldn&amp;rsquo;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.&lt;/p&gt;&#xA;&lt;p&gt;I hope that you&amp;rsquo;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Beware of base64 encoded strings</title>
+			<link>https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings</guid>
+			<pubDate>Mon, 15 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>web</category>
+			<category>til</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;I just encountered a fun little bug that I thought is worth sharing.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR&lt;/strong&gt;: the base64 util breaks lines after a certain number of columns. Use a &lt;a href=&#34;https://www.man7.org/linux/man-pages/man1/base64.1.html&#34;&gt;flag&lt;/a&gt; to specify &amp;ldquo;don&amp;rsquo;t break&amp;rdquo;. Here&amp;rsquo;s the commit that fixes the issue:&lt;/p&gt;&#xA;&lt;img width=&#34;1588&#34; alt=&#34;image (3)&#34; src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/dba76692-c89f-44da-b70a-f6732a406d75&#34;&gt;&#xD;&#xA;&lt;p&gt;It started when we noticed that a cronjob that used wget to regularly call an endpoint failed on one specific environment. The endpoint uses &lt;a href=&#34;https://en.wikipedia.org/wiki/Basic_access_authentication&#34;&gt;Basic Auth&lt;/a&gt;, which is essentially a header with a &lt;a href=&#34;https://en.wikipedia.org/wiki/Base64&#34;&gt;Base64&lt;/a&gt; encoded representation of a username and password. &lt;a href=&#34;https://curl.se/&#34;&gt;Curl&lt;/a&gt; has this functionality &lt;a href=&#34;https://curl.se/docs/manpage.html#-u&#34;&gt;built in&lt;/a&gt;, but to keep the attack surface as small as possible, we decided to stick to &lt;a href=&#34;https://www.gnu.org/software/wget/&#34;&gt;wget&lt;/a&gt;, which is part of busybox, to keep the container image size under 1 MB (!). After all, all we want to do is ping an endpoint.&lt;/p&gt;&#xA;&lt;p&gt;This is the command we used up to this point:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;wget --post-data=&amp;quot;&amp;quot; -O - --header=&amp;quot;Authorization: Basic $(echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64)&amp;quot; http://endpoint:8080/v1/cache&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;We noticed that the request worked fine on non-prod environments, but it failed on production with the following error:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;The HTTP header line [b2verlk1rwjsnutbcapkjh==] does not conform to RFC 7230. The request has been rejected.&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After digging around for a while and separating out the individual pieces of the commands, I noticed that the subcommand to build the header value (&lt;code&gt;echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64&lt;/code&gt;) behaved differently on prod vs. non-prod. The password on prod is way longer compared to the other environments. Let&amp;rsquo;s run this command with a short input:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;/ $ echo -n someuser:somepassword | base64&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3Jk&#xD;&#xA;/ $&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And again with a long input:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNv&#xD;&#xA;dmVyeXNlY3VyZWFuZHNhZmU=&#xD;&#xA;/ $&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Bingo! There&amp;rsquo;s a rogue newline character in the output of &lt;code&gt;base64&lt;/code&gt;. The fix is very straight-forward. Using the &lt;code&gt;-w0&lt;/code&gt; &lt;a href=&#34;https://www.man7.org/linux/man-pages/man1/base64.1.html&#34;&gt;flag for base64&lt;/a&gt;, we can force the output to be on the same line:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64 -w0&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNvdmVyeXNlY3VyZWFuZHNhZmU=&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This eventually fixed the issue. Not something I would&amp;rsquo;ve ever thought of!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A simple search bar</title>
+			<link>https://garrit.xyz/posts/2024-04-11-a-simple-search-bar?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-11-a-simple-search-bar</guid>
+			<pubDate>Thu, 11 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>web</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;I just added a simple search bar to my &lt;a href=&#34;/links&#34;&gt;&amp;ldquo;More &amp;hellip;&amp;rdquo;&lt;/a&gt; page. It just redirects to a &lt;a href=&#34;https://duckduckgo.com&#34;&gt;DuckDuckGo&lt;/a&gt; search with your search term and limits it to my site. Simple, yet effective!&lt;/p&gt;&#xA;&lt;p&gt;The inspiration for this feature came from &lt;a href=&#34;https://smeso.it/&#34;&gt;Salvatore Mesoraca&lt;/a&gt;&amp;rsquo;s site. Here&amp;rsquo;s the snippet, feel free to steal it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-jsx&#34;&gt;&amp;lt;form className=&amp;quot;search&amp;quot; method=&amp;quot;get&amp;quot; action=&amp;quot;https://duckduckgo.com/&amp;quot; target=&amp;quot;_blank&amp;quot;&amp;gt;&#xA;    &amp;lt;input id=&amp;quot;search&amp;quot; type=&amp;quot;search&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;Search via DDG&amp;quot; /&amp;gt;&#xA;    &amp;lt;input type=&amp;quot;hidden&amp;quot; name=&amp;quot;sites&amp;quot; value=&amp;quot;garrit.xyz&amp;quot; /&amp;gt;&#xA;    &amp;lt;input type=&amp;quot;submit&amp;quot; value=&amp;quot;Search&amp;quot; /&amp;gt;&#xA;&amp;lt;/form&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;try-it-out&#34;&gt;Try it out&lt;/h2&gt;&#xA;&lt;p&gt;Try searching for anything!&lt;/p&gt;&#xA;&lt;form class=&#34;search&#34; method=&#34;get&#34; action=&#34;https://duckduckgo.com/&#34; target=&#34;_blank&#34;&gt;&#xA;    &lt;input id=&#34;search&#34; type=&#34;search&#34; name=&#34;q&#34; placeholder=&#34;Search via DDG&#34; /&gt;&#xA;    &lt;input type=&#34;hidden&#34; name=&#34;sites&#34; value=&#34;garrit.xyz&#34; /&gt;&#xA;    &lt;input type=&#34;submit&#34; value=&#34;Search&#34; /&gt;&#xA;&lt;/form&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

@@ -1,162 +1,49 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Fri, 05 Jan 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Greg, the Developer
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 05 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This is Greg. Greg loves to play with his computer and create amazing things.</p>
-
-<p><img alt="Greg" src="/assets/posts/2024-01-05-greg-the-developer/greg.svg"/></p>
-
-<p>Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.</p>
-
-<p><img alt="Greg and his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg"/></p>
-
-<p>Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.</p>
-
-<p><img alt="Greg learns from his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg"/></p>
-
-<p>One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.</p>
-
-<p><img alt="Greg has an idea" src="/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg"/></p>
-
-<p>When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.</p>
-
-<p><img alt="Greg writes down what he learned" src="/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg"/></p>
-
-<p>Sometimes Greg and his friends make a mistake, but Greg knows that&#39;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.</p>
-
-<p><img alt="It&#39;s okay to make mistakes" src="/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg"/></p>
-
-<p>Greg is a good software developer. Be like Greg.</p>
-
-<p><img alt="Greg is a good software developer" src="/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg"/></p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                My App Defaults (Late 2023)
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-07-app-defaults
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-07-app-defaults?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 07 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Apparently there&#39;s currently a thing where people share their preferred apps. If you like this format, check out Robb Knight&#39;s <a href="https://defaults.rknight.me/">list of App Defaults blog posts</a>.</p>
-
-<p>Without further ado, here&#39;s my list:</p>
-
-<ul><li>📨 Mail Client: Thunderbird</li><li>📮 Mail Server: Purelymail</li><li>📝 Notes: <a href="/posts/2023-09-09-everyday-carry-notebooks">Pen &amp; Paper</a></li><li>✅ To-Do: <a href="/posts/2023-09-09-everyday-carry-notebooks">Pen &amp; Paper</a></li><li>🟦 Photo Management: Google Photos</li><li>📆 Calendar: Google Calendar</li><li>📁 Cloud File Storage: Google Drive</li><li>📖 RSS: Miniflux</li><li>🙍🏻‍♂️ Contacts: Google Contacts</li><li>🌐 Browser: Firefox</li><li>💬 Chat: WhatsApp</li><li>🔖 Bookmarks: Firefox</li><li>📑 Read It Later: Pocket</li><li>📜 Word Processing: Markdown, Google Docs</li><li>📈 Spreadsheets: Google Sheets</li><li>📊 Presentations: Google Slides</li><li>🛒 Shopping Lists: <a href="/posts/2023-09-09-everyday-carry-notebooks">Pen &amp; Paper</a></li><li>🍴 Meal Planning: <a href="/posts/2023-09-09-everyday-carry-notebooks">Pen &amp; Paper</a></li><li>💰 Budgeting and Personal Finance: GnuCash</li><li>📰 News: Mostly HackerNews via Miniflux</li><li>🎵 Music: Spotify</li><li>🎤 Podcasts: AntennaPod</li><li>🔐 Password Management: Bitwarden</li></ul>
-
-<hr/>
-
-<p>This is post 085 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fun with Pen and Paper: Race Cars
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2021-08-08-fun-with-pen-and-paper-race-cars
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2021-08-08-fun-with-pen-and-paper-race-cars?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 08 Aug 2021 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I recently came across some fun games that can be played using nothing but a
-pen and some paper. One of those games was called &quot;Race Cars&quot; and I wondered
-how on earth you would play a racing game on paper, and the answer is: simple
-math!</p>
-
-<h2>The core idea</h2>
-
-<p>The goal of the game is to cross the finish line of a hand-drawn race track
-first without hitting the edge. Race cars have a velocity that can be adjusted
-each move. If you&#39;re too greedy, you will crash. If you hit the breaks too
-early, another player will win.</p>
-
-<h2>How it&#39;s played</h2>
-
-<p>We start out with a hand-drawn race track. The shape really can be anything you
-like. Just be creative!</p>
-
-<p><img alt="A race track on paper" src="/assets/paperracer/0.jpg"/></p>
-
-<p>Next, each player makes a cross on the starting line. This resembles the
-players racecar. Right now, none of the cars is moving. They have a velocity of
-0 on the x axis and 0 on the y axis.</p>
-
-<p><img alt="Two crosses on the starting line" src="/assets/paperracer/1.jpg"/></p>
-
-<p>Each move, a player can accelerate or decelerate his vehicle by 1 on any axis.
-The first move of each player is somewhat obvious. They want to accelerate
-straight forward. On our race track, that means accelerate by 1 on the y axis.</p>
-
-<p><img alt="A race car made a move" src="/assets/paperracer/2.jpg"/></p>
-
-<p>Next, we can either keep on accelerating like the red player does, or &quot;turn&quot;
-our vehicle left by changing our y velocity from 0 to -1, which gives us a
-velocity of -1, 1.</p>
-
-<p><img alt="Paper race cars after two moves" src="/assets/paperracer/3.jpg"/></p>
-
-<p>On a long stretch, the red player wants to overtake blue by keeping his foot on
-the paddle. Blue on the other hand plays it safe and hits the breaks.</p>
-
-<p><img alt="Paper race cars on a long stretch" src="/assets/paperracer/4.jpg"/></p>
-
-<p>Soon after, red realizes his mistake. Being so busy trying to turn, he&#39;s unable
-to hit the breaks. A crash is inevitable. Blue however continues to take the
-turn nice and slow. His humble mind brought him victory!</p>
-
-<p><img alt="The red player right before crashing into a wall" src="/assets/paperracer/5.jpg"/></p>
-
-<h2>It&#39;s all about fun</h2>
-
-<p>The concept of this game is very flexible. You can play it with a friend and
-see who&#39;s the fastest paper racer, or by yourself and try to beat your record.
-Getting tired of just cruising around? Introduce the concept of &quot;items&quot; that
-give you a boost or slow down the opponent (think Mario Kart!). If ordinary
-tracks are boring, try adding intersections or obstacles. Can you add a third
-dimension? The sky is the limit. Get out there and be creative.</p>
-
-<p>This is post 018 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #fun</title>
+		<link>https://garrit.xyz/tags/fun</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Fri, 05 Jan 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/fun.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Greg, the Developer</title>
+			<link>https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-05-greg-the-developer</guid>
+			<pubDate>Fri, 05 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>fun</category>
+			<category>shortstory</category>
+			<category>writing</category>
+			<category>programming</category>
+			<category>practices</category>
+			<category>devops</category>
+			<description>&lt;p&gt;This is Greg. Greg loves to play with his computer and create amazing things.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg.svg&#34; alt=&#34;Greg&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg&#34; alt=&#34;Greg and his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg&#34; alt=&#34;Greg learns from his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg&#34; alt=&#34;Greg has an idea&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg&#34; alt=&#34;Greg writes down what he learned&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Sometimes Greg and his friends make a mistake, but Greg knows that&amp;rsquo;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg&#34; alt=&#34;It’s okay to make mistakes&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is a good software developer. Be like Greg.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg&#34; alt=&#34;Greg is a good software developer&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>My App Defaults (Late 2023)</title>
+			<link>https://garrit.xyz/posts/2023-11-07-app-defaults?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-07-app-defaults</guid>
+			<pubDate>Tue, 07 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>fun</category>
+			<category>life</category>
+			<category>random</category>
+			<description>&lt;p&gt;Apparently there&amp;rsquo;s currently a thing where people share their preferred apps. If you like this format, check out Robb Knight&amp;rsquo;s &lt;a href=&#34;https://defaults.rknight.me/&#34;&gt;list of App Defaults blog posts&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Without further ado, here&amp;rsquo;s my list:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;📨 Mail Client: Thunderbird&lt;/li&gt;&#xA;&lt;li&gt;📮 Mail Server: Purelymail&lt;/li&gt;&#xA;&lt;li&gt;📝 Notes: &lt;a href=&#34;/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;Pen &amp;amp; Paper&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;✅ To-Do: &lt;a href=&#34;/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;Pen &amp;amp; Paper&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;🟦 Photo Management: Google Photos&lt;/li&gt;&#xA;&lt;li&gt;📆 Calendar: Google Calendar&lt;/li&gt;&#xA;&lt;li&gt;📁 Cloud File Storage: Google Drive&lt;/li&gt;&#xA;&lt;li&gt;📖 RSS: Miniflux&lt;/li&gt;&#xA;&lt;li&gt;🙍🏻‍♂️ Contacts: Google Contacts&lt;/li&gt;&#xA;&lt;li&gt;🌐 Browser: Firefox&lt;/li&gt;&#xA;&lt;li&gt;💬 Chat: WhatsApp&lt;/li&gt;&#xA;&lt;li&gt;🔖 Bookmarks: Firefox&lt;/li&gt;&#xA;&lt;li&gt;📑 Read It Later: Pocket&lt;/li&gt;&#xA;&lt;li&gt;📜 Word Processing: Markdown, Google Docs&lt;/li&gt;&#xA;&lt;li&gt;📈 Spreadsheets: Google Sheets&lt;/li&gt;&#xA;&lt;li&gt;📊 Presentations: Google Slides&lt;/li&gt;&#xA;&lt;li&gt;🛒 Shopping Lists: &lt;a href=&#34;/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;Pen &amp;amp; Paper&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;🍴 Meal Planning: &lt;a href=&#34;/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;Pen &amp;amp; Paper&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;💰 Budgeting and Personal Finance: GnuCash&lt;/li&gt;&#xA;&lt;li&gt;📰 News: Mostly HackerNews via Miniflux&lt;/li&gt;&#xA;&lt;li&gt;🎵 Music: Spotify&lt;/li&gt;&#xA;&lt;li&gt;🎤 Podcasts: AntennaPod&lt;/li&gt;&#xA;&lt;li&gt;🔐 Password Management: Bitwarden&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 085 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fun with Pen and Paper: Race Cars</title>
+			<link>https://garrit.xyz/posts/2021-08-08-fun-with-pen-and-paper-race-cars?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2021-08-08-fun-with-pen-and-paper-race-cars</guid>
+			<pubDate>Sun, 08 Aug 2021 00:00:00 &#43;0000</pubDate>
+			<category>fun</category>
+			<category>guide</category>
+			<category>100DaysToOffload</category>
+			<description>&lt;p&gt;I recently came across some fun games that can be played using nothing but a&#xA;pen and some paper. One of those games was called &amp;ldquo;Race Cars&amp;rdquo; and I wondered&#xA;how on earth you would play a racing game on paper, and the answer is: simple&#xA;math!&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-core-idea&#34;&gt;The core idea&lt;/h2&gt;&#xA;&lt;p&gt;The goal of the game is to cross the finish line of a hand-drawn race track&#xA;first without hitting the edge. Race cars have a velocity that can be adjusted&#xA;each move. If you&amp;rsquo;re too greedy, you will crash. If you hit the breaks too&#xA;early, another player will win.&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-its-played&#34;&gt;How it&amp;rsquo;s played&lt;/h2&gt;&#xA;&lt;p&gt;We start out with a hand-drawn race track. The shape really can be anything you&#xA;like. Just be creative!&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/0.jpg&#34; alt=&#34;A race track on paper&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Next, each player makes a cross on the starting line. This resembles the&#xA;players racecar. Right now, none of the cars is moving. They have a velocity of&#xA;0 on the x axis and 0 on the y axis.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/1.jpg&#34; alt=&#34;Two crosses on the starting line&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Each move, a player can accelerate or decelerate his vehicle by 1 on any axis.&#xA;The first move of each player is somewhat obvious. They want to accelerate&#xA;straight forward. On our race track, that means accelerate by 1 on the y axis.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/2.jpg&#34; alt=&#34;A race car made a move&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Next, we can either keep on accelerating like the red player does, or &amp;ldquo;turn&amp;rdquo;&#xA;our vehicle left by changing our y velocity from 0 to -1, which gives us a&#xA;velocity of -1, 1.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/3.jpg&#34; alt=&#34;Paper race cars after two moves&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;On a long stretch, the red player wants to overtake blue by keeping his foot on&#xA;the paddle. Blue on the other hand plays it safe and hits the breaks.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/4.jpg&#34; alt=&#34;Paper race cars on a long stretch&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Soon after, red realizes his mistake. Being so busy trying to turn, he&amp;rsquo;s unable&#xA;to hit the breaks. A crash is inevitable. Blue however continues to take the&#xA;turn nice and slow. His humble mind brought him victory!&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/paperracer/5.jpg&#34; alt=&#34;The red player right before crashing into a wall&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;its-all-about-fun&#34;&gt;It&amp;rsquo;s all about fun&lt;/h2&gt;&#xA;&lt;p&gt;The concept of this game is very flexible. You can play it with a friend and&#xA;see who&amp;rsquo;s the fastest paper racer, or by yourself and try to beat your record.&#xA;Getting tired of just cruising around? Introduce the concept of &amp;ldquo;items&amp;rdquo; that&#xA;give you a boost or slow down the opponent (think Mario Kart!). If ordinary&#xA;tracks are boring, try adding intersections or obstacles. Can you add a third&#xA;dimension? The sky is the limit. Get out there and be creative.&lt;/p&gt;&#xA;&lt;p&gt;This is post 018 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

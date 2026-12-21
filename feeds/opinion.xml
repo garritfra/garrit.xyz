@@ -1,352 +1,134 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 15 Jul 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                You should be using a meta harness for agents
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 15 Jul 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>So you&#39;ve been using an agent harness like <a href="https://code.claude.com/docs/de/overview">Claude Code</a>, <a href="https://openai.com/de-DE/codex/">Codex</a>, <a href="https://pi.dev/">Pi</a> or one of the many others on the market. This is great! It&#39;s incredible how quickly these projects are evolving.</p>
-
-<p>After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &quot;an agent&quot; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &quot;I&#39;m scrolling on my phone while I wait for the agent to finish&quot;. This worked fine 6 months ago, but frankly, we&#39;re past that point now.</p>
-
-<p>Recently, there has been an influx of what I&#39;d call &quot;meta harnesses&quot;. I don&#39;t know if this is an official term for these products (yet), but I think it&#39;s quite fitting.</p>
-
-<p>The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.</p>
-
-<p>Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&#39;t have imagined a year ago.</p>
-
-<h2>Which meta harness should I choose?</h2>
-
-<p>These are the three meta harnesses that I&#39;ve worked with extensively and that I am confident in recommending:</p>
-
-<p><strong><a href="https://www.conductor.build/">Conductor</a></strong> was the first meta harness that I&#39;ve tried. It&#39;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&#39;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you </p>
-
-<p><strong><a href="https://cursor.com/">Cursor</a></strong> recently made a huge shift away from &quot;AI IDE&quot; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&#39;ve tried. It&#39;s not really a &quot;meta harness&quot;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.</p>
-
-<p><strong><a href="https://superset.sh/">Superset</a></strong> is by far the most flexible meta harness I&#39;ve tried, and it&#39;s the one I&#39;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.</p>
-
-<h2>When not to use a meta harness</h2>
-
-<p>Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for <strong>quick tasks</strong> like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&#39;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.</p>
-
-<h2>Conclusion</h2>
-
-<p>If you haven&#39;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&#39;ve just started using them or have experience in other meta harnesses, I&#39;d be greatful to hear from you!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Going from self hosted to managed software
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 24 May 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Some time ago I was heavily into <a href="https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for">self hosting my own software</a>. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&#39;s better spent on other things in life.</p>
-
-<p>Today, I finally pulled the plug on <a href="https://miniflux.app/">Miniflux</a>, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.</p>
-
-<h2>Will I ever self host again?</h2>
-
-<p>I really don&#39;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&#39;t have managed hosting. For now though, I&#39;m planning on using managed services wherever I can. Nevertheless I&#39;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&#39;d encourage everyone to dip a toe into self hosting.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fuck trees, use tags
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-02-fuck-trees-use-tags
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-02-fuck-trees-use-tags?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 02 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>We&#39;ve been trained to organize our files into a tree-like structure. A file can only exist once in the entire tree. It may have multiple contexts, but it can only exist once. Here&#39;s an example: you get a really important invoice for your car that you have to keep for your taxes. Where do you store this invoice alongside your other files?</p>
-
-<ul><li>Maybe organized by type:<code>/invoices/important_invoice.pdf</code>?</li><li>Or <code>/tax/2024/important_invoice.pdf</code> since that&#39;s where you will probably need it next?</li><li>But it&#39;s an invoice for my car! So <code>/vehicles/&lt;licenseplate&gt;/important_invoice.pdf</code>?</li></ul>
-
-<p>Whatever strategy you choose, there are probably times where you wish to have used a different directory structure. Sure, you can put the file in one directory and then create a shortcut or link in the other directories, but the original file will only ever exist in one place.</p>
-
-<p>I believe that these tree-like directory structures are inherently flawed, and that tagging systems are superior in almost every way.</p>
-
-<p>What I mean by tags is to organize files/entities/whatever into a flat structure and add meaningful tags/labels to add context. To revise the example above: our <code>important_invoice.pdf</code> could have the following tags:</p>
-
-<ul><li><code>invoice</code></li><li><code>vehicles/&lt;licenseplate&gt;</code></li><li><code>tax/2024</code></li></ul>
-
-<p>One could argue that <code>vehicles</code> and <code>tax</code> could be their own tags, but I specifically choose these tags to prove an important point:</p>
-
-<h2>Tags can mimic trees</h2>
-
-<p>If you think about it, a file path in a sense is just a reference to some location. Files on a physical hard drive aren&#39;t organized in trees. They&#39;re a bunch of ones and zeros slapped together in a pool of other files. A file path is just an abstraction for the user to reference a specific location in this pool of files. A file path is a tag!</p>
-
-<p>Unfortunately, most systems are designed to only allow one path per file. This creates the hierarchical structure we so often use. But as I mentioned above, we could simply assign multiple tags or paths to a single file to organize it in multiple ways. The <code>important_invoice.pdf</code> has little to do with <code>tax</code> or <code>2024</code> as standalone terms, but assigning the tag <code>tax/2024</code>  gives it a similar meaning as a path to a file in a directory. The term <code>invoice</code> is enough to infer that everything using this tag is an invoice. It&#39;s equivalent to having a directory named <code>invoices</code> with multiple files inside.</p>
-
-<p>So, we have established that tags are easily superior to trees. Why are we not using them?</p>
-
-<h2>Tags have bad UX</h2>
-
-<p>There have been many attempts at giving users the possibility to organize their stuff using tags. Your Gmail mails can be labeled, you can use tags for files in MacOS and there are apparently even efforts to create <a href="https://relfs.sourceforge.net/">tag-based filesystems</a>. But none of them were good enough to change the game.</p>
-
-<p>Our brains seem to be so used to the idea of a piece of information only existing at one location at a time that it&#39;s really hard to adapt at this point. I&#39;m sure there are some power users out there who make the most of the limited tagging features of their systems, but what I would really like to see is a real shift in how we store and retrieve information.</p>
-
-<h2>Discussion</h2>
-
-<p>This post has spark some interesting discussion on <a href="https://lobste.rs/s/pssbmx/fuck_trees_use_tags">Lobsters</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Cost per Request
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 18 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>When monitoring infrastructure, we often use metrics like &quot;Requests per second&quot; or &quot;Time per request&quot;.</p>
-
-<p>Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.</p>
-
-<p>What if we made &quot;Cost per request&quot; a key metric in our observability strategy, alongside &quot;Requests per second&quot;?</p>
-
-<p>If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&#39;re overspending for our infrastructure compared to other companies or products.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                2023 in Review
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-30-2023-in-review
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-30-2023-in-review?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 30 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>That&#39;s a wrap! 2023 was an exciting year for me. I started my new role as a <a href="/posts/2023-04-22-the-role-of-a-devops-engineer">DevOps Engineer</a> at my current company, I got <a href="https://www.golem.de/news/open-source-der-patch-basierte-git-workflow-soll-bleiben-2302-171585.html">two</a> <a href="https://www.golem.de/news/wertestrom-in-devops-das-projekt-am-laufen-halten-2312-180174.html">articles</a> published on a prominent German news site and finally finished my <a href="https://100daystooffload.com/">#100DaysToOffload</a> challenge!</p>
-
-<p>This year, I launched two projects: <a href="https://sendpasswords.net/">sendpasswords.net</a> and <a href="https://github.com/garritfra/positive_hackernews">Positive Hacker News</a>.</p>
-
-<p>In <a href="/posts/2023-01-02-welcome-2023">last year&#39;s review</a>, I said I wanted to launch <a href="https://github.com/garritfra/fling">Fling</a>, my household management app. Fling is currently in open alpha, so you can try it out <a href="https://play.google.com/store/apps/details?id=de.garritfra.fling">on Android</a> or via the <a href="https://fling-list.web.app">hosted website</a> to give feedback! I&#39;m planning a public release very soon.</p>
-
-<p>Furthermore, I wanted to launch <a href="https://docs.kubinity.com/">Kubinity</a>. This was a very ambitious project, and although it technically works, it&#39;s very hard to maintain due to high running costs, which I&#39;m not ready to pay yet.</p>
-
-<p>I have some more drafts for projects in private repositories. One project that I&#39;m feeling comfortable to release next year is a website for the #10ShittyProjects (working title) hashtag. More on that hopefully later!</p>
-
-<h2>Goals for 2024</h2>
-
-<p>Here are some personal goals that I want to set myself for the upcoming year. Some of them are already defined on my <a href="/impossible">impossible list</a>.</p>
-
-<ul><li>Build a side project that generated at least 100€ of value</li><li>Get a scuba diving license</li><li>Do a 10 km run (I really need to start moving again)</li><li>Sell my car</li><li>Write at least 50 blog posts</li></ul>
-
-<h2>Prediction results</h2>
-
-<p><strong>&quot;Meta will change course (again), and kill the &quot;Metaverse&quot;&quot;</strong></p>
-
-<p>A <a href="https://labs.sogeti.com/the-metaverse-is-dead/#:~:text=The%20Real%20Promise%20of%20VR%2FAR%20Lies%20in%20Training%20Simulations&amp;text=Yet%2C%20as%20of%202023%2C%20we,Reality%20(AR)%20has%20diminished.">quick Google search</a> reveals that the metaverse as originally imagined is not dead, but it&#39;s focus shifted to a more enterprise-y approach. I must admit that this prediction was quite vague. Depending on whom you ask, the metaverse is <a href="https://en.m.wikipedia.org/wiki/Schr%C3%B6dinger%27s_cat">both alive and dead at the same time</a>.</p>
-
-<p><strong>&quot;Cheap matter devices will enter the market. As a reference point: I predict that there will be a matter-ready smart plug for under 20€ on Amazon&quot;</strong></p>
-
-<p>I found <a href="https://amzn.eu/d/iA9ZBQf">this</a> matter-enabled smart plug on Amazon for 19,54€. If this is a real product, I&#39;d say my prediction is a pass!</p>
-
-<p><strong>&quot;AI generated content will be regulated in some way&quot;</strong></p>
-
-<p>Also a pass! On December 9th, the European union agreed on the <a href="https://www.europarl.europa.eu/news/en/headlines/society/20230601STO93804/eu-ai-act-first-regulation-on-artificial-intelligence">EU AI Act</a> and will now become EU law.</p>
-
-<p><strong>&quot;Twitter is still around, but it&#39;s still not profitable&quot;</strong></p>
-
-<p>Twitter is in fact <a href="https://www.businessofapps.com/data/twitter-statistics/#:~:text=Twitter%20generated%20%244.4%20billion%20revenue%20in%202022%2C%20a%2011%25%20decrease,a%20loss%20of%20advertising%20revenue.">still not profitable</a>. I&#39;ll leave the &quot;Twitter is still around&quot; part up for debate, as it&#39;s now called X.</p>
-
-<p><strong>&quot;I still won&#39;t have finished my #100DaysToOffload challenge from 2021&quot;</strong></p>
-
-<p>Wrong!! In early December, I decided to push through and whip out one post a day. I <a href="https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it">finished the challenge</a>!</p>
-
-<h2>2024 Predictions</h2>
-
-<ul><li>Bitcoin will at last reach a value of 100,000$, following the <a href="https://www.nicehash.com/countdown/btc-halving-2024-05-10-12-00">halving</a> likely happening in 2024</li><li>SpaceX will use a <a href="https://www.spacex.com/vehicles/starship/">Starship</a> prototype to launch Starlink satellites into orbit</li><li>Tesla cars a still not fully self driving (<a href="https://motherfrunker.ca/fsd/">reference</a>)</li><li>Google will replace their main search with an AI chat bot (see <a href="https://bard.google.com">Bard</a>)</li></ul>
-
-<p>Let&#39;s see what 2024 brings to the table!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Real vs. Fake Trends
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 29 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The most important indicator to figure out if an emerging trend will be successful is to ask yourself if people tell their friends about it.</p>
-
-<p>To figure out if a product/market will live through the hype-cycle and succeed in the long run, see if the people are actually <strong>using it</strong> obsessively.</p>
-
-<p>When the iPhone first came out, it barely sold any units compared to the big players at the time. But it succeeded because people who owned an iPhone used it for hours every day.</p>
-
-<p>VR on the other hand gained a lot of traction in the press, but despite telling their friends about it, hardly anyone owning a VR headset actually uses it (I use mine about once a month).</p>
-
-<p><strong>Source</strong>: <a href="https://youtu.be/0lJKucu6HJc?si=HwIpCJ3g0uqwmtQf">Sam Altman - How to Succeed with a Startup</a></p>
-
-<hr/>
-
-<p>This is post 089 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                re: Writing code for both computers and humans
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 20 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This is a reply to Tony Mottaz&#39; <a href="https://www.tonymottaz.com/blog/code-for-computers-and-humans/">blog post</a> about code that&#39;s easy to understand for humans.</p></blockquote>
-
-<p>The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.</p>
-
-<p>Tony argues that the verbose version of the code (<code>isNaN(defaultValue) ? NaN : defaultValue;</code>) is better than the optimized version (<code>defaultValue;</code>) because it proves that the author has thought of the possible sideeffect.</p>
-
-<p>However, I personally think this is in fact bad code. Although the code is <strong>trying</strong> to make obvious what it&#39;s doing, Tony had to pause and think about why it&#39;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &quot;<a href="https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/">comment the why, now the how</a>&quot; mantra.</p>
-
-<p>I really enjoyed Tony&#39;s post. It does a great job emphasizing that we should be curious about the code we read and write.</p>
-
-<hr/>
-
-<p>This is post 086 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Did you try turning it off?
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-10-10-did-you-try-turning-it-off
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-10-10-did-you-try-turning-it-off?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 10 Oct 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Planning our week, checking the time, suming up two numbers, reading a book. Often, digital devices are our default answer to a problem at hand. We&#39;ve become so used to being around a computer that we neglect that certain tasks could also be accomplished without it.</p>
-
-<p>Often, we just need to <a href="/posts/2023-06-25-make-a-list">make a list</a>. Many of us have 10 todo-apps on our phone, each with its own bells and whistles. But do we really need those reminder notifications, tags, and priority levels? Most commonly, a pen and paper are all we need to remember what&#39;s on todays agenda.</p>
-
-<p>The next time you&#39;re faced with a foreign problem, try asking yourself if whatever you&#39;re doing is worth the complexity of the solution. Often, though of course not always, the analog solution is most efficient.</p>
-
-<hr/>
-
-<p>This is post 082 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Undo on mobile phones
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-09-29-undo-on-mobile-phones
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-09-29-undo-on-mobile-phones?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 29 Sep 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Maybe this is just wishful thinking from someone who grew up in front of a physical keyboard, but I sometimes wish that my phone had a global &quot;undo&quot; button.</p>
-
-<p>I&#39;m sure there&#39;s a reason why phones have evolved away from having such a feature, but sometimes, especially when editing text, it would be very useful to &quot;just hit ctrl-z&quot;, or whatever it would be on a phone. Some apps do have such a button, but they explicitly had to place it there and craft a feature around it.</p>
-
-<p>I can imagine that Android and other OSes are capable of exposing an &quot;undo&quot; API that apps can implement to make this easier. A gesture well known to the user, similar to the &quot;back&quot; button or gesture on Android, would trigger an undo. For text, apps probably won&#39;t even have to implement anything. The Textbox element of the UI framework should be capable of undoing changes. For anything more complex, the app decides what to do with this action.</p>
-
-<p>Again, probably just wishful thinking, but I really want my undos back!</p>
-
-<hr/>
-
-<p>This is post 078 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Older is often better
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-07-older-is-often-better
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-07-older-is-often-better?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 07 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;m guilty of buying shiny new things. After being unhappy with the Bluetooth connectivity in the OnePlus Nord I bought in december of 2020, I bought a brand new Pixel 7 last december. I told myself that t would be using the OnePlus Nord for at least three years, preferably four, yet I gave in after two years due to some issue that could have been fixed with a pair of cable-headphones. I&#39;m now asking myself again: am I able to use my new Pixel 7 for more than 3 years?</p>
-
-<p>I just stumbled upon a blog post called &quot;<a href="https://woodfromeden.substack.com/p/my-long-goodbye-to-windows-xp">My long goodbye to Windows XP</a>&quot;, in which the author explains that he is currently replacing his 2008 laptop running Windows XP with a &quot;new&quot; PC running Windows 7. He states that he knew the ins and outs of this operating system, so why switch to a new one? Eventually he did switch, but to an OS that is already end of life.</p>
-
-<p>I totally love this. If you&#39;re happy with what you got, you shouldn&#39;t let a new feature dictate how to change your workflow. Does one really need the features introduced in some software/hardware/tool in the past year? Wouldn&#39;t it make sense to use the things that have been battle-tested for at least a few years?</p>
-
-<p>As I said, I&#39;m very guilty of living at the cutting edge of technology. Maybe it&#39;s time to slow down. I&#39;m certain it would simplify a lot of things.</p>
-
-<hr/>
-
-<p>This is post 063 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #opinion</title>
+		<link>https://garrit.xyz/tags/opinion</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/opinion.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>You should be using a meta harness for agents</title>
+			<link>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents</guid>
+			<pubDate>Wed, 15 Jul 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>editors</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;So you&amp;rsquo;ve been using an agent harness like &lt;a href=&#34;https://code.claude.com/docs/de/overview&#34;&gt;Claude Code&lt;/a&gt;, &lt;a href=&#34;https://openai.com/de-DE/codex/&#34;&gt;Codex&lt;/a&gt;, &lt;a href=&#34;https://pi.dev/&#34;&gt;Pi&lt;/a&gt; or one of the many others on the market. This is great! It&amp;rsquo;s incredible how quickly these projects are evolving.&lt;/p&gt;&#xA;&lt;p&gt;After talking to some coworkers, reading articles on various blogs and seeing countless memes, it seems like many developers are still stuck in the habit of using &amp;ldquo;an agent&amp;rdquo; to aid their work - meaning they use one or at most two agent sessions at once. This is often accompanied by phrases like &amp;ldquo;I&amp;rsquo;m scrolling on my phone while I wait for the agent to finish&amp;rdquo;. This worked fine 6 months ago, but frankly, we&amp;rsquo;re past that point now.&lt;/p&gt;&#xA;&lt;p&gt;Recently, there has been an influx of what I&amp;rsquo;d call &amp;ldquo;meta harnesses&amp;rdquo;. I don&amp;rsquo;t know if this is an official term for these products (yet), but I think it&amp;rsquo;s quite fitting.&lt;/p&gt;&#xA;&lt;p&gt;The idea of a meta harness is an environment to manage the lifecycle of many parallel agents. You can spin up sessions on demand (optionally in a new Git worktree), kick off your usual agent tasks and be notified if it needs input or once is done with its tasks. In the meantime, you can spin up multiple other agents to work on other parts of the codebase, or even other codebases too.&lt;/p&gt;&#xA;&lt;p&gt;Gone are the days of working on a single bug for half a day before moving to the next issue. With a meta harness, you can work on 5+ open issues at the same time! Just hook up your issue tracker to the agent (through MCP or CLI, whatever makes more sense for you), paste a link to the issue into the prompt and off it goes. No need to babysit every action. In fact, in the past couple of months, meta harnesses have almost entirely replaced my always-open IDE (VSCode in my case), a shift that I wouldn&amp;rsquo;t have imagined a year ago.&lt;/p&gt;&#xA;&lt;h2 id=&#34;which-meta-harness-should-i-choose&#34;&gt;Which meta harness should I choose?&lt;/h2&gt;&#xA;&lt;p&gt;These are the three meta harnesses that I&amp;rsquo;ve worked with extensively and that I am confident in recommending:&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://www.conductor.build/&#34;&gt;Conductor&lt;/a&gt;&lt;/strong&gt; was the first meta harness that I&amp;rsquo;ve tried. It&amp;rsquo;s very polished, has a clear and intuitive UI and is compatable with Claude Code and Codex. If you&amp;rsquo;ve been using one of these two agents, all your skills, commands and MCPs are automatically picked up. Choose this if you&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://cursor.com/&#34;&gt;Cursor&lt;/a&gt;&lt;/strong&gt; recently made a huge shift away from &amp;ldquo;AI IDE&amp;rdquo; by overhauling the entire application. Cursor has arguably the best user experience of all harnesses I&amp;rsquo;ve tried. It&amp;rsquo;s not really a &amp;ldquo;meta harness&amp;rdquo;, but rather a way to manage multiple parallel Cursor sessions at the same time. The user experience remains very similar.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&lt;a href=&#34;https://superset.sh/&#34;&gt;Superset&lt;/a&gt;&lt;/strong&gt; is by far the most flexible meta harness I&amp;rsquo;ve tried, and it&amp;rsquo;s the one I&amp;rsquo;m currently using the most. Their approach is raw terminal sessions with whatever harness you like the most, instead of wrapping the session in a fancy UI. Superset still provides all the same features as the other harnesses, like Git worktrees, GitHub integration and agent notifications. It supports the most harnesses out there, and you can customize it extremely well to your liking.&lt;/p&gt;&#xA;&lt;h2 id=&#34;when-not-to-use-a-meta-harness&#34;&gt;When not to use a meta harness&lt;/h2&gt;&#xA;&lt;p&gt;Using many parallel agents through a meta harness does come with the tradeoff of heavy context switching. A rule of thumb I found for myself is that meta harnesses work really well for &lt;strong&gt;quick tasks&lt;/strong&gt; like fixing bugs and implementing smaller features. For larger endeavours like proper features or refactorings, I sometimes still resort to opening an IDE and using a single, focused agent session with proper code navigation support just to be sure that I&amp;rsquo;m the right headspace. I believe over time this ratio will shift more and more towards using meta harnesses as agent capabilities become better and better.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;If you haven&amp;rsquo;t used a meta harnesses yet, I highly recommend you try one out for your next coding tasks. I genuinly believe that it will change the way you develop software. And if you&amp;rsquo;ve just started using them or have experience in other meta harnesses, I&amp;rsquo;d be greatful to hear from you!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Going from self hosted to managed software</title>
+			<link>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software</guid>
+			<pubDate>Fri, 24 May 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>opinion</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Some time ago I was heavily into &lt;a href=&#34;https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for&#34;&gt;self hosting my own software&lt;/a&gt;. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&amp;rsquo;s better spent on other things in life.&lt;/p&gt;&#xA;&lt;p&gt;Today, I finally pulled the plug on &lt;a href=&#34;https://miniflux.app/&#34;&gt;Miniflux&lt;/a&gt;, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.&lt;/p&gt;&#xA;&lt;h2 id=&#34;will-i-ever-self-host-again&#34;&gt;Will I ever self host again?&lt;/h2&gt;&#xA;&lt;p&gt;I really don&amp;rsquo;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&amp;rsquo;t have managed hosting. For now though, I&amp;rsquo;m planning on using managed services wherever I can. Nevertheless I&amp;rsquo;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&amp;rsquo;d encourage everyone to dip a toe into self hosting.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fuck trees, use tags</title>
+			<link>https://garrit.xyz/posts/2024-04-02-fuck-trees-use-tags?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-02-fuck-trees-use-tags</guid>
+			<pubDate>Tue, 02 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>tech</category>
+			<description>&lt;p&gt;We&amp;rsquo;ve been trained to organize our files into a tree-like structure. A file can only exist once in the entire tree. It may have multiple contexts, but it can only exist once. Here&amp;rsquo;s an example: you get a really important invoice for your car that you have to keep for your taxes. Where do you store this invoice alongside your other files?&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Maybe organized by type:&lt;code&gt;/invoices/important_invoice.pdf&lt;/code&gt;?&lt;/li&gt;&#xA;&lt;li&gt;Or &lt;code&gt;/tax/2024/important_invoice.pdf&lt;/code&gt; since that&amp;rsquo;s where you will probably need it next?&lt;/li&gt;&#xA;&lt;li&gt;But it&amp;rsquo;s an invoice for my car! So &lt;code&gt;/vehicles/&amp;lt;licenseplate&amp;gt;/important_invoice.pdf&lt;/code&gt;?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Whatever strategy you choose, there are probably times where you wish to have used a different directory structure. Sure, you can put the file in one directory and then create a shortcut or link in the other directories, but the original file will only ever exist in one place.&lt;/p&gt;&#xA;&lt;p&gt;I believe that these tree-like directory structures are inherently flawed, and that tagging systems are superior in almost every way.&lt;/p&gt;&#xA;&lt;p&gt;What I mean by tags is to organize files/entities/whatever into a flat structure and add meaningful tags/labels to add context. To revise the example above: our &lt;code&gt;important_invoice.pdf&lt;/code&gt; could have the following tags:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;code&gt;invoice&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;code&gt;vehicles/&amp;lt;licenseplate&amp;gt;&lt;/code&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;code&gt;tax/2024&lt;/code&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;One could argue that &lt;code&gt;vehicles&lt;/code&gt; and &lt;code&gt;tax&lt;/code&gt; could be their own tags, but I specifically choose these tags to prove an important point:&lt;/p&gt;&#xA;&lt;h2 id=&#34;tags-can-mimic-trees&#34;&gt;Tags can mimic trees&lt;/h2&gt;&#xA;&lt;p&gt;If you think about it, a file path in a sense is just a reference to some location. Files on a physical hard drive aren&amp;rsquo;t organized in trees. They&amp;rsquo;re a bunch of ones and zeros slapped together in a pool of other files. A file path is just an abstraction for the user to reference a specific location in this pool of files. A file path is a tag!&lt;/p&gt;&#xA;&lt;p&gt;Unfortunately, most systems are designed to only allow one path per file. This creates the hierarchical structure we so often use. But as I mentioned above, we could simply assign multiple tags or paths to a single file to organize it in multiple ways. The &lt;code&gt;important_invoice.pdf&lt;/code&gt; has little to do with &lt;code&gt;tax&lt;/code&gt; or &lt;code&gt;2024&lt;/code&gt; as standalone terms, but assigning the tag &lt;code&gt;tax/2024&lt;/code&gt;  gives it a similar meaning as a path to a file in a directory. The term &lt;code&gt;invoice&lt;/code&gt; is enough to infer that everything using this tag is an invoice. It&amp;rsquo;s equivalent to having a directory named &lt;code&gt;invoices&lt;/code&gt; with multiple files inside.&lt;/p&gt;&#xA;&lt;p&gt;So, we have established that tags are easily superior to trees. Why are we not using them?&lt;/p&gt;&#xA;&lt;h2 id=&#34;tags-have-bad-ux&#34;&gt;Tags have bad UX&lt;/h2&gt;&#xA;&lt;p&gt;There have been many attempts at giving users the possibility to organize their stuff using tags. Your Gmail mails can be labeled, you can use tags for files in MacOS and there are apparently even efforts to create &lt;a href=&#34;https://relfs.sourceforge.net/&#34;&gt;tag-based filesystems&lt;/a&gt;. But none of them were good enough to change the game.&lt;/p&gt;&#xA;&lt;p&gt;Our brains seem to be so used to the idea of a piece of information only existing at one location at a time that it&amp;rsquo;s really hard to adapt at this point. I&amp;rsquo;m sure there are some power users out there who make the most of the limited tagging features of their systems, but what I would really like to see is a real shift in how we store and retrieve information.&lt;/p&gt;&#xA;&lt;h2 id=&#34;discussion&#34;&gt;Discussion&lt;/h2&gt;&#xA;&lt;p&gt;This post has spark some interesting discussion on &lt;a href=&#34;https://lobste.rs/s/pssbmx/fuck_trees_use_tags&#34;&gt;Lobsters&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Cost per Request</title>
+			<link>https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-18-cost-per-request</guid>
+			<pubDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;When monitoring infrastructure, we often use metrics like &amp;ldquo;Requests per second&amp;rdquo; or &amp;ldquo;Time per request&amp;rdquo;.&lt;/p&gt;&#xA;&lt;p&gt;Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.&lt;/p&gt;&#xA;&lt;p&gt;What if we made &amp;ldquo;Cost per request&amp;rdquo; a key metric in our observability strategy, alongside &amp;ldquo;Requests per second&amp;rdquo;?&lt;/p&gt;&#xA;&lt;p&gt;If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&amp;rsquo;re overspending for our infrastructure compared to other companies or products.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>2023 in Review</title>
+			<link>https://garrit.xyz/posts/2023-12-30-2023-in-review?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-30-2023-in-review</guid>
+			<pubDate>Sat, 30 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>opinion</category>
+			<category>life</category>
+			<category>review</category>
+			<description>&lt;p&gt;That&amp;rsquo;s a wrap! 2023 was an exciting year for me. I started my new role as a &lt;a href=&#34;/posts/2023-04-22-the-role-of-a-devops-engineer&#34;&gt;DevOps Engineer&lt;/a&gt; at my current company, I got &lt;a href=&#34;https://www.golem.de/news/open-source-der-patch-basierte-git-workflow-soll-bleiben-2302-171585.html&#34;&gt;two&lt;/a&gt; &lt;a href=&#34;https://www.golem.de/news/wertestrom-in-devops-das-projekt-am-laufen-halten-2312-180174.html&#34;&gt;articles&lt;/a&gt; published on a prominent German news site and finally finished my &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt; challenge!&lt;/p&gt;&#xA;&lt;p&gt;This year, I launched two projects: &lt;a href=&#34;https://sendpasswords.net/&#34;&gt;sendpasswords.net&lt;/a&gt; and &lt;a href=&#34;https://github.com/garritfra/positive_hackernews&#34;&gt;Positive Hacker News&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;In &lt;a href=&#34;/posts/2023-01-02-welcome-2023&#34;&gt;last year&amp;rsquo;s review&lt;/a&gt;, I said I wanted to launch &lt;a href=&#34;https://github.com/garritfra/fling&#34;&gt;Fling&lt;/a&gt;, my household management app. Fling is currently in open alpha, so you can try it out &lt;a href=&#34;https://play.google.com/store/apps/details?id=de.garritfra.fling&#34;&gt;on Android&lt;/a&gt; or via the &lt;a href=&#34;https://fling-list.web.app&#34;&gt;hosted website&lt;/a&gt; to give feedback! I&amp;rsquo;m planning a public release very soon.&lt;/p&gt;&#xA;&lt;p&gt;Furthermore, I wanted to launch &lt;a href=&#34;https://docs.kubinity.com/&#34;&gt;Kubinity&lt;/a&gt;. This was a very ambitious project, and although it technically works, it&amp;rsquo;s very hard to maintain due to high running costs, which I&amp;rsquo;m not ready to pay yet.&lt;/p&gt;&#xA;&lt;p&gt;I have some more drafts for projects in private repositories. One project that I&amp;rsquo;m feeling comfortable to release next year is a website for the #10ShittyProjects (working title) hashtag. More on that hopefully later!&lt;/p&gt;&#xA;&lt;h2 id=&#34;goals-for-2024&#34;&gt;Goals for 2024&lt;/h2&gt;&#xA;&lt;p&gt;Here are some personal goals that I want to set myself for the upcoming year. Some of them are already defined on my &lt;a href=&#34;/impossible&#34;&gt;impossible list&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Build a side project that generated at least 100€ of value&lt;/li&gt;&#xA;&lt;li&gt;Get a scuba diving license&lt;/li&gt;&#xA;&lt;li&gt;Do a 10 km run (I really need to start moving again)&lt;/li&gt;&#xA;&lt;li&gt;Sell my car&lt;/li&gt;&#xA;&lt;li&gt;Write at least 50 blog posts&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;prediction-results&#34;&gt;Prediction results&lt;/h2&gt;&#xA;&lt;p&gt;&lt;strong&gt;&amp;ldquo;Meta will change course (again), and kill the &amp;ldquo;Metaverse&amp;rdquo;&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;A &lt;a href=&#34;https://labs.sogeti.com/the-metaverse-is-dead/#:~:text=The%20Real%20Promise%20of%20VR%2FAR%20Lies%20in%20Training%20Simulations&amp;amp;text=Yet%2C%20as%20of%202023%2C%20we,Reality%20%28AR%29%20has%20diminished.&#34;&gt;quick Google search&lt;/a&gt; reveals that the metaverse as originally imagined is not dead, but it&amp;rsquo;s focus shifted to a more enterprise-y approach. I must admit that this prediction was quite vague. Depending on whom you ask, the metaverse is &lt;a href=&#34;https://en.m.wikipedia.org/wiki/Schr%C3%B6dinger%27s_cat&#34;&gt;both alive and dead at the same time&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&amp;ldquo;Cheap matter devices will enter the market. As a reference point: I predict that there will be a matter-ready smart plug for under 20€ on Amazon&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;I found &lt;a href=&#34;https://amzn.eu/d/iA9ZBQf&#34;&gt;this&lt;/a&gt; matter-enabled smart plug on Amazon for 19,54€. If this is a real product, I&amp;rsquo;d say my prediction is a pass!&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&amp;ldquo;AI generated content will be regulated in some way&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Also a pass! On December 9th, the European union agreed on the &lt;a href=&#34;https://www.europarl.europa.eu/news/en/headlines/society/20230601STO93804/eu-ai-act-first-regulation-on-artificial-intelligence&#34;&gt;EU AI Act&lt;/a&gt; and will now become EU law.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&amp;ldquo;Twitter is still around, but it&amp;rsquo;s still not profitable&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Twitter is in fact &lt;a href=&#34;https://www.businessofapps.com/data/twitter-statistics/#:~:text=Twitter%20generated%20%244.4%20billion%20revenue%20in%202022%2C%20a%2011%25%20decrease,a%20loss%20of%20advertising%20revenue.&#34;&gt;still not profitable&lt;/a&gt;. I&amp;rsquo;ll leave the &amp;ldquo;Twitter is still around&amp;rdquo; part up for debate, as it&amp;rsquo;s now called X.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;&amp;ldquo;I still won&amp;rsquo;t have finished my #100DaysToOffload challenge from 2021&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Wrong!! In early December, I decided to push through and whip out one post a day. I &lt;a href=&#34;https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it&#34;&gt;finished the challenge&lt;/a&gt;!&lt;/p&gt;&#xA;&lt;h2 id=&#34;2024-predictions&#34;&gt;2024 Predictions&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Bitcoin will at last reach a value of 100,000$, following the &lt;a href=&#34;https://www.nicehash.com/countdown/btc-halving-2024-05-10-12-00&#34;&gt;halving&lt;/a&gt; likely happening in 2024&lt;/li&gt;&#xA;&lt;li&gt;SpaceX will use a &lt;a href=&#34;https://www.spacex.com/vehicles/starship/&#34;&gt;Starship&lt;/a&gt; prototype to launch Starlink satellites into orbit&lt;/li&gt;&#xA;&lt;li&gt;Tesla cars a still not fully self driving (&lt;a href=&#34;https://motherfrunker.ca/fsd/&#34;&gt;reference&lt;/a&gt;)&lt;/li&gt;&#xA;&lt;li&gt;Google will replace their main search with an AI chat bot (see &lt;a href=&#34;https://bard.google.com&#34;&gt;Bard&lt;/a&gt;)&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Let&amp;rsquo;s see what 2024 brings to the table!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Real vs. Fake Trends</title>
+			<link>https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends</guid>
+			<pubDate>Wed, 29 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>quote</category>
+			<category>opinion</category>
+			<category>tech</category>
+			<description>&lt;p&gt;The most important indicator to figure out if an emerging trend will be successful is to ask yourself if people tell their friends about it.&lt;/p&gt;&#xA;&lt;p&gt;To figure out if a product/market will live through the hype-cycle and succeed in the long run, see if the people are actually &lt;strong&gt;using it&lt;/strong&gt; obsessively.&lt;/p&gt;&#xA;&lt;p&gt;When the iPhone first came out, it barely sold any units compared to the big players at the time. But it succeeded because people who owned an iPhone used it for hours every day.&lt;/p&gt;&#xA;&lt;p&gt;VR on the other hand gained a lot of traction in the press, but despite telling their friends about it, hardly anyone owning a VR headset actually uses it (I use mine about once a month).&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Source&lt;/strong&gt;: &lt;a href=&#34;https://youtu.be/0lJKucu6HJc?si=HwIpCJ3g0uqwmtQf&#34;&gt;Sam Altman - How to Succeed with a Startup&lt;/a&gt;&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 089 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>re: Writing code for both computers and humans</title>
+			<link>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans</guid>
+			<pubDate>Mon, 20 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>opinion</category>
+			<category>web</category>
+			<category>javascript</category>
+			<category>tech</category>
+			<category>reply</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This is a reply to Tony Mottaz&amp;rsquo; &lt;a href=&#34;https://www.tonymottaz.com/blog/code-for-computers-and-humans/&#34;&gt;blog post&lt;/a&gt; about code that&amp;rsquo;s easy to understand for humans.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.&lt;/p&gt;&#xA;&lt;p&gt;Tony argues that the verbose version of the code (&lt;code&gt;isNaN(defaultValue) ? NaN : defaultValue;&lt;/code&gt;) is better than the optimized version (&lt;code&gt;defaultValue;&lt;/code&gt;) because it proves that the author has thought of the possible sideeffect.&lt;/p&gt;&#xA;&lt;p&gt;However, I personally think this is in fact bad code. Although the code is &lt;strong&gt;trying&lt;/strong&gt; to make obvious what it&amp;rsquo;s doing, Tony had to pause and think about why it&amp;rsquo;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &amp;ldquo;&lt;a href=&#34;https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/&#34;&gt;comment the why, now the how&lt;/a&gt;&amp;rdquo; mantra.&lt;/p&gt;&#xA;&lt;p&gt;I really enjoyed Tony&amp;rsquo;s post. It does a great job emphasizing that we should be curious about the code we read and write.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 086 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Did you try turning it off?</title>
+			<link>https://garrit.xyz/posts/2023-10-10-did-you-try-turning-it-off?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-10-10-did-you-try-turning-it-off</guid>
+			<pubDate>Tue, 10 Oct 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>life</category>
+			<description>&lt;p&gt;Planning our week, checking the time, suming up two numbers, reading a book. Often, digital devices are our default answer to a problem at hand. We&amp;rsquo;ve become so used to being around a computer that we neglect that certain tasks could also be accomplished without it.&lt;/p&gt;&#xA;&lt;p&gt;Often, we just need to &lt;a href=&#34;/posts/2023-06-25-make-a-list&#34;&gt;make a list&lt;/a&gt;. Many of us have 10 todo-apps on our phone, each with its own bells and whistles. But do we really need those reminder notifications, tags, and priority levels? Most commonly, a pen and paper are all we need to remember what&amp;rsquo;s on todays agenda.&lt;/p&gt;&#xA;&lt;p&gt;The next time you&amp;rsquo;re faced with a foreign problem, try asking yourself if whatever you&amp;rsquo;re doing is worth the complexity of the solution. Often, though of course not always, the analog solution is most efficient.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 082 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Undo on mobile phones</title>
+			<link>https://garrit.xyz/posts/2023-09-29-undo-on-mobile-phones?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-09-29-undo-on-mobile-phones</guid>
+			<pubDate>Fri, 29 Sep 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Maybe this is just wishful thinking from someone who grew up in front of a physical keyboard, but I sometimes wish that my phone had a global &amp;ldquo;undo&amp;rdquo; button.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m sure there&amp;rsquo;s a reason why phones have evolved away from having such a feature, but sometimes, especially when editing text, it would be very useful to &amp;ldquo;just hit ctrl-z&amp;rdquo;, or whatever it would be on a phone. Some apps do have such a button, but they explicitly had to place it there and craft a feature around it.&lt;/p&gt;&#xA;&lt;p&gt;I can imagine that Android and other OSes are capable of exposing an &amp;ldquo;undo&amp;rdquo; API that apps can implement to make this easier. A gesture well known to the user, similar to the &amp;ldquo;back&amp;rdquo; button or gesture on Android, would trigger an undo. For text, apps probably won&amp;rsquo;t even have to implement anything. The Textbox element of the UI framework should be capable of undoing changes. For anything more complex, the app decides what to do with this action.&lt;/p&gt;&#xA;&lt;p&gt;Again, probably just wishful thinking, but I really want my undos back!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 078 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Older is often better</title>
+			<link>https://garrit.xyz/posts/2023-04-07-older-is-often-better?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-07-older-is-often-better</guid>
+			<pubDate>Fri, 07 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>life</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I&amp;rsquo;m guilty of buying shiny new things. After being unhappy with the Bluetooth connectivity in the OnePlus Nord I bought in december of 2020, I bought a brand new Pixel 7 last december. I told myself that t would be using the OnePlus Nord for at least three years, preferably four, yet I gave in after two years due to some issue that could have been fixed with a pair of cable-headphones. I&amp;rsquo;m now asking myself again: am I able to use my new Pixel 7 for more than 3 years?&lt;/p&gt;&#xA;&lt;p&gt;I just stumbled upon a blog post called &amp;ldquo;&lt;a href=&#34;https://woodfromeden.substack.com/p/my-long-goodbye-to-windows-xp&#34;&gt;My long goodbye to Windows XP&lt;/a&gt;&amp;rdquo;, in which the author explains that he is currently replacing his 2008 laptop running Windows XP with a &amp;ldquo;new&amp;rdquo; PC running Windows 7. He states that he knew the ins and outs of this operating system, so why switch to a new one? Eventually he did switch, but to an OS that is already end of life.&lt;/p&gt;&#xA;&lt;p&gt;I totally love this. If you&amp;rsquo;re happy with what you got, you shouldn&amp;rsquo;t let a new feature dictate how to change your workflow. Does one really need the features introduced in some software/hardware/tool in the past year? Wouldn&amp;rsquo;t it make sense to use the things that have been battle-tested for at least a few years?&lt;/p&gt;&#xA;&lt;p&gt;As I said, I&amp;rsquo;m very guilty of living at the cutting edge of technology. Maybe it&amp;rsquo;s time to slow down. I&amp;rsquo;m certain it would simplify a lot of things.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 063 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

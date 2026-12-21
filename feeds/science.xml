@@ -1,68 +1,35 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Tue, 03 Feb 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                The Scientific Method
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 03 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://en.wikipedia.org/wiki/Scientific_method">The Scientific Method</a> is widely accepted among researchers and academics to be the de facto standard of establishing truth.</p>
-
-<p>Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">many</a> <a href="https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology">different</a> <a href="https://extension.unr.edu/publication.aspx?PubID=4239">resources</a> out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">sciencebuddies.org</a>):</p>
-
-<blockquote><ol><li>Ask a Question</li><li>Do Background Research</li><li>Construct a Hypothesis</li><li>Test Your Hypothesis by Doing an Experiment</li><li>Analyze Your Data and Draw a Conclusion</li><li>Communicate Your Results</li></ol></blockquote>
-
-<p>Related: <a href="https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first">To prove something is true, try disproving it first</a></p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                To prove something is true, try disproving it first
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 30 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>We&#39;ve been taught that, to prove that a thing is true, we should point out what&#39;s true about it.</p>
-
-<p>However, we can learn much more about why something is true by trying to <strong>disprove</strong> it first. If you think something is true, try as hard as you can to prove that it&#39;s false.</p>
-
-<p>Disproving a theory is core to the <a href="https://en.wikipedia.org/wiki/Scientific_method">scientific method</a>. Only when we validate that something cannot be false, we come closer to proving that it&#39;s true.</p>
-
-<h2>Source</h2>
-
-<p>&lt;iframe src=&quot;https://www.youtube.com/embed/vKA4w2O61Xo?si=2dtApWo8JmHOwqff&quot; title=&quot;YouTube video player&quot; frameborder=&quot;0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&quot; allowfullscreen&gt;&lt;/iframe&gt;</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #science</title>
+		<link>https://garrit.xyz/tags/science</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Tue, 03 Feb 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/science.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>The Scientific Method</title>
+			<link>https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-03-the-scientific-method</guid>
+			<pubDate>Tue, 03 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>life</category>
+			<category>science</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Scientific_method&#34;&gt;The Scientific Method&lt;/a&gt; is widely accepted among researchers and academics to be the de facto standard of establishing truth.&lt;/p&gt;&#xA;&lt;p&gt;Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;many&lt;/a&gt; &lt;a href=&#34;https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology&#34;&gt;different&lt;/a&gt; &lt;a href=&#34;https://extension.unr.edu/publication.aspx?PubID=4239&#34;&gt;resources&lt;/a&gt; out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;sciencebuddies.org&lt;/a&gt;):&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Ask a Question&lt;/li&gt;&#xA;&lt;li&gt;Do Background Research&lt;/li&gt;&#xA;&lt;li&gt;Construct a Hypothesis&lt;/li&gt;&#xA;&lt;li&gt;Test Your Hypothesis by Doing an Experiment&lt;/li&gt;&#xA;&lt;li&gt;Analyze Your Data and Draw a Conclusion&lt;/li&gt;&#xA;&lt;li&gt;Communicate Your Results&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Related: &lt;a href=&#34;https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first&#34;&gt;To prove something is true, try disproving it first&lt;/a&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>To prove something is true, try disproving it first</title>
+			<link>https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first</guid>
+			<pubDate>Tue, 30 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>quote</category>
+			<category>practices</category>
+			<category>til</category>
+			<category>science</category>
+			<description>&lt;p&gt;We&amp;rsquo;ve been taught that, to prove that a thing is true, we should point out what&amp;rsquo;s true about it.&lt;/p&gt;&#xA;&lt;p&gt;However, we can learn much more about why something is true by trying to &lt;strong&gt;disprove&lt;/strong&gt; it first. If you think something is true, try as hard as you can to prove that it&amp;rsquo;s false.&lt;/p&gt;&#xA;&lt;p&gt;Disproving a theory is core to the &lt;a href=&#34;https://en.wikipedia.org/wiki/Scientific_method&#34;&gt;scientific method&lt;/a&gt;. Only when we validate that something cannot be false, we come closer to proving that it&amp;rsquo;s true.&lt;/p&gt;&#xA;&lt;h2 id=&#34;source&#34;&gt;Source&lt;/h2&gt;&#xA;&lt;iframe src=&#34;https://www.youtube.com/embed/vKA4w2O61Xo?si=2dtApWo8JmHOwqff&#34; title=&#34;YouTube video player&#34; frameborder=&#34;0&#34; allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&#34; allowfullscreen&gt;&lt;/iframe&gt;&#xD;&#xA;</description>
+		</item>
+	</channel>
 </rss>

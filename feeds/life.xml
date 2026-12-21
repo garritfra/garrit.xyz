@@ -1,390 +1,120 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 11 Feb 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                On Seeking Order in Chaos
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>From my <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">notebook</a>:</p>
-
-<blockquote><p>Brains are pattern recognition machines.</p><p>I seek structure, sometimes meta-structure.</p><p>I try to structure how I structure things.</p><p>Projects, stories and adventures often only become apparent when they are in the past.</p><p>They evolve naturally, organically. Starting a project can result in something completely different. Is there a structure in that?</p><p>I am trying to find structure again.</p><p>Life is chaotic, and that&#39;s okay.</p></blockquote>
-
-<p>I had this on my mind for quite some time. I&#39;m trying to cope with chaos in my life. I <em>like</em> chaos, and I like turning chaos into order. But often, that does not work and I get frustrated.</p>
-
-<p>Projects - no matter if programming, writing, planning an event or woodworking - are inherently chaotic. There is no structure in the concept of a &quot;project&quot;. I want to think of a project as the sum of threads of actions towards a goal, and life is the sum of every project you ever started. I try to find a way to capture and grasp these &quot;threads&quot; - like commits on different branches of a code repository. On projects other than programming, this utterly fails.</p>
-
-<p>I have to keep telling myself to be fine with the fact that life does not follow a structure. My personal takeaway is learning to recognize when I am seeking structure as a response to anxiety vs. when I&#39;m doing it because it&#39;s actually useful.</p>
-
-<p>Am I alone with this? Does this resonate with anyone out there? I&#39;d love to hear from you.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                The Scientific Method
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 03 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://en.wikipedia.org/wiki/Scientific_method">The Scientific Method</a> is widely accepted among researchers and academics to be the de facto standard of establishing truth.</p>
-
-<p>Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">many</a> <a href="https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology">different</a> <a href="https://extension.unr.edu/publication.aspx?PubID=4239">resources</a> out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from <a href="https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method">sciencebuddies.org</a>):</p>
-
-<blockquote><ol><li>Ask a Question</li><li>Do Background Research</li><li>Construct a Hypothesis</li><li>Test Your Hypothesis by Doing an Experiment</li><li>Analyze Your Data and Draw a Conclusion</li><li>Communicate Your Results</li></ol></blockquote>
-
-<p>Related: <a href="https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first">To prove something is true, try disproving it first</a></p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                The Cult of Done Manifesto
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 02 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13">The Cult of Done Manifesto</a> is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">pocket notebook</a> and stumble upon them from time to time.</p>
-
-<blockquote><ol><li>There are three states of being. Not knowing, action and completion.</li><li>Accept that everything is a draft. It helps to get it done.</li><li>There is no editing stage.</li><li>Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.</li><li>Banish procrastination. If you wait more than a week to get an idea done, abandon it.</li><li>The point of being done is not to finish but to get other things done.</li><li>Once you’re done you can throw it away.</li><li>Laugh at perfection. It’s boring and keeps you from being done.</li><li>People without dirty hands are wrong. Doing something makes you right.</li><li>Failure counts as done. So do mistakes.</li><li>Destruction is a variant of done.</li><li>If you have an idea and publish it on the internet, that counts as a ghost of done.</li><li>Done is the engine of more.</li></ol></blockquote>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Making family IT support effortless (and free)
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-09-15-making-family-it-support-effortless-and-free
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-09-15-making-family-it-support-effortless-and-free?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 15 Sep 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Yesterday was one of those days where a family member had an issue with their computer. &quot;It doesn&#39;t open when I click it&quot; was all the information I had going into it. Debugging that through the telephone is just not happening.</p>
-
-<p>I always stayed away from TeamViewer, because I was never really sure if that had a free plan, and the possibility of finding out mid-session that they don&#39;t have one was reason enough to save the hassle of yelling the installation instructions through the phone.</p>
-
-<p>I remember hearing about <a href="https://rustdesk.com/">RustDesk</a> in a podcast a couple of years ago. The host claimed it to be a hassle-free open source replacement for TeamViewer, but by the time the next IT-support session arrived, I already forgot about it. Until yesterday!</p>
-
-<p>Yesterday, I just didn&#39;t get enough information to be useful. I just needed a way to remotely access the computer, and that&#39;s then I remembered the promise of RustDesk. Going in blind, I quickly installed the client on my laptop and sent a mail with the instructions to my family member:</p>
-
-<ol><li>Click here (a download link to the executable file)</li><li>Press the windows key</li><li>Type &quot;rust&quot; (to search for the file)</li><li>Press enter</li><li>Tell me the ID and the onetime password on the screen</li></ol>
-
-<p>These instructions are fool-proof! And sure enough, they worked. I logged in and debugged the issue. No paywall, no corporate bullsh**, just a simple client that just works as intended out of the box. I was delighted to see that the plan has worked out. Going forward, Rustdesk will be my primary choice for remote IT support.</p>
-
-<p>If you&#39;re interested: for some reason the browser window on their screen was resized to a tiny box near the edge of the screen, so whenever they clicked a bookmarked link on their desktop, instead of &quot;nothing happening&quot;, they just didn&#39;t see the page opening in the browser.</p>
-
-<h2>TL;DR</h2>
-
-<p>Use <a href="https://rustdesk.com/">RustDesk</a> instead of TeamViewer for a free and easy way to access your family&#39;s computer remotely.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                No matter what you do, always leave a breadcrumb
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 20 May 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This applies to work tasks just as much as it applies to hobbies. No matter what you do, always create some sort of breadcrumb that you or someone else can pick up down the line.</p>
-
-<p>If you build a feature into your app, you&#39;ve generated an output, and therefore value. But what if you bang your head against the wall and don&#39;t make any progress? Write about it. Write about your challenges, document what you&#39;ve learned and share it with your peers. Not reaching a set goal doesn&#39;t mean failure. It&#39;s an opportunity to create value in a way you didn&#39;t anticipate.</p>
-
-<p>If you&#39;re out on a run and a thought pops into your head, record a memo on your phone, or better yet: <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">keep a tiny notebook with you at all times</a>. Thoughts slip in and out of our heads at a very rapid pace. Capturing thoughts, even if you don&#39;t share them with anyone else, is a great way to generate value out of thin air.</p>
-
-<p>If you&#39;re into crafty hobbies like woodworking, painting or baking, you likely know how important it is to finish a project. No matter how good or bad the outcome is, every finished project is an artifact that you can look back at later and see the progress you&#39;ve made.</p>
-
-<p>Output always means value, even if it&#39;s not immediately apparent. Just keep on laying down those breadcrumbs.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                2024 in Review
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-12-29-2024-in-review
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-12-29-2024-in-review?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 29 Dec 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>It&#39;s super exciting looking back at 2024. So much has happened! I haven&#39;t been very active on this blog lately, mainly because I&#39;ve been super busy in other areas of life.</p>
-
-<p>The biggest change for me this year is one that I can cross off of my <a href="/impossible">impossible list</a>: We bought a house! I&#39;ve been wanting to write post about this for a few weeks, and now that things are settling in, I might have the time to do that. In short: We moved from Brunswick (Germany) back to a more rural town just outside Brunswick. It&#39;s closer to my girlfriends workplace, closer to my family and overall way cheaper than properties in Brunswick. We&#39;re super happy about the house and have yet to find any major annoyances. The neighbors are nice, and the community is incredibly wholesome.</p>
-
-<p>As for other personal projects, there hasn’t been as much traction as there used to be. My interests have partially shifted to hobbies that don’t involve a computer, which I’m grateful for. I still love building software projects – especially now that it’s become so easy to get started with a project using an AI brainstorming companion – I just do it less often. I picked up running as a hobby (more on that later), gather with friends to play Dungeons &amp; Dragons and work on stuff in my new basement.</p>
-
-<h2>Goal Results</h2>
-
-<p>These are the goals <a href="https://garrit.xyz/posts/2023-12-30-2023-in-review">I set myself for 2024</a>:</p>
-
-<blockquote><p>Build a side project that generated at least 100€ of value</p></blockquote>
-
-<p>That’s a bust. As mentioned, I haven’t really spent a lot of time building side projects. And the ones I did build, I consider tools rather than an income stream.</p>
-
-<blockquote><p>Get a scuba diving license</p></blockquote>
-
-<p>I’m a certified PADI Open Water Diver! You can see some impressions <a href="https://garrit.xyz/posts/2024-02-26-dive-log-phuket">here</a> and <a href="https://garrit.xyz/posts/2024-03-12-dive-log-vietnam">here</a>.</p>
-
-<blockquote><p>Do a 10 km run (I really need to start moving again)</p></blockquote>
-
-<p>I ran three 10k runs this year. <a href="https://www.strava.com/activities/11416831567">The first in May</a>, then in <a href="https://www.strava.com/activities/11768631707">June</a> and finally, <a href="https://strava.app.link/P0Ulu4L1IPb">in September</a>, I improved my 2018 personal best by a few minutes!</p>
-
-<blockquote><p>Sell my car</p></blockquote>
-
-<p>Check. More infos <a href="https://garrit.xyz/posts/2024-05-08-i-sold-my-car">here</a>.</p>
-
-<blockquote><p>Write at least 50 blog posts</p></blockquote>
-
-<p>I didn’t reach this goal, but I’m also not disappointed by it. <a href="https://garrit.xyz/posts/2023-04-01-quality-vs.-quantity">The frequency of my posts varies</a>, and this year it was just lower than before.</p>
-
-<h2>2025 Goals</h2>
-
-<p>Here are some new goals for this year:</p>
-
-<ul><li>Build a side project that generated at least 100€ of value (I’m keeping this goal until I reach it!)</li><li>Run a half marathon (and optionally <a href="https://www.strava.com/activities/985747064">beat my PB</a>)</li><li>Learn woodworking and build something that takes at least 3 days to complete</li></ul>
-
-<h2>Prediction Results</h2>
-
-<p>The results for <a href="https://garrit.xyz/posts/2023-12-30-2023-in-review">last years predictions</a>:</p>
-
-<blockquote><p>Bitcoin will at last reach a value of 100,000$, following the<a href="https://www.nicehash.com/countdown/btc-halving-2024-05-10-12-00"> halving</a> likely happening in 2024</p></blockquote>
-
-<p><a href="https://www.nbcnews.com/business/markets/bitcoin-100000-rcna181008">Bitcoin did reach 100,000$</a>, though not following the halving event. Still, I’d call this a pass!</p>
-
-<blockquote><p>SpaceX will use a <a href="https://www.spacex.com/vehicles/starship/">Starship</a> prototype to launch Starlink satellites into orbit</p></blockquote>
-
-<p>Nope, they didn’t. But they made incredible leaps.</p>
-
-<blockquote><p>Tesla cars a still not fully self driving (<a href="https://motherfrunker.ca/fsd/">reference</a>)</p></blockquote>
-
-<p>They claim to launch it in Europe <a href="https://www.euronews.com/next/2024/09/05/tesla-says-full-self-driving-car-expected-in-europe-early-next-year-pending-regulatory-app">earlier next year</a>. It’s currently in closed testing. Still, I wouldn’t give it a pass.</p>
-
-<blockquote><p>Google will replace their main search with an AI chat bot (see<a href="https://bard.google.com/"> Bard</a>)</p></blockquote>
-
-<p>Not sure if I’d call Gemini a full replacement, but it does have a wrapper around their traditional search engine. The product is shit compared to Anthropic and OpenAI, but I would call this a pass, since you can use Gemini instead of Google Search.</p>
-
-<h2>2025 Predictions</h2>
-
-<ul><li>Apple will not ship a successor to the Apple Vision Pro</li><li>At least one country will mandate AI watermarking for all AI-generated content used in commercial applications</li><li>Russia and Ukraine will come to a consensus and end the war. Ukraine will have lost territory</li></ul>
-
-<p>And that&#39;s a wrap. I hope you all had a wonderful Christmas (if celebrated), and are as excited as I am for the new year!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Mental AI Fog and how to cure it
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-09-01-AI-fog
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-09-01-AI-fog?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 01 Sep 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The term &quot;AI Slop&quot; is currently on the rise. It describes all the AI generated images and texts we see on the internet. I&#39;d like to propose a term that basically describes reverse AI Slop: <strong>Mental AI Fog</strong>.</p>
-
-<p>Instead of <em>consuming</em> too much AI generated content (which also applies), AI Fog describes the inability to <em>produce</em> content without the help of AI. We&#39;re surrounded by flowery written articles and resources that we think that it&#39;s not worth it to put in the effort to write a text ourselves. This is comparable to how computer keyboards, spellchecking and autocorrection have rendered my generation and the ones to come incapable of comfortably writing longform text.</p>
-
-<p>I&#39;m currently strongly suffering from AI fog. I&#39;m so used to letting some LLM flesh out a quick and dirty prompt nowadays that it&#39;s hard for me to write this text, get the point across and not feel insecure about my style of writing. This site is supposed to be a way to persist my thoughts whenever I want to, but are they still <em>my</em> thoughts if they have been proofread and corrected by a computer?</p>
-
-<p>As a result, all these thoughts are piling up in my head. Where I previously braindumped thoughts on a piece of paper, I now only come up with a couple of words and let the AI elaborate. <strong>I&#39;m consuming what are supposed to be my own thoughts</strong>, which perpetuates the cycle.</p>
-
-<p>This needs to stop. I need to get back <strong>creating</strong> things myself. I decided to abandon the use of LLMs for most content on this site. And where AI has been used, it will be clearly mentioned. I&#39;m contemplating adding some sort of &quot;Backed by AI&quot; label for certain pages to make it harder for myself to fall back to a helping hand. I will likely still be using LLMs, but making it obvious will force me to mindfully choose where it will be used.</p>
-
-<p>Is this something you can relate to? Is AI fog even a fitting term for this? I don&#39;t know. And if it isn&#39;t, that&#39;s okay because I came up with it myself.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                About my &apos;smart&apos; G-Shock
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-05-10-about-my-smart-g-shock
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-05-10-about-my-smart-g-shock?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 10 May 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>About two weeks ago, I got myself my very first G-Shock. My entry ticket to the <a href="https://mastodon.social/tags/CasioCult">#CasioCult</a>! Since I didn&#39;t want to miss out on any fitness features, I went with the <a href="https://www.casio.com/de/watches/gshock/product.DW-H5600-1/">G-Shock GW-H5600</a>, which comes with heart rate monitoring, step tracking and some other nice to have features.</p>
-
-<p><img alt="A G-Shock DW-H5600" src="https://github.com/garritfra/garrit.xyz/assets/32395585/ab17acee-5997-4a3d-8536-c8c8243d72d2"/></p>
-
-<p>Having read every review I could find, I knew that the watch had some quirks, but I ultimately loved the look of it. But two weeks later, I&#39;m forced to return the watch. Let me first go over what I liked and dislike about this watch.</p>
-
-<h2>Pros</h2>
-
-<p><strong>It&#39;s a G-Shock</strong></p>
-
-<p>I love the look and feel of a G-Shock and other Casio watches. This is my first G-Shock, but I&#39;ve had an eye on this brand for quite some time. It&#39;s tough, sturdy, waterproof and probably also bullet proof.</p>
-
-<p><strong>The display</strong></p>
-
-<p>Oh, the display! It&#39;s gorgeous. Many people are complaining why this MIP display hasn&#39;t found its way to the rest of the G-Shock lineup. But I&#39;m sure they will retrofit other models soon.</p>
-
-<p><strong>Proper paper manual</strong></p>
-
-<p>My first impression after the unboxing was &quot;holy sheers, the manual is a <strong>book</strong>&quot;! And I mean that in the best way possible. Every little feature of the watch is explained in extreme detail in the manual. You rarely see this in other watches or gadgets these days.</p>
-
-<h2>Cons</h2>
-
-<p><strong>Questionable UI and UX decisions</strong></p>
-
-<p>G-Shocks are known for user interfaces that &quot;just work&quot;. In this watch however, there are a few things that really make the watch frustrating to operate. Just to name a few quirks:</p>
-
-<ul><li>There&#39;s only &quot;forward&quot;. If you scrolled passed something, you have to go aaaaall the way through the menu.</li><li>The timer can only be increased in 30 second steps. The UI is quite laggy, so setting a 10 minute timer takes about 1 minute of mashing buttons. There&#39;s also no press and hold.</li><li>The stopwatch only counts in seconds. No milliseconds.</li><li>You&#39;re locked to one task at a time. If you have a timer running, you can&#39;t go out of the menu. If you&#39;re recording a workout, you can&#39;t change the settings. And my favorite: You have to be on the home screen to sync settings from your phone to your watch. Just ... why?!</li><li>With a more or less recent update, the light now always turns on when you press any button. This makes the &quot;light&quot; button on the top right completely obsolete.</li><li>Unspecific battery indicator. You have four bars in the battery icon, that&#39;s it. The watch is solar powered, but it&#39;s to top up the battery at best. Don&#39;t expect to run fully off solar with this watch.</li></ul>
-
-<p><strong>A bit thick</strong></p>
-
-<p>Below the already thick bezel of the G-Shock sits the heart rate monitor, which is obnoxiously huge. I personally didn&#39;t feel like it irritated my skin, but it does add to the thickness.</p>
-
-<p><strong>Fitness Features</strong></p>
-
-<p>This is a two-edged sword. I originally wanted to list this as a pro. Features like run tracking, cardio status and sleep analysis are there, and they work fine. The step tracking and heart rate monitoring can be a bit off from time to time, but it&#39;s fine for the occasional run.</p>
-
-<p>What&#39;s really bothering me is the mediocre implementation. There&#39;s no workout detection, the autopause feature barely works and you&#39;re limited to running, walking, gym workout and interval training. I also want to log my bike rides, which will always show up as a running activity in my app.</p>
-
-<p>They recently added Strava integration, which sort of works. The data is all there, but for some reason the pace and moving time that Strava computes are completely off. For example, I ran 55 minutes straight with an average pace of 9 minutes / km. But with the data the watch sends, Strava thinks I only moved for 26 minutes with a pace of 4 minutes / km. If that were true, I could compete in the olympics! 😅</p>
-
-<p><strong>Notifications barely work</strong></p>
-
-<p>During the time I owned the watch, there was only one random day where the watch received notifications from my phone. I can&#39;t explain why, but I just didn&#39;t get this to work properly.</p>
-
-<p><strong>Case is not screwed in. Could fall off</strong></p>
-
-<p>This is just a minor thing if you really care about durability. All G-Shock squares so far had screwed in bezels. On this model, you can pull off the bezel with enough force. I&#39;ve never done it, but losing the bezel might be a concern.</p>
-
-<h2>What&#39;s next?</h2>
-
-<p>I enjoyed my time with this watch, but I filed a return. As pretty as the watch is, it is just too frustrating to use. Smart watches aren&#39;t a core part of Casio&#39;s business, and you can feel that in the lack of quality of the software. The app was likely developed as a one-off contract by some random agency, and once the contract ends, the watch won&#39;t ever be improved again.</p>
-
-<p>I&#39;ve now ordered the <a href="https://www.garmin.com/de-DE/p/741462">Garmin Instinct 2S Solar</a>, which is very similar in terms of specs. MIP display, top-up solar charging, long-lasting battery and fitness features. But on top of that, it has features like music control, GPS, contactless payment and a compass. Contrary to Casio, Smartwatches are a core part of Garmin&#39;s business, which makes me believe that they go out of their way to develop the best possible watch they can. I will likely follow up with how this new watch compares to my G-Shock.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                I sold my car
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-05-08-i-sold-my-car
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-05-08-i-sold-my-car?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 08 May 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I grew up in the countryside, where busses only came once an hour, but only until 7 PM. And on the weekend, you <strong>really</strong> had to plan ahead. Living without a car was almost unthinkable.</p>
-
-<p><img alt="My car" src="/assets/posts/2024-05-08-i-sold-my-car/my-car.jpeg"/></p>
-
-<p>After moving to the city in 2020, I found that I used my car less and less. My commute to work was easier with the bike (if I wasn&#39;t working from home), and for anything else, busses and trams were the way to go. The occasional family visit was the only excuse to use my car.</p>
-
-<p>Owning a car doesn&#39;t &quot;feel&quot; expensive. Sure, gas is expensive, but simply owning one doesn&#39;t feel like a huge burden on your wallet. Just to get a rough estimate, I jotted down all running costs.</p>
-
-<p><img alt="Running costs" src="/assets/posts/2024-05-08-i-sold-my-car/running-costs.jpeg"/></p>
-
-<p>My car costs <strong>over 1000€ per year</strong>, or about 85€ per month, just to be moved about twice a month! So, a few weeks ago, I decided to sell it.</p>
-
-<p>I created a posting on <a href="https://www.kleinanzeigen.de/">Kleinanzeigen</a> (a german descendant of - and previously owned by - eBay), and after about two weeks, the car had a new owner. I hope that it&#39;s in better hands now and lives on to be a happy and frequently used car.</p>
-
-<p>Going forward, I&#39;m not worried about my mobility at all. My partner still owns her car and has the option to take the bus to work. So, if we&#39;re not on the road together, I can always fall back to using her car. And if she needs her car and I&#39;m desperate to go somewhere afar, there&#39;s also multiple ride-sharing options available in my town. They are a bit expensive to use, but spending 40€ for a day trip to my family every two months is still way less than paying 85€ a month for a car that&#39;s sitting there idle.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Beating Elden Ring
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-10-beating-elden-ring
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-10-beating-elden-ring?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 10 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>⚠️ WARNING ⚠️</strong>: This post contains a lot of spoilers for the game Elden Ring.</p></blockquote>
-
-<p>So, I just beat Elden Ring. It took me 120 hours and, coincidentally, I was level 120 when I beat the final boss. That damn final boss... but more on that later.</p>
-
-<p>Elden Ring won me over instantly, even though I&#39;ve never played any of the other Souls games. After beating <a href="https://de.wikipedia.org/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild">Breath of the Wild</a>, I called it my favorite game. I just needed more games like this. When Elden Ring came out, people compared The Lands Between to the open world of Hyrule, and I quickly agreed. The freedom these games give you is absolutely unbeaten. You almost never really get &quot;stuck&quot; on something. You can always wonder off and explore until you&#39;re ready to take on the fight.</p>
-
-<p>After about 50 hours into playing Elden Ring, I kind of lost my focus and stopped playing for a while. It was too huge of a game to beat at the time, so I gave up.</p>
-
-<p>But then, <a href="https://de.wikipedia.org/wiki/The_Legend_of_Zelda:_Tears_of_the_Kingdom">Tears of the Kingdom</a> came out and doubled up on the world of Hyrule. I absolutely adored this game. I spent day and night playing until I finally beat it. This game also motivated me to beat Elden Ring one more time. Despite failing over and over, each play session gave me a feeling of progression. I might not have beaten a boss yet, but there was always something happening the side that got me closer to beating it. Be it exploring and getting better gear or learning as much as I can about a boss to find ways to deal damange, I always got a small step closer to my goal. I&#39;d go as far as to say I never felt so determined to reach a goal ever before in my life.</p>
-
-<p>The boss fights in Elden Ring are obviously extremely difficult, but they&#39;re always fair. The bosses in this game never make mistakes, you&#39;re the one that screwed up. You just keep failing and failing, but with each run, you learn something new about the fight that makes it easier in the next run. And when you finally overcoming this challenge gives you a feeling of accomplishment like nothing else could.</p>
-
-<p>What I didn&#39;t realize in the beginning of my playthough is how extremely well rounded the world and the lore of this game is. I spent days and nights indulging myself in the lore through numerous YouTube videos, guides and Wikis. Only then did I begin to understand the scale of this game. Every action of each character, every building and every item fits in the grand scheme of the world.</p>
-
-<p>Going out of this, the biggest thing that stuck with me is the determination. Failing is part of your life, and that is okay. No matter how daunting a task is, there&#39;s <strong>always</strong> a way to overcome it. The Elden Beast is the final boss of the game, and it&#39;s also where I spent about a quarter of my playtime. This thing has absurd attacks, immense health, and did I mention that you have to beat it after beating another extremely difficult boss, without being able to top up your health? This fight is ridiculous. I spent multiple weeks trying to beat it. I was really close to giving up, but as I mentioned earlier, each run gets you a tiny bit closer to the finish line, so I pushed through. I refined my build, I leveled up my stats and I learned how to dance with the beast. Eventually, I won the fight not by luck, but by determination. I now feel like I understand every attack well enough to dodge it. My mind was on autopilot when I beat it.</p>
-
-<p>Knowing this much about a game didn&#39;t teach me any practical skills. There&#39;s nothing I can do now that I couldn&#39;t do before I knew that Rykard (Lord of Blasphemy), son of Rennala and Radagon (also known as Queen Marika), chose to go against the Erdtree and eventually fed himself to a serpent to devour the entire world (which you prevented). But there&#39;s something about this game that left me craving for more. It&#39;s truly a masterpiece.</p>
-
-<h2>Bonus</h2>
-
-<p>In case you&#39;re interested, I uploaded some of the bossfights during my playthrough in this YouTube playlist:</p>
-
-<p>&lt;iframe width=&quot;560&quot; height=&quot;315&quot; src=&quot;https://www.youtube.com/embed/videoseries?si=j1Ue2lrrLy1JTOM9&amp;amp;list=PLS8TKBZz1x5S6ojf24SMF1h_HYb4AyTxc&quot; title=&quot;YouTube video player&quot; frameborder=&quot;0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&quot; referrerpolicy=&quot;strict-origin-when-cross-origin&quot; allowfullscreen&gt;&lt;/iframe&gt;</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #life</title>
+		<link>https://garrit.xyz/tags/life</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 11 Feb 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/life.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>On Seeking Order in Chaos</title>
+			<link>https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-11-on-seeking-order-in-chaos</guid>
+			<pubDate>Wed, 11 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>learnings</category>
+			<category>life</category>
+			<description>&lt;p&gt;From my &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;notebook&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Brains are pattern recognition machines.&lt;/p&gt;&#xA;&lt;p&gt;I seek structure, sometimes meta-structure.&lt;/p&gt;&#xA;&lt;p&gt;I try to structure how I structure things.&lt;/p&gt;&#xA;&lt;p&gt;Projects, stories and adventures often only become apparent when they are in the past.&lt;/p&gt;&#xA;&lt;p&gt;They evolve naturally, organically. Starting a project can result in something completely different. Is there a structure in that?&lt;/p&gt;&#xA;&lt;p&gt;I am trying to find structure again.&lt;/p&gt;&#xA;&lt;p&gt;Life is chaotic, and that&amp;rsquo;s okay.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I had this on my mind for quite some time. I&amp;rsquo;m trying to cope with chaos in my life. I &lt;em&gt;like&lt;/em&gt; chaos, and I like turning chaos into order. But often, that does not work and I get frustrated.&lt;/p&gt;&#xA;&lt;p&gt;Projects - no matter if programming, writing, planning an event or woodworking - are inherently chaotic. There is no structure in the concept of a &amp;ldquo;project&amp;rdquo;. I want to think of a project as the sum of threads of actions towards a goal, and life is the sum of every project you ever started. I try to find a way to capture and grasp these &amp;ldquo;threads&amp;rdquo; - like commits on different branches of a code repository. On projects other than programming, this utterly fails.&lt;/p&gt;&#xA;&lt;p&gt;I have to keep telling myself to be fine with the fact that life does not follow a structure. My personal takeaway is learning to recognize when I am seeking structure as a response to anxiety vs. when I&amp;rsquo;m doing it because it&amp;rsquo;s actually useful.&lt;/p&gt;&#xA;&lt;p&gt;Am I alone with this? Does this resonate with anyone out there? I&amp;rsquo;d love to hear from you.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>The Scientific Method</title>
+			<link>https://garrit.xyz/posts/2026-02-03-the-scientific-method?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-03-the-scientific-method</guid>
+			<pubDate>Tue, 03 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>life</category>
+			<category>science</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Scientific_method&#34;&gt;The Scientific Method&lt;/a&gt; is widely accepted among researchers and academics to be the de facto standard of establishing truth.&lt;/p&gt;&#xA;&lt;p&gt;Lately, I was wandering if parts of the scientific method could more often be applied to every day life. There are &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;many&lt;/a&gt; &lt;a href=&#34;https://www.khanacademy.org/science/biology/intro-to-biology/science-of-biology/a/the-science-of-biology&#34;&gt;different&lt;/a&gt; &lt;a href=&#34;https://extension.unr.edu/publication.aspx?PubID=4239&#34;&gt;resources&lt;/a&gt; out there explaining the scientific method, often with examples of how to apply it outside of an academic environment. The core method is always the same (in this case, taken from &lt;a href=&#34;https://www.sciencebuddies.org/science-fair-projects/science-fair/steps-of-the-scientific-method&#34;&gt;sciencebuddies.org&lt;/a&gt;):&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Ask a Question&lt;/li&gt;&#xA;&lt;li&gt;Do Background Research&lt;/li&gt;&#xA;&lt;li&gt;Construct a Hypothesis&lt;/li&gt;&#xA;&lt;li&gt;Test Your Hypothesis by Doing an Experiment&lt;/li&gt;&#xA;&lt;li&gt;Analyze Your Data and Draw a Conclusion&lt;/li&gt;&#xA;&lt;li&gt;Communicate Your Results&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Related: &lt;a href=&#34;https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first&#34;&gt;To prove something is true, try disproving it first&lt;/a&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>The Cult of Done Manifesto</title>
+			<link>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto</guid>
+			<pubDate>Mon, 02 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>writing</category>
+			<category>life</category>
+			<category>quote</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13&#34;&gt;The Cult of Done Manifesto&lt;/a&gt; is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;pocket notebook&lt;/a&gt; and stumble upon them from time to time.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;There are three states of being. Not knowing, action and completion.&lt;/li&gt;&#xA;&lt;li&gt;Accept that everything is a draft. It helps to get it done.&lt;/li&gt;&#xA;&lt;li&gt;There is no editing stage.&lt;/li&gt;&#xA;&lt;li&gt;Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.&lt;/li&gt;&#xA;&lt;li&gt;Banish procrastination. If you wait more than a week to get an idea done, abandon it.&lt;/li&gt;&#xA;&lt;li&gt;The point of being done is not to finish but to get other things done.&lt;/li&gt;&#xA;&lt;li&gt;Once you’re done you can throw it away.&lt;/li&gt;&#xA;&lt;li&gt;Laugh at perfection. It’s boring and keeps you from being done.&lt;/li&gt;&#xA;&lt;li&gt;People without dirty hands are wrong. Doing something makes you right.&lt;/li&gt;&#xA;&lt;li&gt;Failure counts as done. So do mistakes.&lt;/li&gt;&#xA;&lt;li&gt;Destruction is a variant of done.&lt;/li&gt;&#xA;&lt;li&gt;If you have an idea and publish it on the internet, that counts as a ghost of done.&lt;/li&gt;&#xA;&lt;li&gt;Done is the engine of more.&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Making family IT support effortless (and free)</title>
+			<link>https://garrit.xyz/posts/2025-09-15-making-family-it-support-effortless-and-free?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-09-15-making-family-it-support-effortless-and-free</guid>
+			<pubDate>Mon, 15 Sep 2025 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Yesterday was one of those days where a family member had an issue with their computer. &amp;ldquo;It doesn&amp;rsquo;t open when I click it&amp;rdquo; was all the information I had going into it. Debugging that through the telephone is just not happening.&lt;/p&gt;&#xA;&lt;p&gt;I always stayed away from TeamViewer, because I was never really sure if that had a free plan, and the possibility of finding out mid-session that they don&amp;rsquo;t have one was reason enough to save the hassle of yelling the installation instructions through the phone.&lt;/p&gt;&#xA;&lt;p&gt;I remember hearing about &lt;a href=&#34;https://rustdesk.com/&#34;&gt;RustDesk&lt;/a&gt; in a podcast a couple of years ago. The host claimed it to be a hassle-free open source replacement for TeamViewer, but by the time the next IT-support session arrived, I already forgot about it. Until yesterday!&lt;/p&gt;&#xA;&lt;p&gt;Yesterday, I just didn&amp;rsquo;t get enough information to be useful. I just needed a way to remotely access the computer, and that&amp;rsquo;s then I remembered the promise of RustDesk. Going in blind, I quickly installed the client on my laptop and sent a mail with the instructions to my family member:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Click here (a download link to the executable file)&lt;/li&gt;&#xA;&lt;li&gt;Press the windows key&lt;/li&gt;&#xA;&lt;li&gt;Type &amp;ldquo;rust&amp;rdquo; (to search for the file)&lt;/li&gt;&#xA;&lt;li&gt;Press enter&lt;/li&gt;&#xA;&lt;li&gt;Tell me the ID and the onetime password on the screen&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;These instructions are fool-proof! And sure enough, they worked. I logged in and debugged the issue. No paywall, no corporate bullsh**, just a simple client that just works as intended out of the box. I was delighted to see that the plan has worked out. Going forward, Rustdesk will be my primary choice for remote IT support.&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re interested: for some reason the browser window on their screen was resized to a tiny box near the edge of the screen, so whenever they clicked a bookmarked link on their desktop, instead of &amp;ldquo;nothing happening&amp;rdquo;, they just didn&amp;rsquo;t see the page opening in the browser.&lt;/p&gt;&#xA;&lt;h2 id=&#34;tldr&#34;&gt;TL;DR&lt;/h2&gt;&#xA;&lt;p&gt;Use &lt;a href=&#34;https://rustdesk.com/&#34;&gt;RustDesk&lt;/a&gt; instead of TeamViewer for a free and easy way to access your family&amp;rsquo;s computer remotely.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>No matter what you do, always leave a breadcrumb</title>
+			<link>https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb</guid>
+			<pubDate>Tue, 20 May 2025 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>writing</category>
+			<category>life</category>
+			<category>tech</category>
+			<description>&lt;p&gt;This applies to work tasks just as much as it applies to hobbies. No matter what you do, always create some sort of breadcrumb that you or someone else can pick up down the line.&lt;/p&gt;&#xA;&lt;p&gt;If you build a feature into your app, you&amp;rsquo;ve generated an output, and therefore value. But what if you bang your head against the wall and don&amp;rsquo;t make any progress? Write about it. Write about your challenges, document what you&amp;rsquo;ve learned and share it with your peers. Not reaching a set goal doesn&amp;rsquo;t mean failure. It&amp;rsquo;s an opportunity to create value in a way you didn&amp;rsquo;t anticipate.&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re out on a run and a thought pops into your head, record a memo on your phone, or better yet: &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;keep a tiny notebook with you at all times&lt;/a&gt;. Thoughts slip in and out of our heads at a very rapid pace. Capturing thoughts, even if you don&amp;rsquo;t share them with anyone else, is a great way to generate value out of thin air.&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re into crafty hobbies like woodworking, painting or baking, you likely know how important it is to finish a project. No matter how good or bad the outcome is, every finished project is an artifact that you can look back at later and see the progress you&amp;rsquo;ve made.&lt;/p&gt;&#xA;&lt;p&gt;Output always means value, even if it&amp;rsquo;s not immediately apparent. Just keep on laying down those breadcrumbs.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>2024 in Review</title>
+			<link>https://garrit.xyz/posts/2024-12-29-2024-in-review?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-12-29-2024-in-review</guid>
+			<pubDate>Sun, 29 Dec 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<category>review</category>
+			<description>&lt;p&gt;It&amp;rsquo;s super exciting looking back at 2024. So much has happened! I haven&amp;rsquo;t been very active on this blog lately, mainly because I&amp;rsquo;ve been super busy in other areas of life.&lt;/p&gt;&#xA;&lt;p&gt;The biggest change for me this year is one that I can cross off of my &lt;a href=&#34;/impossible&#34;&gt;impossible list&lt;/a&gt;: We bought a house! I&amp;rsquo;ve been wanting to write post about this for a few weeks, and now that things are settling in, I might have the time to do that. In short: We moved from Brunswick (Germany) back to a more rural town just outside Brunswick. It&amp;rsquo;s closer to my girlfriends workplace, closer to my family and overall way cheaper than properties in Brunswick. We&amp;rsquo;re super happy about the house and have yet to find any major annoyances. The neighbors are nice, and the community is incredibly wholesome.&lt;/p&gt;&#xA;&lt;p&gt;As for other personal projects, there hasn’t been as much traction as there used to be. My interests have partially shifted to hobbies that don’t involve a computer, which I’m grateful for. I still love building software projects – especially now that it’s become so easy to get started with a project using an AI brainstorming companion – I just do it less often. I picked up running as a hobby (more on that later), gather with friends to play Dungeons &amp;amp; Dragons and work on stuff in my new basement.&lt;/p&gt;&#xA;&lt;h2 id=&#34;goal-results&#34;&gt;Goal Results&lt;/h2&gt;&#xA;&lt;p&gt;These are the goals &lt;a href=&#34;https://garrit.xyz/posts/2023-12-30-2023-in-review&#34;&gt;I set myself for 2024&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Build a side project that generated at least 100€ of value&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;That’s a bust. As mentioned, I haven’t really spent a lot of time building side projects. And the ones I did build, I consider tools rather than an income stream.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Get a scuba diving license&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I’m a certified PADI Open Water Diver! You can see some impressions &lt;a href=&#34;https://garrit.xyz/posts/2024-02-26-dive-log-phuket&#34;&gt;here&lt;/a&gt; and &lt;a href=&#34;https://garrit.xyz/posts/2024-03-12-dive-log-vietnam&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Do a 10 km run (I really need to start moving again)&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I ran three 10k runs this year. &lt;a href=&#34;https://www.strava.com/activities/11416831567&#34;&gt;The first in May&lt;/a&gt;, then in &lt;a href=&#34;https://www.strava.com/activities/11768631707&#34;&gt;June&lt;/a&gt; and finally, &lt;a href=&#34;https://strava.app.link/P0Ulu4L1IPb&#34;&gt;in September&lt;/a&gt;, I improved my 2018 personal best by a few minutes!&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Sell my car&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Check. More infos &lt;a href=&#34;https://garrit.xyz/posts/2024-05-08-i-sold-my-car&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Write at least 50 blog posts&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I didn’t reach this goal, but I’m also not disappointed by it. &lt;a href=&#34;https://garrit.xyz/posts/2023-04-01-quality-vs.-quantity&#34;&gt;The frequency of my posts varies&lt;/a&gt;, and this year it was just lower than before.&lt;/p&gt;&#xA;&lt;h2 id=&#34;2025-goals&#34;&gt;2025 Goals&lt;/h2&gt;&#xA;&lt;p&gt;Here are some new goals for this year:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Build a side project that generated at least 100€ of value (I’m keeping this goal until I reach it!)&lt;/li&gt;&#xA;&lt;li&gt;Run a half marathon (and optionally &lt;a href=&#34;https://www.strava.com/activities/985747064&#34;&gt;beat my PB&lt;/a&gt;)&lt;/li&gt;&#xA;&lt;li&gt;Learn woodworking and build something that takes at least 3 days to complete&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;prediction-results&#34;&gt;Prediction Results&lt;/h2&gt;&#xA;&lt;p&gt;The results for &lt;a href=&#34;https://garrit.xyz/posts/2023-12-30-2023-in-review&#34;&gt;last years predictions&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Bitcoin will at last reach a value of 100,000$, following the&lt;a href=&#34;https://www.nicehash.com/countdown/btc-halving-2024-05-10-12-00&#34;&gt; halving&lt;/a&gt; likely happening in 2024&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://www.nbcnews.com/business/markets/bitcoin-100000-rcna181008&#34;&gt;Bitcoin did reach 100,000$&lt;/a&gt;, though not following the halving event. Still, I’d call this a pass!&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;SpaceX will use a &lt;a href=&#34;https://www.spacex.com/vehicles/starship/&#34;&gt;Starship&lt;/a&gt; prototype to launch Starlink satellites into orbit&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Nope, they didn’t. But they made incredible leaps.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Tesla cars a still not fully self driving (&lt;a href=&#34;https://motherfrunker.ca/fsd/&#34;&gt;reference&lt;/a&gt;)&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;They claim to launch it in Europe &lt;a href=&#34;https://www.euronews.com/next/2024/09/05/tesla-says-full-self-driving-car-expected-in-europe-early-next-year-pending-regulatory-app&#34;&gt;earlier next year&lt;/a&gt;. It’s currently in closed testing. Still, I wouldn’t give it a pass.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;Google will replace their main search with an AI chat bot (see&lt;a href=&#34;https://bard.google.com/&#34;&gt; Bard&lt;/a&gt;)&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Not sure if I’d call Gemini a full replacement, but it does have a wrapper around their traditional search engine. The product is shit compared to Anthropic and OpenAI, but I would call this a pass, since you can use Gemini instead of Google Search.&lt;/p&gt;&#xA;&lt;h2 id=&#34;2025-predictions&#34;&gt;2025 Predictions&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Apple will not ship a successor to the Apple Vision Pro&lt;/li&gt;&#xA;&lt;li&gt;At least one country will mandate AI watermarking for all AI-generated content used in commercial applications&lt;/li&gt;&#xA;&lt;li&gt;Russia and Ukraine will come to a consensus and end the war. Ukraine will have lost territory&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;And that&amp;rsquo;s a wrap. I hope you all had a wonderful Christmas (if celebrated), and are as excited as I am for the new year!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Mental AI Fog and how to cure it</title>
+			<link>https://garrit.xyz/posts/2024-09-01-AI-fog?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-09-01-AI-fog</guid>
+			<pubDate>Sun, 01 Sep 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>ai</category>
+			<category>life</category>
+			<category>writing</category>
+			<description>&lt;p&gt;The term &amp;ldquo;AI Slop&amp;rdquo; is currently on the rise. It describes all the AI generated images and texts we see on the internet. I&amp;rsquo;d like to propose a term that basically describes reverse AI Slop: &lt;strong&gt;Mental AI Fog&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Instead of &lt;em&gt;consuming&lt;/em&gt; too much AI generated content (which also applies), AI Fog describes the inability to &lt;em&gt;produce&lt;/em&gt; content without the help of AI. We&amp;rsquo;re surrounded by flowery written articles and resources that we think that it&amp;rsquo;s not worth it to put in the effort to write a text ourselves. This is comparable to how computer keyboards, spellchecking and autocorrection have rendered my generation and the ones to come incapable of comfortably writing longform text.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m currently strongly suffering from AI fog. I&amp;rsquo;m so used to letting some LLM flesh out a quick and dirty prompt nowadays that it&amp;rsquo;s hard for me to write this text, get the point across and not feel insecure about my style of writing. This site is supposed to be a way to persist my thoughts whenever I want to, but are they still &lt;em&gt;my&lt;/em&gt; thoughts if they have been proofread and corrected by a computer?&lt;/p&gt;&#xA;&lt;p&gt;As a result, all these thoughts are piling up in my head. Where I previously braindumped thoughts on a piece of paper, I now only come up with a couple of words and let the AI elaborate. &lt;strong&gt;I&amp;rsquo;m consuming what are supposed to be my own thoughts&lt;/strong&gt;, which perpetuates the cycle.&lt;/p&gt;&#xA;&lt;p&gt;This needs to stop. I need to get back &lt;strong&gt;creating&lt;/strong&gt; things myself. I decided to abandon the use of LLMs for most content on this site. And where AI has been used, it will be clearly mentioned. I&amp;rsquo;m contemplating adding some sort of &amp;ldquo;Backed by AI&amp;rdquo; label for certain pages to make it harder for myself to fall back to a helping hand. I will likely still be using LLMs, but making it obvious will force me to mindfully choose where it will be used.&lt;/p&gt;&#xA;&lt;p&gt;Is this something you can relate to? Is AI fog even a fitting term for this? I don&amp;rsquo;t know. And if it isn&amp;rsquo;t, that&amp;rsquo;s okay because I came up with it myself.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>About my &#39;smart&#39; G-Shock</title>
+			<link>https://garrit.xyz/posts/2024-05-10-about-my-smart-g-shock?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-05-10-about-my-smart-g-shock</guid>
+			<pubDate>Fri, 10 May 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<category>review</category>
+			<category>watches</category>
+			<description>&lt;p&gt;About two weeks ago, I got myself my very first G-Shock. My entry ticket to the &lt;a href=&#34;https://mastodon.social/tags/CasioCult&#34;&gt;#CasioCult&lt;/a&gt;! Since I didn&amp;rsquo;t want to miss out on any fitness features, I went with the &lt;a href=&#34;https://www.casio.com/de/watches/gshock/product.DW-H5600-1/&#34;&gt;G-Shock GW-H5600&lt;/a&gt;, which comes with heart rate monitoring, step tracking and some other nice to have features.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/ab17acee-5997-4a3d-8536-c8c8243d72d2&#34; alt=&#34;A G-Shock DW-H5600&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Having read every review I could find, I knew that the watch had some quirks, but I ultimately loved the look of it. But two weeks later, I&amp;rsquo;m forced to return the watch. Let me first go over what I liked and dislike about this watch.&lt;/p&gt;&#xA;&lt;h2 id=&#34;pros&#34;&gt;Pros&lt;/h2&gt;&#xA;&lt;p&gt;&lt;strong&gt;It&amp;rsquo;s a G-Shock&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;I love the look and feel of a G-Shock and other Casio watches. This is my first G-Shock, but I&amp;rsquo;ve had an eye on this brand for quite some time. It&amp;rsquo;s tough, sturdy, waterproof and probably also bullet proof.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;The display&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Oh, the display! It&amp;rsquo;s gorgeous. Many people are complaining why this MIP display hasn&amp;rsquo;t found its way to the rest of the G-Shock lineup. But I&amp;rsquo;m sure they will retrofit other models soon.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Proper paper manual&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;My first impression after the unboxing was &amp;ldquo;holy sheers, the manual is a &lt;strong&gt;book&lt;/strong&gt;&amp;rdquo;! And I mean that in the best way possible. Every little feature of the watch is explained in extreme detail in the manual. You rarely see this in other watches or gadgets these days.&lt;/p&gt;&#xA;&lt;h2 id=&#34;cons&#34;&gt;Cons&lt;/h2&gt;&#xA;&lt;p&gt;&lt;strong&gt;Questionable UI and UX decisions&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;G-Shocks are known for user interfaces that &amp;ldquo;just work&amp;rdquo;. In this watch however, there are a few things that really make the watch frustrating to operate. Just to name a few quirks:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;There&amp;rsquo;s only &amp;ldquo;forward&amp;rdquo;. If you scrolled passed something, you have to go aaaaall the way through the menu.&lt;/li&gt;&#xA;&lt;li&gt;The timer can only be increased in 30 second steps. The UI is quite laggy, so setting a 10 minute timer takes about 1 minute of mashing buttons. There&amp;rsquo;s also no press and hold.&lt;/li&gt;&#xA;&lt;li&gt;The stopwatch only counts in seconds. No milliseconds.&lt;/li&gt;&#xA;&lt;li&gt;You&amp;rsquo;re locked to one task at a time. If you have a timer running, you can&amp;rsquo;t go out of the menu. If you&amp;rsquo;re recording a workout, you can&amp;rsquo;t change the settings. And my favorite: You have to be on the home screen to sync settings from your phone to your watch. Just &amp;hellip; why?!&lt;/li&gt;&#xA;&lt;li&gt;With a more or less recent update, the light now always turns on when you press any button. This makes the &amp;ldquo;light&amp;rdquo; button on the top right completely obsolete.&lt;/li&gt;&#xA;&lt;li&gt;Unspecific battery indicator. You have four bars in the battery icon, that&amp;rsquo;s it. The watch is solar powered, but it&amp;rsquo;s to top up the battery at best. Don&amp;rsquo;t expect to run fully off solar with this watch.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;&lt;strong&gt;A bit thick&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Below the already thick bezel of the G-Shock sits the heart rate monitor, which is obnoxiously huge. I personally didn&amp;rsquo;t feel like it irritated my skin, but it does add to the thickness.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Fitness Features&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;This is a two-edged sword. I originally wanted to list this as a pro. Features like run tracking, cardio status and sleep analysis are there, and they work fine. The step tracking and heart rate monitoring can be a bit off from time to time, but it&amp;rsquo;s fine for the occasional run.&lt;/p&gt;&#xA;&lt;p&gt;What&amp;rsquo;s really bothering me is the mediocre implementation. There&amp;rsquo;s no workout detection, the autopause feature barely works and you&amp;rsquo;re limited to running, walking, gym workout and interval training. I also want to log my bike rides, which will always show up as a running activity in my app.&lt;/p&gt;&#xA;&lt;p&gt;They recently added Strava integration, which sort of works. The data is all there, but for some reason the pace and moving time that Strava computes are completely off. For example, I ran 55 minutes straight with an average pace of 9 minutes / km. But with the data the watch sends, Strava thinks I only moved for 26 minutes with a pace of 4 minutes / km. If that were true, I could compete in the olympics! 😅&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Notifications barely work&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;During the time I owned the watch, there was only one random day where the watch received notifications from my phone. I can&amp;rsquo;t explain why, but I just didn&amp;rsquo;t get this to work properly.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Case is not screwed in. Could fall off&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;This is just a minor thing if you really care about durability. All G-Shock squares so far had screwed in bezels. On this model, you can pull off the bezel with enough force. I&amp;rsquo;ve never done it, but losing the bezel might be a concern.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-next&#34;&gt;What&amp;rsquo;s next?&lt;/h2&gt;&#xA;&lt;p&gt;I enjoyed my time with this watch, but I filed a return. As pretty as the watch is, it is just too frustrating to use. Smart watches aren&amp;rsquo;t a core part of Casio&amp;rsquo;s business, and you can feel that in the lack of quality of the software. The app was likely developed as a one-off contract by some random agency, and once the contract ends, the watch won&amp;rsquo;t ever be improved again.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve now ordered the &lt;a href=&#34;https://www.garmin.com/de-DE/p/741462&#34;&gt;Garmin Instinct 2S Solar&lt;/a&gt;, which is very similar in terms of specs. MIP display, top-up solar charging, long-lasting battery and fitness features. But on top of that, it has features like music control, GPS, contactless payment and a compass. Contrary to Casio, Smartwatches are a core part of Garmin&amp;rsquo;s business, which makes me believe that they go out of their way to develop the best possible watch they can. I will likely follow up with how this new watch compares to my G-Shock.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>I sold my car</title>
+			<link>https://garrit.xyz/posts/2024-05-08-i-sold-my-car?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-05-08-i-sold-my-car</guid>
+			<pubDate>Wed, 08 May 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<description>&lt;p&gt;I grew up in the countryside, where busses only came once an hour, but only until 7 PM. And on the weekend, you &lt;strong&gt;really&lt;/strong&gt; had to plan ahead. Living without a car was almost unthinkable.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-05-08-i-sold-my-car/my-car.jpeg&#34; alt=&#34;My car&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;After moving to the city in 2020, I found that I used my car less and less. My commute to work was easier with the bike (if I wasn&amp;rsquo;t working from home), and for anything else, busses and trams were the way to go. The occasional family visit was the only excuse to use my car.&lt;/p&gt;&#xA;&lt;p&gt;Owning a car doesn&amp;rsquo;t &amp;ldquo;feel&amp;rdquo; expensive. Sure, gas is expensive, but simply owning one doesn&amp;rsquo;t feel like a huge burden on your wallet. Just to get a rough estimate, I jotted down all running costs.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-05-08-i-sold-my-car/running-costs.jpeg&#34; alt=&#34;Running costs&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;My car costs &lt;strong&gt;over 1000€ per year&lt;/strong&gt;, or about 85€ per month, just to be moved about twice a month! So, a few weeks ago, I decided to sell it.&lt;/p&gt;&#xA;&lt;p&gt;I created a posting on &lt;a href=&#34;https://www.kleinanzeigen.de/&#34;&gt;Kleinanzeigen&lt;/a&gt; (a german descendant of - and previously owned by - eBay), and after about two weeks, the car had a new owner. I hope that it&amp;rsquo;s in better hands now and lives on to be a happy and frequently used car.&lt;/p&gt;&#xA;&lt;p&gt;Going forward, I&amp;rsquo;m not worried about my mobility at all. My partner still owns her car and has the option to take the bus to work. So, if we&amp;rsquo;re not on the road together, I can always fall back to using her car. And if she needs her car and I&amp;rsquo;m desperate to go somewhere afar, there&amp;rsquo;s also multiple ride-sharing options available in my town. They are a bit expensive to use, but spending 40€ for a day trip to my family every two months is still way less than paying 85€ a month for a car that&amp;rsquo;s sitting there idle.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Beating Elden Ring</title>
+			<link>https://garrit.xyz/posts/2024-04-10-beating-elden-ring?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-10-beating-elden-ring</guid>
+			<pubDate>Wed, 10 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>learnings</category>
+			<category>life</category>
+			<category>review</category>
+			<category>gaming</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;⚠️ WARNING ⚠️&lt;/strong&gt;: This post contains a lot of spoilers for the game Elden Ring.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;So, I just beat Elden Ring. It took me 120 hours and, coincidentally, I was level 120 when I beat the final boss. That damn final boss&amp;hellip; but more on that later.&lt;/p&gt;&#xA;&lt;p&gt;Elden Ring won me over instantly, even though I&amp;rsquo;ve never played any of the other Souls games. After beating &lt;a href=&#34;https://de.wikipedia.org/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild&#34;&gt;Breath of the Wild&lt;/a&gt;, I called it my favorite game. I just needed more games like this. When Elden Ring came out, people compared The Lands Between to the open world of Hyrule, and I quickly agreed. The freedom these games give you is absolutely unbeaten. You almost never really get &amp;ldquo;stuck&amp;rdquo; on something. You can always wonder off and explore until you&amp;rsquo;re ready to take on the fight.&lt;/p&gt;&#xA;&lt;p&gt;After about 50 hours into playing Elden Ring, I kind of lost my focus and stopped playing for a while. It was too huge of a game to beat at the time, so I gave up.&lt;/p&gt;&#xA;&lt;p&gt;But then, &lt;a href=&#34;https://de.wikipedia.org/wiki/The_Legend_of_Zelda:_Tears_of_the_Kingdom&#34;&gt;Tears of the Kingdom&lt;/a&gt; came out and doubled up on the world of Hyrule. I absolutely adored this game. I spent day and night playing until I finally beat it. This game also motivated me to beat Elden Ring one more time. Despite failing over and over, each play session gave me a feeling of progression. I might not have beaten a boss yet, but there was always something happening the side that got me closer to beating it. Be it exploring and getting better gear or learning as much as I can about a boss to find ways to deal damange, I always got a small step closer to my goal. I&amp;rsquo;d go as far as to say I never felt so determined to reach a goal ever before in my life.&lt;/p&gt;&#xA;&lt;p&gt;The boss fights in Elden Ring are obviously extremely difficult, but they&amp;rsquo;re always fair. The bosses in this game never make mistakes, you&amp;rsquo;re the one that screwed up. You just keep failing and failing, but with each run, you learn something new about the fight that makes it easier in the next run. And when you finally overcoming this challenge gives you a feeling of accomplishment like nothing else could.&lt;/p&gt;&#xA;&lt;p&gt;What I didn&amp;rsquo;t realize in the beginning of my playthough is how extremely well rounded the world and the lore of this game is. I spent days and nights indulging myself in the lore through numerous YouTube videos, guides and Wikis. Only then did I begin to understand the scale of this game. Every action of each character, every building and every item fits in the grand scheme of the world.&lt;/p&gt;&#xA;&lt;p&gt;Going out of this, the biggest thing that stuck with me is the determination. Failing is part of your life, and that is okay. No matter how daunting a task is, there&amp;rsquo;s &lt;strong&gt;always&lt;/strong&gt; a way to overcome it. The Elden Beast is the final boss of the game, and it&amp;rsquo;s also where I spent about a quarter of my playtime. This thing has absurd attacks, immense health, and did I mention that you have to beat it after beating another extremely difficult boss, without being able to top up your health? This fight is ridiculous. I spent multiple weeks trying to beat it. I was really close to giving up, but as I mentioned earlier, each run gets you a tiny bit closer to the finish line, so I pushed through. I refined my build, I leveled up my stats and I learned how to dance with the beast. Eventually, I won the fight not by luck, but by determination. I now feel like I understand every attack well enough to dodge it. My mind was on autopilot when I beat it.&lt;/p&gt;&#xA;&lt;p&gt;Knowing this much about a game didn&amp;rsquo;t teach me any practical skills. There&amp;rsquo;s nothing I can do now that I couldn&amp;rsquo;t do before I knew that Rykard (Lord of Blasphemy), son of Rennala and Radagon (also known as Queen Marika), chose to go against the Erdtree and eventually fed himself to a serpent to devour the entire world (which you prevented). But there&amp;rsquo;s something about this game that left me craving for more. It&amp;rsquo;s truly a masterpiece.&lt;/p&gt;&#xA;&lt;h2 id=&#34;bonus&#34;&gt;Bonus&lt;/h2&gt;&#xA;&lt;p&gt;In case you&amp;rsquo;re interested, I uploaded some of the bossfights during my playthrough in this YouTube playlist:&lt;/p&gt;&#xA;&lt;iframe width=&#34;560&#34; height=&#34;315&#34; src=&#34;https://www.youtube.com/embed/videoseries?si=j1Ue2lrrLy1JTOM9&amp;amp;list=PLS8TKBZz1x5S6ojf24SMF1h_HYb4AyTxc&#34; title=&#34;YouTube video player&#34; frameborder=&#34;0&#34; allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; allowfullscreen&gt;&lt;/iframe&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

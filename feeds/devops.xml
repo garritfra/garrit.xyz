@@ -1,304 +1,108 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Thu, 18 Jan 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Cost per Request
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 18 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>When monitoring infrastructure, we often use metrics like &quot;Requests per second&quot; or &quot;Time per request&quot;.</p>
-
-<p>Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.</p>
-
-<p>What if we made &quot;Cost per request&quot; a key metric in our observability strategy, alongside &quot;Requests per second&quot;?</p>
-
-<p>If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&#39;re overspending for our infrastructure compared to other companies or products.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Greg, the Developer
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 05 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This is Greg. Greg loves to play with his computer and create amazing things.</p>
-
-<p><img alt="Greg" src="/assets/posts/2024-01-05-greg-the-developer/greg.svg"/></p>
-
-<p>Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.</p>
-
-<p><img alt="Greg and his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg"/></p>
-
-<p>Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.</p>
-
-<p><img alt="Greg learns from his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg"/></p>
-
-<p>One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.</p>
-
-<p><img alt="Greg has an idea" src="/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg"/></p>
-
-<p>When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.</p>
-
-<p><img alt="Greg writes down what he learned" src="/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg"/></p>
-
-<p>Sometimes Greg and his friends make a mistake, but Greg knows that&#39;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.</p>
-
-<p><img alt="It&#39;s okay to make mistakes" src="/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg"/></p>
-
-<p>Greg is a good software developer. Be like Greg.</p>
-
-<p><img alt="Greg is a good software developer" src="/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg"/></p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Principles of DevOps: Flow
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 12 Jul 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This post is part of a series called <a href="/posts?tags=PrinciplesOfDevOps">Principles of DevOps</a>.</p></blockquote>
-
-<p>&quot;Flow&quot; refers to the performance of a system, as opposed to the performance of a specific silo or department.</p>
-
-<p>In our daily work, we often only see what&#39;s inside our own silo. As a developer, we see requirements come in and code going out. In operations, we see code being pushed to a repository and pipelines deploying it to production. However, it&#39;s crucial to understand the flow of work in a broader context.</p>
-
-<p>Most services or products have a &quot;value stream&quot; which describes how work is performed. You can think of the value stream as a carrier belt with multiple work centers. The first work center might be the business department, followed by a design team, a dev team, QA, operations and finally the customer. This structure might look different, depending on what product or service you are building.</p>
-
-<h2>The flow of work should always go in one direction</h2>
-
-<p>Work is typically generated at some point of the value stream. A requirement by the business department, an issue created by the QA team, an incident in operations, feedback from a customer, and so on.</p>
-
-<p>Regardless of where the work originates, the flow of work should always go in one direction: forward. Work moving backwards, or even standing still, introduces bottlenecks that prevent downstream work centers from properly working. Always seek to resolve these bottlenecks as soon as possible.</p>
-
-<h2>Always seek to increase flow</h2>
-
-<p>The goal of almost any product or service is to bring value to the customer. More work flowing through the system means more value generated. But how do we increase the flow of work?</p>
-
-<p><strong>Eliminate work in progress</strong>. This almost always indicates a bottleneck in one of the workcenters. Work should always flow smoothly through the system. If a ticket is stuck in one department for too long, ask why and how this can be avoided in the future.</p>
-
-<p><strong>Match the pace of the customer</strong>. If the value stream is pumping out more features than the customer demands, you are not generating value to the business.</p>
-
-<p><strong>Reduce work batch size</strong>. By <a href="https://garrit.xyz/posts/2023-05-19-work-batch-sizing">iterating in small steps</a>, you can adapt to changes more quickly. Split up requirements into smaller tickets and increase the amount of deployments.</p>
-
-<p>If you want to learn more about how to increase flow in a system, see <a href="https://en.wikipedia.org/wiki/Theory_of_constraints">theory of constraints</a> and the <a href="https://hbswk.hbs.edu/item/decoding-the-dna-of-the-toyota-production-system">Toyota production system</a>.</p>
-
-<h2>Never unconsciously pass known defects downstream</h2>
-
-<p>Aim to fix problems immedietely as they occur, especially if it&#39;s higher up in the value stream. Everyone should be responsible for the work of the entire value stream instead of just their work center.</p>
-
-<p>If you notice work or problems being introduced multiple times, it&#39;s likely the upstream work center is unaware of this. Immediately seek awareness and work together on resolving it.</p>
-
-<h2>Never allow local optimization to create global degradation</h2>
-
-<p>Optimizing local work is important, but it should never introduce friction in other workcenters and, by extension, decrease performance of the value stream.</p>
-
-<p>Local optimization is often linked to the &quot;tribal warfare&quot; between organizations (e.g. development vs. operations, business vs. development, etc.).</p>
-
-<h2>Conclusion</h2>
-
-<p>Understanding and optimizing the flow of work within a value stream is crucial for achieving efficient and effective software delivery. By ensuring that work moves in one direction and continuously seeking to increase the flow, we can generate more value for customers and the business.</p>
-
-<p>Eliminating bottlenecks, matching the pace of the customer, and reducing work batch size are all key strategies to enhance flow. Moreover, actively addressing known defects, promoting collaboration across the value stream, and avoiding local optimizations that hinder overall performance are essential for achieving successful outcomes. By embracing these principles, we can unlock the full potential of DevOps and drive continuous improvement in software delivery processes.</p>
-
-<h2>Resources</h2>
-
-<ul><li><a href="https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/">The Three Ways: The Principles Underpinning DevOps</a></li><li><a href="https://itrevolution.com/articles/elements-of-the-first-way-and-the-devops-implications/">Elements Of The First Way: And The DevOps Implications</a></li><li><a href="https://en.wikipedia.org/wiki/Theory_of_constraints">Theory Of Constraints</a></li><li><a href="https://en.wikipedia.org/wiki/Lean_IT">Lean IT</a></li></ul>
-
-<hr/>
-
-<p>This is post 073 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Principles of DevOps: Introduction
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 11 Jul 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I recently changed roles in my company, and I can officially call myself a &quot;DevOps Engineer&quot; now. But what does that really mean?</p>
-
-<p>In an attempt to write down my thoughts about this topic, I&#39;m starting a series of blog posts called &quot;Principles of DevOps&quot;. I&#39;m usually very bad at sticking to things, so I&#39;m curious to see if this series will lead anywhere.</p>
-
-<p>To collect the posts of this series, I created a tag called <a href="/posts?tags=PrinciplesOfDevOps">#PrinciplesOfDevOps</a>. If you&#39;re reading this in the future, be sure to check out this tag to see all installments.</p>
-
-<h2>What is DevOps?</h2>
-
-<p>Let&#39;s kick off the series with a very basic question: What on earth is DevOps?</p>
-
-<p>DevOps is often used as an inflationary term to describe &quot;whatever comes after dev&quot;. This can&#39;t be further from the truth.</p>
-
-<p>In the past, developers, operations, designers, QA and other stakeholders of an applications were often implicitly trained to work in &quot;silos&quot;. Once designers have finished their job, they pass their mockups to developers. When developers are done writing the application, they pass their code to operations, whose job it is to deploy it.</p>
-
-<p>DevOps is a set of practices that aims to combine the work of project stakeholders to unite people, process, and technology in application planning, development, delivery, and operations. Although the term DevOps only consists of &quot;Dev&quot; and &quot;Ops&quot;, it has since evolved to include design, quality assurance and security. You may have heard of &quot;DevSecOps&quot;, which aims to incorporate more roles into the term, but &quot;DevOps&quot; seems to stick the best with most people.</p>
-
-<h2>What does a &quot;DevOps Engineer&quot; do?</h2>
-
-<p>I recently wrote a blog post about this: <a href="/posts/2023-04-22-the-role-of-a-devops-engineer">The role of a DevOps Engineer</a>.</p>
-
-<p>In short, the job of a DevOps Engineer is to reduce the friction between stakeholders of a project. A collegue of mine explained this in a really good way:</p>
-
-<blockquote><p>A DevOps Engineer doesn&#39;t push the button, they enable the developers to push the button themselves.</p></blockquote>
-
-<h2>Let&#39;s jump in!</h2>
-
-<p>I hope by now you have a vague sense of what DevOps is. Next up, I want to uncover the principles and practices of DevOps. Thanks for reading to the end!</p>
-
-<hr/>
-
-<p>This is post 072 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Optimizing work batch size
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-05-19-work-batch-sizing
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-05-19-work-batch-sizing?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 19 May 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;ve been playing 
-<a href="https://en.m.wikipedia.org/wiki/Carcassonne_(board_game)">Carcassonne</a> a lot with my girlfriend recently. It&#39;s a boardgame about building cities, roads and farms, and each completed &quot;project&quot; earns you some amount of points. The twist is that there&#39;s only a limited number of tiles, and once all tiles are used, the game is over unfinished projects are discarded.</p>
-
-<p>The first couple of playthroughs I tried to maximize my score by increasing the number of projects I actively had going. I&#39;d start a new city or road whenever I could, thinking that the multipliers you sometimes get would pay off in the end. Boy was I wrong.</p>
-
-<p>Where I&#39;m from, we have multiple sayings for this approach. &quot;Having too many irons in the fire&quot; or &quot;dancing on too many parties&quot;. I was too busy starting new projects instead of making actual progress.</p>
-
-<p>A far better approach is to finish projects early, earning less points, but with a greater certainty that they will pay off. With every project you start, the likelyhood of the other projects paying off decreases.</p>
-
-<p>Keeping batch sizes small was a key concept of the <a href="https://en.m.wikipedia.org/wiki/Lean_manufacturing">lean manufacturing movement</a> in the 1980s, and has since been adopted by the <a href="https://de.m.wikipedia.org/wiki/DevOps">DevOps movement</a> for the IT industry. If you want to learn more about this topic, you should check out <a href="https://itrevolution.com/product/the-devops-handbook-second-edition/">The DevOps Handbook</a>. It goes well beyond the basics of making IT processes more productive and efficient.</p>
-
-<p>After realizing that small batch sizes are the key to success, I haven&#39;t lost a game of Carcassonne since. I hope you&#39;re not reading this, honey.🤭</p>
-
-<hr/>
-
-<p>This is post 068 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Serverless Framework Retrospective
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 28 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>A current project requires the infrastructure to be highly scalable. It&#39;s expected that &gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&#39;t cut it. I decided to go all in on the <a href="https://www.serverless.com/">serverless</a> framework on AWS. Here&#39;s how it went.</p>
-
-<h3>Setup</h3>
-
-<p>Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.</p>
-
-<h3>The rest of the infrastructure</h3>
-
-<p>I decided to define the rest of the infrastructure (VPC, DB, cache, ...) in Terraform. But, since I wasn&#39;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.</p>
-
-<p>I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&#39;s deployed where, which leads to a lot of permission errors.</p>
-
-<p>In retrospect, I should&#39;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&#39;ll probably go that route instead.</p>
-
-<h3>Permissions</h3>
-
-<p>Serverless suggests to use admin permissions for deployments, and I see where they&#39;re coming from. Managing permissions in this framework is an absolute mess. Here&#39;s what the average deployment workflow looks like, if you want to use fine grained permissions:</p>
-
-<ol><li>Wait for CloudFormation to roll back changes (~2 minutes)</li><li>Update IAM role</li><li>Deploy Serverless App</li><li>If there&#39;s an error, go to 1</li></ol>
-
-<p>Thankfully, some people have already gone through the process of figuring this out. <a href="https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions">Here&#39;s</a> a great guide with a starting point of the needed permissions.</p>
-
-<h3>Conclusion</h3>
-
-<p>Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&#39;t &quot;just&quot; a dynamic website. The next time I&#39;m building a serverless application it&#39;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.</p>
-
-<hr/>
-
-<p>This is post 067 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                The role of a DevOps Engineer
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-22-the-role-of-a-devops-engineer
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-22-the-role-of-a-devops-engineer?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 22 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The term &quot;DevOps&quot; can be interpreted in many different ways. It&#39;s often thrown around as a buzzword whenever somebody is talking about &quot;what comes after development&quot;. Obviously, it&#39;s not just that. Or is it? It depends on whom you&#39;re talking to.</p>
-
-<p>Although I just recently started my new role as a &quot;DevOps Engineer&quot;, I&#39;m still discovering what that term means to me. I just had a fruitful conversation with the DevOps lead of a client, and they phrased this role in a very fitting way.</p>
-
-<blockquote><p>A DevOps Engineer doesn&#39;t push the button, they enable the developers to push the button themselves.</p></blockquote>
-
-<p>To me this role is fascinating, since it touches so many different aspects of software delivery.</p>
-
-<hr/>
-
-<p>This is post 065 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #devops</title>
+		<link>https://garrit.xyz/tags/devops</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/devops.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Cost per Request</title>
+			<link>https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-18-cost-per-request</guid>
+			<pubDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;When monitoring infrastructure, we often use metrics like &amp;ldquo;Requests per second&amp;rdquo; or &amp;ldquo;Time per request&amp;rdquo;.&lt;/p&gt;&#xA;&lt;p&gt;Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.&lt;/p&gt;&#xA;&lt;p&gt;What if we made &amp;ldquo;Cost per request&amp;rdquo; a key metric in our observability strategy, alongside &amp;ldquo;Requests per second&amp;rdquo;?&lt;/p&gt;&#xA;&lt;p&gt;If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&amp;rsquo;re overspending for our infrastructure compared to other companies or products.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Greg, the Developer</title>
+			<link>https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-05-greg-the-developer</guid>
+			<pubDate>Fri, 05 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>fun</category>
+			<category>shortstory</category>
+			<category>writing</category>
+			<category>programming</category>
+			<category>practices</category>
+			<category>devops</category>
+			<description>&lt;p&gt;This is Greg. Greg loves to play with his computer and create amazing things.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg.svg&#34; alt=&#34;Greg&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg&#34; alt=&#34;Greg and his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg&#34; alt=&#34;Greg learns from his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg&#34; alt=&#34;Greg has an idea&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg&#34; alt=&#34;Greg writes down what he learned&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Sometimes Greg and his friends make a mistake, but Greg knows that&amp;rsquo;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg&#34; alt=&#34;It’s okay to make mistakes&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is a good software developer. Be like Greg.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg&#34; alt=&#34;Greg is a good software developer&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Principles of DevOps: Flow</title>
+			<link>https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-07-12-principles-of-devops--flow</guid>
+			<pubDate>Wed, 12 Jul 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>devops</category>
+			<category>PrinciplesOfDevOps</category>
+			<category>tech</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This post is part of a series called &lt;a href=&#34;/tags/PrinciplesOfDevOps&#34;&gt;Principles of DevOps&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;Flow&amp;rdquo; refers to the performance of a system, as opposed to the performance of a specific silo or department.&lt;/p&gt;&#xA;&lt;p&gt;In our daily work, we often only see what&amp;rsquo;s inside our own silo. As a developer, we see requirements come in and code going out. In operations, we see code being pushed to a repository and pipelines deploying it to production. However, it&amp;rsquo;s crucial to understand the flow of work in a broader context.&lt;/p&gt;&#xA;&lt;p&gt;Most services or products have a &amp;ldquo;value stream&amp;rdquo; which describes how work is performed. You can think of the value stream as a carrier belt with multiple work centers. The first work center might be the business department, followed by a design team, a dev team, QA, operations and finally the customer. This structure might look different, depending on what product or service you are building.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-flow-of-work-should-always-go-in-one-direction&#34;&gt;The flow of work should always go in one direction&lt;/h2&gt;&#xA;&lt;p&gt;Work is typically generated at some point of the value stream. A requirement by the business department, an issue created by the QA team, an incident in operations, feedback from a customer, and so on.&lt;/p&gt;&#xA;&lt;p&gt;Regardless of where the work originates, the flow of work should always go in one direction: forward. Work moving backwards, or even standing still, introduces bottlenecks that prevent downstream work centers from properly working. Always seek to resolve these bottlenecks as soon as possible.&lt;/p&gt;&#xA;&lt;h2 id=&#34;always-seek-to-increase-flow&#34;&gt;Always seek to increase flow&lt;/h2&gt;&#xA;&lt;p&gt;The goal of almost any product or service is to bring value to the customer. More work flowing through the system means more value generated. But how do we increase the flow of work?&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Eliminate work in progress&lt;/strong&gt;. This almost always indicates a bottleneck in one of the workcenters. Work should always flow smoothly through the system. If a ticket is stuck in one department for too long, ask why and how this can be avoided in the future.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Match the pace of the customer&lt;/strong&gt;. If the value stream is pumping out more features than the customer demands, you are not generating value to the business.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Reduce work batch size&lt;/strong&gt;. By &lt;a href=&#34;https://garrit.xyz/posts/2023-05-19-work-batch-sizing&#34;&gt;iterating in small steps&lt;/a&gt;, you can adapt to changes more quickly. Split up requirements into smaller tickets and increase the amount of deployments.&lt;/p&gt;&#xA;&lt;p&gt;If you want to learn more about how to increase flow in a system, see &lt;a href=&#34;https://en.wikipedia.org/wiki/Theory_of_constraints&#34;&gt;theory of constraints&lt;/a&gt; and the &lt;a href=&#34;https://hbswk.hbs.edu/item/decoding-the-dna-of-the-toyota-production-system&#34;&gt;Toyota production system&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;never-unconsciously-pass-known-defects-downstream&#34;&gt;Never unconsciously pass known defects downstream&lt;/h2&gt;&#xA;&lt;p&gt;Aim to fix problems immedietely as they occur, especially if it&amp;rsquo;s higher up in the value stream. Everyone should be responsible for the work of the entire value stream instead of just their work center.&lt;/p&gt;&#xA;&lt;p&gt;If you notice work or problems being introduced multiple times, it&amp;rsquo;s likely the upstream work center is unaware of this. Immediately seek awareness and work together on resolving it.&lt;/p&gt;&#xA;&lt;h2 id=&#34;never-allow-local-optimization-to-create-global-degradation&#34;&gt;Never allow local optimization to create global degradation&lt;/h2&gt;&#xA;&lt;p&gt;Optimizing local work is important, but it should never introduce friction in other workcenters and, by extension, decrease performance of the value stream.&lt;/p&gt;&#xA;&lt;p&gt;Local optimization is often linked to the &amp;ldquo;tribal warfare&amp;rdquo; between organizations (e.g. development vs. operations, business vs. development, etc.).&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Understanding and optimizing the flow of work within a value stream is crucial for achieving efficient and effective software delivery. By ensuring that work moves in one direction and continuously seeking to increase the flow, we can generate more value for customers and the business.&lt;/p&gt;&#xA;&lt;p&gt;Eliminating bottlenecks, matching the pace of the customer, and reducing work batch size are all key strategies to enhance flow. Moreover, actively addressing known defects, promoting collaboration across the value stream, and avoiding local optimizations that hinder overall performance are essential for achieving successful outcomes. By embracing these principles, we can unlock the full potential of DevOps and drive continuous improvement in software delivery processes.&lt;/p&gt;&#xA;&lt;h2 id=&#34;resources&#34;&gt;Resources&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/&#34;&gt;The Three Ways: The Principles Underpinning DevOps&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://itrevolution.com/articles/elements-of-the-first-way-and-the-devops-implications/&#34;&gt;Elements Of The First Way: And The DevOps Implications&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Theory_of_constraints&#34;&gt;Theory Of Constraints&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Lean_IT&#34;&gt;Lean IT&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 073 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Principles of DevOps: Introduction</title>
+			<link>https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-07-11-principles-of-devops-introduction</guid>
+			<pubDate>Tue, 11 Jul 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>devops</category>
+			<category>PrinciplesOfDevOps</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I recently changed roles in my company, and I can officially call myself a &amp;ldquo;DevOps Engineer&amp;rdquo; now. But what does that really mean?&lt;/p&gt;&#xA;&lt;p&gt;In an attempt to write down my thoughts about this topic, I&amp;rsquo;m starting a series of blog posts called &amp;ldquo;Principles of DevOps&amp;rdquo;. I&amp;rsquo;m usually very bad at sticking to things, so I&amp;rsquo;m curious to see if this series will lead anywhere.&lt;/p&gt;&#xA;&lt;p&gt;To collect the posts of this series, I created a tag called &lt;a href=&#34;/tags/PrinciplesOfDevOps&#34;&gt;#PrinciplesOfDevOps&lt;/a&gt;. If you&amp;rsquo;re reading this in the future, be sure to check out this tag to see all installments.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-devops&#34;&gt;What is DevOps?&lt;/h2&gt;&#xA;&lt;p&gt;Let&amp;rsquo;s kick off the series with a very basic question: What on earth is DevOps?&lt;/p&gt;&#xA;&lt;p&gt;DevOps is often used as an inflationary term to describe &amp;ldquo;whatever comes after dev&amp;rdquo;. This can&amp;rsquo;t be further from the truth.&lt;/p&gt;&#xA;&lt;p&gt;In the past, developers, operations, designers, QA and other stakeholders of an applications were often implicitly trained to work in &amp;ldquo;silos&amp;rdquo;. Once designers have finished their job, they pass their mockups to developers. When developers are done writing the application, they pass their code to operations, whose job it is to deploy it.&lt;/p&gt;&#xA;&lt;p&gt;DevOps is a set of practices that aims to combine the work of project stakeholders to unite people, process, and technology in application planning, development, delivery, and operations. Although the term DevOps only consists of &amp;ldquo;Dev&amp;rdquo; and &amp;ldquo;Ops&amp;rdquo;, it has since evolved to include design, quality assurance and security. You may have heard of &amp;ldquo;DevSecOps&amp;rdquo;, which aims to incorporate more roles into the term, but &amp;ldquo;DevOps&amp;rdquo; seems to stick the best with most people.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-does-a-devops-engineer-do&#34;&gt;What does a &amp;ldquo;DevOps Engineer&amp;rdquo; do?&lt;/h2&gt;&#xA;&lt;p&gt;I recently wrote a blog post about this: &lt;a href=&#34;/posts/2023-04-22-the-role-of-a-devops-engineer&#34;&gt;The role of a DevOps Engineer&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;In short, the job of a DevOps Engineer is to reduce the friction between stakeholders of a project. A collegue of mine explained this in a really good way:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;A DevOps Engineer doesn&amp;rsquo;t push the button, they enable the developers to push the button themselves.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;h2 id=&#34;lets-jump-in&#34;&gt;Let&amp;rsquo;s jump in!&lt;/h2&gt;&#xA;&lt;p&gt;I hope by now you have a vague sense of what DevOps is. Next up, I want to uncover the principles and practices of DevOps. Thanks for reading to the end!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 072 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Optimizing work batch size</title>
+			<link>https://garrit.xyz/posts/2023-05-19-work-batch-sizing?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-05-19-work-batch-sizing</guid>
+			<pubDate>Fri, 19 May 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>learnings</category>
+			<category>life</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I&amp;rsquo;ve been playing&#xA;&lt;a href=&#34;https://en.m.wikipedia.org/wiki/Carcassonne_%28board_game%29&#34;&gt;Carcassonne&lt;/a&gt; a lot with my girlfriend recently. It&amp;rsquo;s a boardgame about building cities, roads and farms, and each completed &amp;ldquo;project&amp;rdquo; earns you some amount of points. The twist is that there&amp;rsquo;s only a limited number of tiles, and once all tiles are used, the game is over unfinished projects are discarded.&lt;/p&gt;&#xA;&lt;p&gt;The first couple of playthroughs I tried to maximize my score by increasing the number of projects I actively had going. I&amp;rsquo;d start a new city or road whenever I could, thinking that the multipliers you sometimes get would pay off in the end. Boy was I wrong.&lt;/p&gt;&#xA;&lt;p&gt;Where I&amp;rsquo;m from, we have multiple sayings for this approach. &amp;ldquo;Having too many irons in the fire&amp;rdquo; or &amp;ldquo;dancing on too many parties&amp;rdquo;. I was too busy starting new projects instead of making actual progress.&lt;/p&gt;&#xA;&lt;p&gt;A far better approach is to finish projects early, earning less points, but with a greater certainty that they will pay off. With every project you start, the likelyhood of the other projects paying off decreases.&lt;/p&gt;&#xA;&lt;p&gt;Keeping batch sizes small was a key concept of the &lt;a href=&#34;https://en.m.wikipedia.org/wiki/Lean_manufacturing&#34;&gt;lean manufacturing movement&lt;/a&gt; in the 1980s, and has since been adopted by the &lt;a href=&#34;https://de.m.wikipedia.org/wiki/DevOps&#34;&gt;DevOps movement&lt;/a&gt; for the IT industry. If you want to learn more about this topic, you should check out &lt;a href=&#34;https://itrevolution.com/product/the-devops-handbook-second-edition/&#34;&gt;The DevOps Handbook&lt;/a&gt;. It goes well beyond the basics of making IT processes more productive and efficient.&lt;/p&gt;&#xA;&lt;p&gt;After realizing that small batch sizes are the key to success, I haven&amp;rsquo;t lost a game of Carcassonne since. I hope you&amp;rsquo;re not reading this, honey.🤭&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 068 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Serverless Framework Retrospective</title>
+			<link>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective</guid>
+			<pubDate>Fri, 28 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>devops</category>
+			<category>serverless</category>
+			<category>tech</category>
+			<description>&lt;p&gt;A current project requires the infrastructure to be highly scalable. It&amp;rsquo;s expected that &amp;gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&amp;rsquo;t cut it. I decided to go all in on the &lt;a href=&#34;https://www.serverless.com/&#34;&gt;serverless&lt;/a&gt; framework on AWS. Here&amp;rsquo;s how it went.&lt;/p&gt;&#xA;&lt;h3 id=&#34;setup&#34;&gt;Setup&lt;/h3&gt;&#xA;&lt;p&gt;Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.&lt;/p&gt;&#xA;&lt;h3 id=&#34;the-rest-of-the-infrastructure&#34;&gt;The rest of the infrastructure&lt;/h3&gt;&#xA;&lt;p&gt;I decided to define the rest of the infrastructure (VPC, DB, cache, &amp;hellip;) in Terraform. But, since I wasn&amp;rsquo;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.&lt;/p&gt;&#xA;&lt;p&gt;I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&amp;rsquo;s deployed where, which leads to a lot of permission errors.&lt;/p&gt;&#xA;&lt;p&gt;In retrospect, I should&amp;rsquo;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&amp;rsquo;ll probably go that route instead.&lt;/p&gt;&#xA;&lt;h3 id=&#34;permissions&#34;&gt;Permissions&lt;/h3&gt;&#xA;&lt;p&gt;Serverless suggests to use admin permissions for deployments, and I see where they&amp;rsquo;re coming from. Managing permissions in this framework is an absolute mess. Here&amp;rsquo;s what the average deployment workflow looks like, if you want to use fine grained permissions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Wait for CloudFormation to roll back changes (~2 minutes)&lt;/li&gt;&#xA;&lt;li&gt;Update IAM role&lt;/li&gt;&#xA;&lt;li&gt;Deploy Serverless App&lt;/li&gt;&#xA;&lt;li&gt;If there&amp;rsquo;s an error, go to 1&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Thankfully, some people have already gone through the process of figuring this out. &lt;a href=&#34;https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions&#34;&gt;Here&amp;rsquo;s&lt;/a&gt; a great guide with a starting point of the needed permissions.&lt;/p&gt;&#xA;&lt;h3 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h3&gt;&#xA;&lt;p&gt;Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&amp;rsquo;t &amp;ldquo;just&amp;rdquo; a dynamic website. The next time I&amp;rsquo;m building a serverless application it&amp;rsquo;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 067 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>The role of a DevOps Engineer</title>
+			<link>https://garrit.xyz/posts/2023-04-22-the-role-of-a-devops-engineer?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-22-the-role-of-a-devops-engineer</guid>
+			<pubDate>Sat, 22 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;The term &amp;ldquo;DevOps&amp;rdquo; can be interpreted in many different ways. It&amp;rsquo;s often thrown around as a buzzword whenever somebody is talking about &amp;ldquo;what comes after development&amp;rdquo;. Obviously, it&amp;rsquo;s not just that. Or is it? It depends on whom you&amp;rsquo;re talking to.&lt;/p&gt;&#xA;&lt;p&gt;Although I just recently started my new role as a &amp;ldquo;DevOps Engineer&amp;rdquo;, I&amp;rsquo;m still discovering what that term means to me. I just had a fruitful conversation with the DevOps lead of a client, and they phrased this role in a very fitting way.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;A DevOps Engineer doesn&amp;rsquo;t push the button, they enable the developers to push the button themselves.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;To me this role is fascinating, since it touches so many different aspects of software delivery.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 065 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

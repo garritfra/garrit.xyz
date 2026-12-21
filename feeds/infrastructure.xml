@@ -1,523 +1,146 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 11 Nov 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                llmtee: A lightweight LLM proxy
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Nov 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> <a href="https://github.com/garritfra/llmtee">llmtee</a> is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&#39;s a single Go binary with a SQLite file.</p></blockquote>
-
-<p>I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on <a href="https://garrit.xyz/posts/2024-06-17-host-your-own-llm">Ollama</a>. What I didn&#39;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&#39;t show up in any of them.</p>
-
-<p>The existing tools didn&#39;t fit what I wanted. <a href="https://langfuse.com">Langfuse</a> wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. <a href="https://github.com/BerriAI/litellm">LiteLLM</a> is a full gateway with routing and fallbacks across 100+ providers. <a href="https://www.helicone.ai">Helicone</a> was the closest match, but it&#39;s been in <a href="https://www.mintlify.com/blog/mintlify-acquires-helicone">maintenance mode</a> since March. All I wanted was to answer &quot;what did this cost, and where did it go?&quot;, and to stop a runaway agent before it burns through my monthly budget.</p>
-
-<p>So I built llmtee.</p>
-
-<p><img alt="llmtee overview" src="/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png"/></p>
-
-<h2>How it works</h2>
-
-<p>The name comes from the Unix <code>tee</code>. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&#39;s base URL at it, and that&#39;s the whole integration:</p>
-
-<p><code></code>`sh
-docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \
-  -e LLMTEE<em>ADMIN</em>PASSWORD=change-me ghcr.io/garritfra/llmtee</p>
-
-<p>export OPENAI<em>BASE</em>URL=http://localhost:8080/openai/v1
-export ANTHROPIC<em>BASE</em>URL=http://localhost:8080/anthropic
-<code></code>`</p>
-
-<p>Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open <code>http://localhost:8080</code>, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, ...) with an environment variable like <code>LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434</code>.</p>
-
-<p>A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.</p>
-
-<p>On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with <code>make loadtest</code>.</p>
-
-<h2>Budgets</h2>
-
-<p>This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a <code>429</code> in the provider&#39;s error format and doesn&#39;t forward the request.</p>
-
-<p>You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:</p>
-
-<p><code>sh
-llmtee keys create hermes-agent --budget-day 5 --budget-month 60
-</code></p>
-
-<p>One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.</p>
-
-<h2>Honest numbers</h2>
-
-<p>llmtee never estimates tokens. It reads them from the provider&#39;s response. If a response contains no usage, the request is marked as &quot;usage unknown&quot;. For OpenAI streams, it adds <code>stream_options.include_usage</code> if the client didn&#39;t, so streams report usage too.</p>
-
-<p>Prices come from <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json">LiteLLM&#39;s price table</a>, embedded at build time. The cost is stored with each request, so a price change next month doesn&#39;t rewrite your history.</p>
-
-<h2>Getting your data out</h2>
-
-<ul><li>A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&#39;s server-rendered with Go templates and htmx.</li><li>CSV export, from the UI or with <code>llmtee export --range 30d</code>.</li><li>Prometheus metrics at <code>/metrics</code>.</li><li>An MCP server at <code>/mcp</code>, so you can ask your agent what it has been spending.</li></ul>
-
-<p>Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&#39;re stored. llmtee sends no telemetry.</p>
-
-<h2>What it isn&#39;t</h2>
-
-<p>llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&#39;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.</p>
-
-<p>It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor <code>/healthz</code> and keep the provider&#39;s direct URL at hand.</p>
-
-<p>The native Gemini, Azure OpenAI and Bedrock APIs aren&#39;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.</p>
-
-<h2>Try it</h2>
-
-<p>The code is on <a href="https://github.com/garritfra/llmtee">GitHub</a> under Apache-2.0. Binaries for Linux, macOS and Windows are on the <a href="https://github.com/garritfra/llmtee/releases">releases page</a>, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the <a href="https://github.com/garritfra/llmtee/blob/main/docs/integrations.md">docs</a>. If you&#39;re coming from Helicone, there&#39;s a <a href="https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md">migration guide</a> too.</p>
-
-<p>If you try it, I&#39;d love to hear how it goes. <a href="https://github.com/garritfra/llmtee/issues">Open an issue</a> or <a href="/contact">drop me a line</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                About Container Interfaces
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-03-25-container-interfaces
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-03-25-container-interfaces?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 25 Mar 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>There are a couple of interfaces that container orchestration systems (like <a href="https://kubernetes.io">Kubernetes</a>) implement to expose certain behavior to their container workloads. I will only be talking about Kubernetes in this post since it&#39;s the orchestrator I&#39;m most comfortable with, but some interfaces are also implemented in other orchestrators (like <a href="https://www.nomadproject.io/">HashiCorp Nomad</a>) too, which makes the interfaces cross-platform.</p>
-
-<h2>Container Storage Interface (CSI)</h2>
-
-<p>Storage behavior used to be built into Kubernetes. The <a href="https://github.com/container-storage-interface/spec/blob/master/spec.md">container storage interface (CSI)</a> defines a unified interface to manage storage volumes, regardless of the orchestrator (as long as they implement the CSI). This makes it way easier for third-party storage providers to expose data to Kubernetes. If a storage provider implements this interface, orchestrators can use it to provision volumes to containers. Notable storage providers are:</p>
-
-<ul><li><a href="https://github.com/kubernetes-csi/csi-driver-nfs">NFS</a></li><li><a href="https://github.com/kubernetes/cloud-provider-openstack/tree/master/pkg/csi/cinder">Cinder (Openstack)</a></li><li><a href="https://github.com/ceph/ceph-csi">Ceph</a></li><li><a href="https://github.com/kubernetes-sigs/aws-ebs-csi-driver">AWS EBS</a></li></ul>
-
-<p>A full list of CSI drivers can be found <a href="https://kubernetes-csi.github.io/docs/drivers.html">here</a>.</p>
-
-<h2>Container Runtime Interface (CRI)</h2>
-
-<p>The <a href="https://github.com/kubernetes/cri-api">Container Runtime Interface (CRI)</a> is an API that allows Kubernetes to use different container runtimes without needing to recompile the entire Kubernetes codebase. Before CRI, Kubernetes had a direct integration with Docker, making it difficult to use alternative container runtimes.</p>
-
-<p>CRI defines the API between Kubernetes components (specifically kubelet) and container runtimes. This abstraction allows Kubernetes to support multiple container runtimes simultaneously, giving users the flexibility to choose the runtime that best fits their needs. Some popular container runtimes that implement the CRI include:</p>
-
-<ul><li><a href="https://containerd.io/">containerd</a> - The industry-standard container runtime that powers Docker and is maintained by the CNCF</li><li><a href="https://cri-o.io/">CRI-O</a> - A lightweight runtime specifically designed for Kubernetes</li><li><a href="https://katacontainers.io/">Kata Containers</a> - A secure container runtime that uses hardware virtualization for stronger isolation</li></ul>
-
-<p>With CRI, switching between different runtimes becomes more straightforward, allowing operators to optimize for security, performance, or compatibility based on their specific requirements.</p>
-
-<h2>Container Network Interface (CNI)</h2>
-
-<p>The <a href="https://github.com/containernetworking/cni">Container Network Interface (CNI)</a> defines a standard for configuring network interfaces for Linux containers. Similar to CSI and CRI, the CNI was created to decouple Kubernetes from specific networking implementations, allowing for a pluggable architecture.</p>
-
-<p>CNI plugins are responsible for allocating IP addresses to pods and ensuring proper network connectivity between pods, nodes, and external networks. They implement features like network policies, load balancing, and network security. Some popular CNI plugins include:</p>
-
-<ul><li><a href="https://www.tigera.io/project-calico/">Calico</a> - Known for its performance, flexibility, and strong network policy support</li><li><a href="https://cilium.io/">Cilium</a> - Uses eBPF for high-performance networking and security</li><li><a href="https://github.com/flannel-io/flannel">Flannel</a> - Simple overlay network focused on ease of use</li><li><a href="https://github.com/aws/amazon-vpc-cni-k8s">AWS VPC CNI</a> - Integrates pods directly with Amazon VPC networking</li></ul>
-
-<p>Each CNI plugin has its strengths and is suitable for different use cases. For example, Calico excels at enforcing network policies, Cilium is optimized for performance and observability, while Flannel is valued for its simplicity.</p>
-
-<h2>Wrapping Up</h2>
-
-<p>One thing I&#39;ve always admired about Kubernetes is its pluggable architecture. These standardized interfaces (CSI, CRI, and CNI) showcase how well-designed the system really is. Instead of building everything into the core, the Kubernetes team made the smart decision to create extension points that allow the community to innovate without touching the core codebase.</p>
-
-<p>The great news? You don&#39;t <em>have</em> to swap out all these components or even understand them deeply to use Kubernetes effectively. While the array of options might seem daunting at first glance, most Kubernetes distributions (like EKS, GKE, AKS, or Rancher) come with sane defaults that work well out of the box. They&#39;ve already made sensible choices about which storage, runtime, and networking components to include.</p>
-
-<p>This pluggability is what makes Kubernetes so powerful for those who need it. Need a specific storage solution? Plug in a CSI driver. Want a more secure container runtime? Swap in a different CRI implementation. But for everyone else, the defaults will serve you just fine.</p>
-
-<p>The beauty of this approach is that it gives you room to grow. Start with the defaults, and when you have specific requirements, the extension points are there waiting for you. That&#39;s the real magic of Kubernetes – it works great out of the box but doesn&#39;t limit your options as your needs evolve.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Testing SMTP connections
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-06-27-testing-smtp-connections
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-06-27-testing-smtp-connections?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 27 Jun 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Just a quick note to my future self on how to test a SMTP connection with nothing but a tiny busybox container.</p>
-
-<p>In my case specifically, I tested the connection from inside a Kubernetes cluster. Here&#39;s the quickest way to get a temporary pod up and running:</p>
-
-<p><code>
-kubectl run -n backend -i --tty --rm debug --image=busybox --restart=Never
-</code></p>
-
-<p>Busybox comes with telnet installed, which we can use to establish a connection to the server:</p>
-
-<p><code>
-/ # telnet smtp.mydomain.com 25
-Connected to smtp.mydomain.com
-220 mail.mydomain.com ESMTP Postfix (SMTP)
-</code></p>
-
-<p>Next, we can issue the SMTP commands through the open TCP connection to send a test mail. Lines beginning with a status code are server responses:</p>
-
-<p><code></code>`
-HELO smtp.mydomain.com
-250 smtp.mydomain.com
-MAIL FROM:<a href="mailto:noreply@mydomain.com">noreply@mydomain.com</a>                       <br/>250 2.1.0 Ok
-RCPT TO:<a href="mailto:receiver@foo.com">receiver@foo.com</a>
-250 2.1.5 Ok
-DATA<br/>354 End data with &lt;CR&gt;&lt;LF&gt;.&lt;CR&gt;&lt;LF&gt;
-From: [noreply] <a href="mailto:noreply@mydomain.com">noreply@mydomain.com</a>
-To: [Receiver] <a href="mailto:receiver@foo.com">receiver@foo.com</a>
-Date: Thu, 27 Jun 2024 10:08:26 -0200
-Subject: Test Message</p>
-
-<p>This is a test message.</p>
-
-<p>.
-250 2.0.0 Ok: queued as 2478B7F135
-<code></code>`</p>
-
-<p>In case there&#39;s a firewall issue, you might not be able to establish a connection in the first place, or you won&#39;t get a reply to your TCP commands. In our case, everything worked fine.</p>
-
-<p>I hope this is useful!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Host your own LLM
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-06-17-host-your-own-llm
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-06-17-host-your-own-llm?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 17 Jun 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;m currently dipping my toes into Large Language Models (LLMs, or &quot;AI&quot;) and what you can do with them. It&#39;s a fascinating topic, so expect some more posts on this in the coming days and weeks.</p>
-
-<p>For starters, I wanted to document how I got my first LLM running on my local machine (a 2022 MacBook Pro). <a href="https://ollama.com/">Ollama</a> makes this process super easy. You just install it (<code>brew install ollama</code> in my case) and then run the model:</p>
-
-<p><code>
-ollama run llama3
-</code></p>
-
-<p>This will download the model and open a prompt, so you can start chatting right away!</p>
-
-<p>You can think of Ollama as the <a href="https://www.docker.com/">Docker</a> CLI but for LLMs. There&#39;s a <a href="https://ollama.com/library">directory of LLMs</a>, and if a model has multiple different sizes, you can use it like you would pull a different docker tag:</p>
-
-<p><code>
-ollama pull llama3:8b
-ollama pull llama3:70b
-</code></p>
-
-<p>The best thing about ollama is that it also exposes a web server for you to integrate the LLM into your application. As an example, here&#39;s how you would curl your local LLM:</p>
-
-<p><code>
-curl http://localhost:11434/api/chat -d &#39;{
-    &quot;model&quot;: &quot;llama3&quot;,      
-    &quot;messages&quot;: [{ &quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Are you a robot?&quot; }],
-    &quot;stream&quot;: false
-}&#39;
-{&quot;model&quot;:&quot;llama3&quot;,&quot;created_at&quot;:&quot;2024-06-17T11:19:23.510588Z&quot;,&quot;message&quot;:{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;I am not a human, but I&#39;m also not a traditional robot. I&#39;m an artificial intelligence language model designed to simulate conversation and answer questions to the best of my ability. My \&quot;brain\&quot; is a complex algorithm that processes natural language inputs and generates responses based on patterns and associations learned from large datasets.\n\nWhile I don&#39;t have a physical body or consciousness like humans do, I&#39;m designed to interact with humans in a way that feels natural and conversational. I can understand and respond to questions, make suggestions, and even tell jokes (though my humor may be a bit... algorithmic).\n\nSo, while I&#39;m not a human or a traditional robot, I exist at the intersection of technology and language, designed to assist and communicate with humans in a helpful way!&quot;},&quot;done_reason&quot;:&quot;stop&quot;,&quot;done&quot;:true,&quot;total_duration&quot;:12565842250,&quot;load_duration&quot;:7059262291,&quot;prompt_eval_count&quot;:15,&quot;prompt_eval_duration&quot;:331275000,&quot;eval_count&quot;:156,&quot;eval_duration&quot;:5172858000}
-</code></p>
-
-<p>If your local machine is not beefy enough and you want to try out a large LLM on a rented server (AWS has <code>g5.2xlarge</code>, which gave me good results for <code>mixtral 8x7b</code>), you also have to set <code>OLLAMA_HOST=0.0.0.0</code> in your environment variables to be able to reach the remote server. <strong>This exposes the LLM to the public internet, so be careful when chosing your deployment strategy.</strong></p>
-
-<p>And there you go! You just deployed your very own LLM. Pretty cool, huh?</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Going from self hosted to managed software
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 24 May 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Some time ago I was heavily into <a href="https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for">self hosting my own software</a>. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&#39;s better spent on other things in life.</p>
-
-<p>Today, I finally pulled the plug on <a href="https://miniflux.app/">Miniflux</a>, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.</p>
-
-<h2>Will I ever self host again?</h2>
-
-<p>I really don&#39;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&#39;t have managed hosting. For now though, I&#39;m planning on using managed services wherever I can. Nevertheless I&#39;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&#39;d encourage everyone to dip a toe into self hosting.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Cost per Request
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 18 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>When monitoring infrastructure, we often use metrics like &quot;Requests per second&quot; or &quot;Time per request&quot;.</p>
-
-<p>Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.</p>
-
-<p>What if we made &quot;Cost per request&quot; a key metric in our observability strategy, alongside &quot;Requests per second&quot;?</p>
-
-<p>If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&#39;re overspending for our infrastructure compared to other companies or products.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Notes on &quot;Immutability Changes Everything&quot;
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-21-notes-on-immutability
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-21-notes-on-immutability?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 21 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>Published books are immutable. Accountants don&#39;t use erasers or they go to jail.</p></blockquote>
-
-<p>The paper <a href="https://www.cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf">Immutability Changes Everything</a> by Pat Helland talks about the trend towards immutability in data storage thoughout all layers of the stack. From append-only apps (Record changes, then derive the current state), down to how bits are stored on a hard drive (e.g. Copy on Write).</p>
-
-<p>I stumbled upon this paper through the <a href="https://paperswelove.org/">Papers We Love</a> collection. I was specifically looking for a paper that&#39;s short and easy to comprehend, since I don&#39;t have much experience in reading scientific papers. This is absolutely both short and easy to comprehend. If you&#39;re a beginner like me, I can highly recommend this one to you.</p>
-
-<p>Key takeaways:</p>
-
-<ul><li>Immutability enables clean replication</li><li>Change logs (e.g. <a href="https://en.wikipedia.org/wiki/Write-ahead_logging">write-ahead logs</a>) are the source of truth. The database is a cache of a subset of those change logs</li><li>It&#39;s okay to consider violating <a href="https://en.wikipedia.org/wiki/Database_normalization">normalization</a> rules to trade storage cost for read speed</li><li>Modern SSDs minimize wear by storing new versions of data to other blocks instead of mutating the data in place</li><li>The cost of immutability is increased storage</li></ul>
-
-<hr/>
-
-<p>This is post 098 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Serverless Framework Retrospective
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 28 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>A current project requires the infrastructure to be highly scalable. It&#39;s expected that &gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&#39;t cut it. I decided to go all in on the <a href="https://www.serverless.com/">serverless</a> framework on AWS. Here&#39;s how it went.</p>
-
-<h3>Setup</h3>
-
-<p>Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.</p>
-
-<h3>The rest of the infrastructure</h3>
-
-<p>I decided to define the rest of the infrastructure (VPC, DB, cache, ...) in Terraform. But, since I wasn&#39;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.</p>
-
-<p>I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&#39;s deployed where, which leads to a lot of permission errors.</p>
-
-<p>In retrospect, I should&#39;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&#39;ll probably go that route instead.</p>
-
-<h3>Permissions</h3>
-
-<p>Serverless suggests to use admin permissions for deployments, and I see where they&#39;re coming from. Managing permissions in this framework is an absolute mess. Here&#39;s what the average deployment workflow looks like, if you want to use fine grained permissions:</p>
-
-<ol><li>Wait for CloudFormation to roll back changes (~2 minutes)</li><li>Update IAM role</li><li>Deploy Serverless App</li><li>If there&#39;s an error, go to 1</li></ol>
-
-<p>Thankfully, some people have already gone through the process of figuring this out. <a href="https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions">Here&#39;s</a> a great guide with a starting point of the needed permissions.</p>
-
-<h3>Conclusion</h3>
-
-<p>Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&#39;t &quot;just&quot; a dynamic website. The next time I&#39;m building a serverless application it&#39;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.</p>
-
-<hr/>
-
-<p>This is post 067 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Designing resilient cloud infrastructure
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 30 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>As mentioned in a <a href="/posts/2023-03-16-terraform-project-learnings">previous post</a>, I&#39;m currently finishing up building my first cloud infrastructure on AWS for a client at work. During the development, I learned a lot about designing components to be resilient and scalable. Here are some key takeaways.</p>
-
-<p>One of the most critical components of a resilient infrastructure is redundancy. On AWS, you place your components inside a &quot;region&quot;. This could be <code>eu-central-1</code> (Frankfurt) or <code>us-east-1</code> (North Virgina), etc. To further reduce the risk of an outage, each region is divided into multiple <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html">Availability Zones</a> (AZs). The AZs of a region are usually located some distance apart from each other. In case of a flood, a fire or a bomb detonating near one AZ, the other AZs should in most cases still be intact. You should have at least two, preferably three replicas of each component across multiple availability zones in a region. By having replicas of your components in different availability zones, you reduce the risk of downtime caused by an outage in a single availability zone.</p>
-
-<p>Another way to ensure scalability and resilience for your database is to use <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html">Aurora Serverless v2</a>. This database service is specifically designed for scalable, on-demand, and cost-effective performance. The database scales itself up or down based on the workload, which allows you to automatically and dynamically adjust the database capacity to meet the demand of your application, ensuring that your application is responsive and performs well without the need for manual intervention. Adding Serverless instances to an existing RDS cluster is also a seemless proccess.</p>
-
-<p>In addition to switching to Aurora Serverless v2, using read replicas for cache and database in a separate availability zone can act as a hot standby without extra configuration. Keep in mind that read replicas are only utilized by explicitly using the read-only endpoint of a cluster. But even if you&#39;re only using the &quot;main&quot; cluster endpoint (and therefore just the primary instance), a read replica can promote itself to the primary instance in case of a fail over, which drastically reduces downtime.</p>
-
-<p>When using Amazon Elastic Container Service (ECS), use Fargate as opposed to EC2 instances. Fargate is a serverless compute engine for containers that allows you to run containers without having to manage the underlying infrastructure. It smartly locates instances across availability zones, ensuring that your application is always available.</p>
-
-<p>In conclusion, you should always ensure that there are more than one instance of a component in your infrastructure. There are also services on AWS that abstract away the physical infrastructure (Fargate, S3, Lambda) and use a multi-AZ pattern by default.</p>
-
-<hr/>
-
-<p>This is post 061 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Terraform project learnings
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-16-terraform-project-learnings
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-16-terraform-project-learnings?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 16 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just finished my first ever infrastructure project for a client. My Terraform skills are good enough to be dangerous, but during the development of this project I learned a lot that I would do differently next time.</p>
-
-<h2>Project structure</h2>
-
-<p>Having worked with semi-professional Terraform code before, I applied what I knew to my new project. That was mainly that we have a shared base and an overlay directory for each environment. I went with a single Terraform module for the shared infrastructure, and variables for each environment. Naively, roughly every service had their own file.</p>
-
-<p><code>
-.
-├── modules
-│   └── infrastructure
-│       ├── alb.tf
-│       ├── cache.tf
-│       ├── database.tf
-│       ├── dns.tf
-│       ├── ecr.tf
-│       ├── ecs.tf
-│       ├── iam.tf
-│       ├── logs.tf
-│       ├── main.tf
-│       ├── network.tf
-│       ├── secrets.tf
-│       ├── security.tf
-│       ├── ssl.tf
-│       ├── state.tf
-│       └── variables.tf
-├── production
-│   ├── main.tf
-│   └── secrets.tf
-└── staging
-    ├── main.tf
-    └── secrets.tf
-</code></p>
-
-<p>This works very well, but I already started running into issues extending this setup. For my next project, I would probably find individual components and turn them into smaller reusable submodules. If I were to rewrite the project above, I would probably structure it like this (not a complete project, but I think you get the idea):</p>
-
-<p><code>
-.
-├── modules
-│   └── infrastructure
-│       ├── main.tf
-│       ├── modules
-│       │   ├── database
-│       │   │   ├── iam.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   ├── rds.tf
-│       │   │   └── variables.tf
-│       │   ├── loadbalancer
-│       │   │   ├── alb.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   └── variables.tf
-│       │   ├── network
-│       │   │   ├── dns.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   ├── ssl.tf
-│       │   │   ├── variables.tf
-│       │   │   └── vpc.tf
-│       │   ├── service
-│       │   │   ├── ecr.tf
-│       │   │   ├── ecs.tf
-│       │   │   ├── iam.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   └── variables.tf
-│       │   └── state
-│       │       ├── locks.tf
-│       │       ├── main.tf
-│       │       ├── outputs.tf
-│       │       ├── s3.tf
-│       │       └── variables.tf
-│       ├── main.tf
-│       ├── outputs.tf
-│       └── variables.tf
-├── production
-│   ├── main.tf
-│   └── secrets.tf
-└── staging
-    ├── main.tf
-    └── secrets.tf
-</code></p>
-
-<h2>Secrets</h2>
-
-<p>I decided to use <a href="https://github.com/AGWA/git-crypt">git-crypt</a> to manage secrets, but that was only before I learned about <a href="https://github.com/mozilla/sops">SOPS</a>. It&#39;s too late to migrate now, but if I could, I would choose SOPS for secrets any day of the week for upcoming projects. It even has a <a href="https://registry.terraform.io/providers/carlpett/sops/latest/docs">Terraform provider</a>, so there&#39;s no excuse not to use it. ;)</p>
-
-<h2>Conclusion</h2>
-
-<p>Overall I&#39;m pretty happy with how the project turned out, but there are some things that I learned during this project that will pay off later.</p>
-
-<hr/>
-
-<p>This is post 057 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #infrastructure</title>
+		<link>https://garrit.xyz/tags/infrastructure</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/infrastructure.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>llmtee: A lightweight LLM proxy</title>
+			<link>https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-11-11-introducing-llmtee</guid>
+			<pubDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>ai</category>
+			<category>llm</category>
+			<category>homelab</category>
+			<category>infrastructure</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;llmtee&lt;/a&gt; is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&amp;rsquo;s a single Go binary with a SQLite file.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on &lt;a href=&#34;https://garrit.xyz/posts/2024-06-17-host-your-own-llm&#34;&gt;Ollama&lt;/a&gt;. What I didn&amp;rsquo;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&amp;rsquo;t show up in any of them.&lt;/p&gt;&#xA;&lt;p&gt;The existing tools didn&amp;rsquo;t fit what I wanted. &lt;a href=&#34;https://langfuse.com&#34;&gt;Langfuse&lt;/a&gt; wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. &lt;a href=&#34;https://github.com/BerriAI/litellm&#34;&gt;LiteLLM&lt;/a&gt; is a full gateway with routing and fallbacks across 100+ providers. &lt;a href=&#34;https://www.helicone.ai&#34;&gt;Helicone&lt;/a&gt; was the closest match, but it&amp;rsquo;s been in &lt;a href=&#34;https://www.mintlify.com/blog/mintlify-acquires-helicone&#34;&gt;maintenance mode&lt;/a&gt; since March. All I wanted was to answer &amp;ldquo;what did this cost, and where did it go?&amp;rdquo;, and to stop a runaway agent before it burns through my monthly budget.&lt;/p&gt;&#xA;&lt;p&gt;So I built llmtee.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png&#34; alt=&#34;llmtee overview&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-it-works&#34;&gt;How it works&lt;/h2&gt;&#xA;&lt;p&gt;The name comes from the Unix &lt;code&gt;tee&lt;/code&gt;. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&amp;rsquo;s base URL at it, and that&amp;rsquo;s the whole integration:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \&#xA;  -e LLMTEE_ADMIN_PASSWORD=change-me ghcr.io/garritfra/llmtee&#xA;&#xA;export OPENAI_BASE_URL=http://localhost:8080/openai/v1&#xA;export ANTHROPIC_BASE_URL=http://localhost:8080/anthropic&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open &lt;code&gt;http://localhost:8080&lt;/code&gt;, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, &amp;hellip;) with an environment variable like &lt;code&gt;LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.&lt;/p&gt;&#xA;&lt;p&gt;On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with &lt;code&gt;make loadtest&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;budgets&#34;&gt;Budgets&lt;/h2&gt;&#xA;&lt;p&gt;This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a &lt;code&gt;429&lt;/code&gt; in the provider&amp;rsquo;s error format and doesn&amp;rsquo;t forward the request.&lt;/p&gt;&#xA;&lt;p&gt;You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;llmtee keys create hermes-agent --budget-day 5 --budget-month 60&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.&lt;/p&gt;&#xA;&lt;h2 id=&#34;honest-numbers&#34;&gt;Honest numbers&lt;/h2&gt;&#xA;&lt;p&gt;llmtee never estimates tokens. It reads them from the provider&amp;rsquo;s response. If a response contains no usage, the request is marked as &amp;ldquo;usage unknown&amp;rdquo;. For OpenAI streams, it adds &lt;code&gt;stream_options.include_usage&lt;/code&gt; if the client didn&amp;rsquo;t, so streams report usage too.&lt;/p&gt;&#xA;&lt;p&gt;Prices come from &lt;a href=&#34;https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json&#34;&gt;LiteLLM&amp;rsquo;s price table&lt;/a&gt;, embedded at build time. The cost is stored with each request, so a price change next month doesn&amp;rsquo;t rewrite your history.&lt;/p&gt;&#xA;&lt;h2 id=&#34;getting-your-data-out&#34;&gt;Getting your data out&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&amp;rsquo;s server-rendered with Go templates and htmx.&lt;/li&gt;&#xA;&lt;li&gt;CSV export, from the UI or with &lt;code&gt;llmtee export --range 30d&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;Prometheus metrics at &lt;code&gt;/metrics&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;An MCP server at &lt;code&gt;/mcp&lt;/code&gt;, so you can ask your agent what it has been spending.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&amp;rsquo;re stored. llmtee sends no telemetry.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-it-isnt&#34;&gt;What it isn&amp;rsquo;t&lt;/h2&gt;&#xA;&lt;p&gt;llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&amp;rsquo;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.&lt;/p&gt;&#xA;&lt;p&gt;It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor &lt;code&gt;/healthz&lt;/code&gt; and keep the provider&amp;rsquo;s direct URL at hand.&lt;/p&gt;&#xA;&lt;p&gt;The native Gemini, Azure OpenAI and Bedrock APIs aren&amp;rsquo;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.&lt;/p&gt;&#xA;&lt;h2 id=&#34;try-it&#34;&gt;Try it&lt;/h2&gt;&#xA;&lt;p&gt;The code is on &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;GitHub&lt;/a&gt; under Apache-2.0. Binaries for Linux, macOS and Windows are on the &lt;a href=&#34;https://github.com/garritfra/llmtee/releases&#34;&gt;releases page&lt;/a&gt;, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/integrations.md&#34;&gt;docs&lt;/a&gt;. If you&amp;rsquo;re coming from Helicone, there&amp;rsquo;s a &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md&#34;&gt;migration guide&lt;/a&gt; too.&lt;/p&gt;&#xA;&lt;p&gt;If you try it, I&amp;rsquo;d love to hear how it goes. &lt;a href=&#34;https://github.com/garritfra/llmtee/issues&#34;&gt;Open an issue&lt;/a&gt; or &lt;a href=&#34;/contact&#34;&gt;drop me a line&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>About Container Interfaces</title>
+			<link>https://garrit.xyz/posts/2025-03-25-container-interfaces?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-03-25-container-interfaces</guid>
+			<pubDate>Tue, 25 Mar 2025 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>tech</category>
+			<description>&lt;p&gt;There are a couple of interfaces that container orchestration systems (like &lt;a href=&#34;https://kubernetes.io&#34;&gt;Kubernetes&lt;/a&gt;) implement to expose certain behavior to their container workloads. I will only be talking about Kubernetes in this post since it&amp;rsquo;s the orchestrator I&amp;rsquo;m most comfortable with, but some interfaces are also implemented in other orchestrators (like &lt;a href=&#34;https://www.nomadproject.io/&#34;&gt;HashiCorp Nomad&lt;/a&gt;) too, which makes the interfaces cross-platform.&lt;/p&gt;&#xA;&lt;h2 id=&#34;container-storage-interface-csi&#34;&gt;Container Storage Interface (CSI)&lt;/h2&gt;&#xA;&lt;p&gt;Storage behavior used to be built into Kubernetes. The &lt;a href=&#34;https://github.com/container-storage-interface/spec/blob/master/spec.md&#34;&gt;container storage interface (CSI)&lt;/a&gt; defines a unified interface to manage storage volumes, regardless of the orchestrator (as long as they implement the CSI). This makes it way easier for third-party storage providers to expose data to Kubernetes. If a storage provider implements this interface, orchestrators can use it to provision volumes to containers. Notable storage providers are:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/kubernetes-csi/csi-driver-nfs&#34;&gt;NFS&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/kubernetes/cloud-provider-openstack/tree/master/pkg/csi/cinder&#34;&gt;Cinder (Openstack)&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/ceph/ceph-csi&#34;&gt;Ceph&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/kubernetes-sigs/aws-ebs-csi-driver&#34;&gt;AWS EBS&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;A full list of CSI drivers can be found &lt;a href=&#34;https://kubernetes-csi.github.io/docs/drivers.html&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;container-runtime-interface-cri&#34;&gt;Container Runtime Interface (CRI)&lt;/h2&gt;&#xA;&lt;p&gt;The &lt;a href=&#34;https://github.com/kubernetes/cri-api&#34;&gt;Container Runtime Interface (CRI)&lt;/a&gt; is an API that allows Kubernetes to use different container runtimes without needing to recompile the entire Kubernetes codebase. Before CRI, Kubernetes had a direct integration with Docker, making it difficult to use alternative container runtimes.&lt;/p&gt;&#xA;&lt;p&gt;CRI defines the API between Kubernetes components (specifically kubelet) and container runtimes. This abstraction allows Kubernetes to support multiple container runtimes simultaneously, giving users the flexibility to choose the runtime that best fits their needs. Some popular container runtimes that implement the CRI include:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://containerd.io/&#34;&gt;containerd&lt;/a&gt; - The industry-standard container runtime that powers Docker and is maintained by the CNCF&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://cri-o.io/&#34;&gt;CRI-O&lt;/a&gt; - A lightweight runtime specifically designed for Kubernetes&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://katacontainers.io/&#34;&gt;Kata Containers&lt;/a&gt; - A secure container runtime that uses hardware virtualization for stronger isolation&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;With CRI, switching between different runtimes becomes more straightforward, allowing operators to optimize for security, performance, or compatibility based on their specific requirements.&lt;/p&gt;&#xA;&lt;h2 id=&#34;container-network-interface-cni&#34;&gt;Container Network Interface (CNI)&lt;/h2&gt;&#xA;&lt;p&gt;The &lt;a href=&#34;https://github.com/containernetworking/cni&#34;&gt;Container Network Interface (CNI)&lt;/a&gt; defines a standard for configuring network interfaces for Linux containers. Similar to CSI and CRI, the CNI was created to decouple Kubernetes from specific networking implementations, allowing for a pluggable architecture.&lt;/p&gt;&#xA;&lt;p&gt;CNI plugins are responsible for allocating IP addresses to pods and ensuring proper network connectivity between pods, nodes, and external networks. They implement features like network policies, load balancing, and network security. Some popular CNI plugins include:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.tigera.io/project-calico/&#34;&gt;Calico&lt;/a&gt; - Known for its performance, flexibility, and strong network policy support&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://cilium.io/&#34;&gt;Cilium&lt;/a&gt; - Uses eBPF for high-performance networking and security&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/flannel-io/flannel&#34;&gt;Flannel&lt;/a&gt; - Simple overlay network focused on ease of use&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/aws/amazon-vpc-cni-k8s&#34;&gt;AWS VPC CNI&lt;/a&gt; - Integrates pods directly with Amazon VPC networking&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Each CNI plugin has its strengths and is suitable for different use cases. For example, Calico excels at enforcing network policies, Cilium is optimized for performance and observability, while Flannel is valued for its simplicity.&lt;/p&gt;&#xA;&lt;h2 id=&#34;wrapping-up&#34;&gt;Wrapping Up&lt;/h2&gt;&#xA;&lt;p&gt;One thing I&amp;rsquo;ve always admired about Kubernetes is its pluggable architecture. These standardized interfaces (CSI, CRI, and CNI) showcase how well-designed the system really is. Instead of building everything into the core, the Kubernetes team made the smart decision to create extension points that allow the community to innovate without touching the core codebase.&lt;/p&gt;&#xA;&lt;p&gt;The great news? You don&amp;rsquo;t &lt;em&gt;have&lt;/em&gt; to swap out all these components or even understand them deeply to use Kubernetes effectively. While the array of options might seem daunting at first glance, most Kubernetes distributions (like EKS, GKE, AKS, or Rancher) come with sane defaults that work well out of the box. They&amp;rsquo;ve already made sensible choices about which storage, runtime, and networking components to include.&lt;/p&gt;&#xA;&lt;p&gt;This pluggability is what makes Kubernetes so powerful for those who need it. Need a specific storage solution? Plug in a CSI driver. Want a more secure container runtime? Swap in a different CRI implementation. But for everyone else, the defaults will serve you just fine.&lt;/p&gt;&#xA;&lt;p&gt;The beauty of this approach is that it gives you room to grow. Start with the defaults, and when you have specific requirements, the extension points are there waiting for you. That&amp;rsquo;s the real magic of Kubernetes – it works great out of the box but doesn&amp;rsquo;t limit your options as your needs evolve.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Testing SMTP connections</title>
+			<link>https://garrit.xyz/posts/2024-06-27-testing-smtp-connections?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-06-27-testing-smtp-connections</guid>
+			<pubDate>Thu, 27 Jun 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Just a quick note to my future self on how to test a SMTP connection with nothing but a tiny busybox container.&lt;/p&gt;&#xA;&lt;p&gt;In my case specifically, I tested the connection from inside a Kubernetes cluster. Here&amp;rsquo;s the quickest way to get a temporary pod up and running:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;kubectl run -n backend -i --tty --rm debug --image=busybox --restart=Never&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Busybox comes with telnet installed, which we can use to establish a connection to the server:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;/ # telnet smtp.mydomain.com 25&#xD;&#xA;Connected to smtp.mydomain.com&#xD;&#xA;220 mail.mydomain.com ESMTP Postfix (SMTP)&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Next, we can issue the SMTP commands through the open TCP connection to send a test mail. Lines beginning with a status code are server responses:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;HELO smtp.mydomain.com&#xD;&#xA;250 smtp.mydomain.com&#xD;&#xA;MAIL FROM:&amp;lt;noreply@mydomain.com&amp;gt;                         &#xD;&#xA;250 2.1.0 Ok&#xD;&#xA;RCPT TO:&amp;lt;receiver@foo.com&amp;gt;&#xD;&#xA;250 2.1.5 Ok&#xD;&#xA;DATA  &#xD;&#xA;354 End data with &amp;lt;CR&amp;gt;&amp;lt;LF&amp;gt;.&amp;lt;CR&amp;gt;&amp;lt;LF&amp;gt;&#xD;&#xA;From: [noreply] &amp;lt;noreply@mydomain.com&amp;gt;&#xD;&#xA;To: [Receiver] &amp;lt;receiver@foo.com&amp;gt;&#xD;&#xA;Date: Thu, 27 Jun 2024 10:08:26 -0200&#xD;&#xA;Subject: Test Message&#xD;&#xA;&#xD;&#xA;This is a test message.&#xD;&#xA;&#xD;&#xA;.&#xD;&#xA;250 2.0.0 Ok: queued as 2478B7F135&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;In case there&amp;rsquo;s a firewall issue, you might not be able to establish a connection in the first place, or you won&amp;rsquo;t get a reply to your TCP commands. In our case, everything worked fine.&lt;/p&gt;&#xA;&lt;p&gt;I hope this is useful!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Host your own LLM</title>
+			<link>https://garrit.xyz/posts/2024-06-17-host-your-own-llm?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-06-17-host-your-own-llm</guid>
+			<pubDate>Mon, 17 Jun 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;I&amp;rsquo;m currently dipping my toes into Large Language Models (LLMs, or &amp;ldquo;AI&amp;rdquo;) and what you can do with them. It&amp;rsquo;s a fascinating topic, so expect some more posts on this in the coming days and weeks.&lt;/p&gt;&#xA;&lt;p&gt;For starters, I wanted to document how I got my first LLM running on my local machine (a 2022 MacBook Pro). &lt;a href=&#34;https://ollama.com/&#34;&gt;Ollama&lt;/a&gt; makes this process super easy. You just install it (&lt;code&gt;brew install ollama&lt;/code&gt; in my case) and then run the model:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ollama run llama3&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will download the model and open a prompt, so you can start chatting right away!&lt;/p&gt;&#xA;&lt;p&gt;You can think of Ollama as the &lt;a href=&#34;https://www.docker.com/&#34;&gt;Docker&lt;/a&gt; CLI but for LLMs. There&amp;rsquo;s a &lt;a href=&#34;https://ollama.com/library&#34;&gt;directory of LLMs&lt;/a&gt;, and if a model has multiple different sizes, you can use it like you would pull a different docker tag:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ollama pull llama3:8b&#xD;&#xA;ollama pull llama3:70b&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;The best thing about ollama is that it also exposes a web server for you to integrate the LLM into your application. As an example, here&amp;rsquo;s how you would curl your local LLM:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;curl http://localhost:11434/api/chat -d &#39;{&#xD;&#xA;    &amp;quot;model&amp;quot;: &amp;quot;llama3&amp;quot;,      &#xD;&#xA;    &amp;quot;messages&amp;quot;: [{ &amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Are you a robot?&amp;quot; }],&#xD;&#xA;    &amp;quot;stream&amp;quot;: false&#xD;&#xA;}&#39;&#xD;&#xA;{&amp;quot;model&amp;quot;:&amp;quot;llama3&amp;quot;,&amp;quot;created_at&amp;quot;:&amp;quot;2024-06-17T11:19:23.510588Z&amp;quot;,&amp;quot;message&amp;quot;:{&amp;quot;role&amp;quot;:&amp;quot;assistant&amp;quot;,&amp;quot;content&amp;quot;:&amp;quot;I am not a human, but I&#39;m also not a traditional robot. I&#39;m an artificial intelligence language model designed to simulate conversation and answer questions to the best of my ability. My \&amp;quot;brain\&amp;quot; is a complex algorithm that processes natural language inputs and generates responses based on patterns and associations learned from large datasets.\n\nWhile I don&#39;t have a physical body or consciousness like humans do, I&#39;m designed to interact with humans in a way that feels natural and conversational. I can understand and respond to questions, make suggestions, and even tell jokes (though my humor may be a bit... algorithmic).\n\nSo, while I&#39;m not a human or a traditional robot, I exist at the intersection of technology and language, designed to assist and communicate with humans in a helpful way!&amp;quot;},&amp;quot;done_reason&amp;quot;:&amp;quot;stop&amp;quot;,&amp;quot;done&amp;quot;:true,&amp;quot;total_duration&amp;quot;:12565842250,&amp;quot;load_duration&amp;quot;:7059262291,&amp;quot;prompt_eval_count&amp;quot;:15,&amp;quot;prompt_eval_duration&amp;quot;:331275000,&amp;quot;eval_count&amp;quot;:156,&amp;quot;eval_duration&amp;quot;:5172858000}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If your local machine is not beefy enough and you want to try out a large LLM on a rented server (AWS has &lt;code&gt;g5.2xlarge&lt;/code&gt;, which gave me good results for &lt;code&gt;mixtral 8x7b&lt;/code&gt;), you also have to set &lt;code&gt;OLLAMA_HOST=0.0.0.0&lt;/code&gt; in your environment variables to be able to reach the remote server. &lt;strong&gt;This exposes the LLM to the public internet, so be careful when chosing your deployment strategy.&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;And there you go! You just deployed your very own LLM. Pretty cool, huh?&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Going from self hosted to managed software</title>
+			<link>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software</guid>
+			<pubDate>Fri, 24 May 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>opinion</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Some time ago I was heavily into &lt;a href=&#34;https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for&#34;&gt;self hosting my own software&lt;/a&gt;. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&amp;rsquo;s better spent on other things in life.&lt;/p&gt;&#xA;&lt;p&gt;Today, I finally pulled the plug on &lt;a href=&#34;https://miniflux.app/&#34;&gt;Miniflux&lt;/a&gt;, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.&lt;/p&gt;&#xA;&lt;h2 id=&#34;will-i-ever-self-host-again&#34;&gt;Will I ever self host again?&lt;/h2&gt;&#xA;&lt;p&gt;I really don&amp;rsquo;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&amp;rsquo;t have managed hosting. For now though, I&amp;rsquo;m planning on using managed services wherever I can. Nevertheless I&amp;rsquo;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&amp;rsquo;d encourage everyone to dip a toe into self hosting.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Cost per Request</title>
+			<link>https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-18-cost-per-request</guid>
+			<pubDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;When monitoring infrastructure, we often use metrics like &amp;ldquo;Requests per second&amp;rdquo; or &amp;ldquo;Time per request&amp;rdquo;.&lt;/p&gt;&#xA;&lt;p&gt;Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.&lt;/p&gt;&#xA;&lt;p&gt;What if we made &amp;ldquo;Cost per request&amp;rdquo; a key metric in our observability strategy, alongside &amp;ldquo;Requests per second&amp;rdquo;?&lt;/p&gt;&#xA;&lt;p&gt;If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&amp;rsquo;re overspending for our infrastructure compared to other companies or products.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Notes on &#34;Immutability Changes Everything&#34;</title>
+			<link>https://garrit.xyz/posts/2023-12-21-notes-on-immutability?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-21-notes-on-immutability</guid>
+			<pubDate>Thu, 21 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>review</category>
+			<category>tech</category>
+			<category>papers</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;Published books are immutable. Accountants don&amp;rsquo;t use erasers or they go to jail.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;The paper &lt;a href=&#34;https://www.cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf&#34;&gt;Immutability Changes Everything&lt;/a&gt; by Pat Helland talks about the trend towards immutability in data storage thoughout all layers of the stack. From append-only apps (Record changes, then derive the current state), down to how bits are stored on a hard drive (e.g. Copy on Write).&lt;/p&gt;&#xA;&lt;p&gt;I stumbled upon this paper through the &lt;a href=&#34;https://paperswelove.org/&#34;&gt;Papers We Love&lt;/a&gt; collection. I was specifically looking for a paper that&amp;rsquo;s short and easy to comprehend, since I don&amp;rsquo;t have much experience in reading scientific papers. This is absolutely both short and easy to comprehend. If you&amp;rsquo;re a beginner like me, I can highly recommend this one to you.&lt;/p&gt;&#xA;&lt;p&gt;Key takeaways:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Immutability enables clean replication&lt;/li&gt;&#xA;&lt;li&gt;Change logs (e.g. &lt;a href=&#34;https://en.wikipedia.org/wiki/Write-ahead_logging&#34;&gt;write-ahead logs&lt;/a&gt;) are the source of truth. The database is a cache of a subset of those change logs&lt;/li&gt;&#xA;&lt;li&gt;It&amp;rsquo;s okay to consider violating &lt;a href=&#34;https://en.wikipedia.org/wiki/Database_normalization&#34;&gt;normalization&lt;/a&gt; rules to trade storage cost for read speed&lt;/li&gt;&#xA;&lt;li&gt;Modern SSDs minimize wear by storing new versions of data to other blocks instead of mutating the data in place&lt;/li&gt;&#xA;&lt;li&gt;The cost of immutability is increased storage&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 098 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Serverless Framework Retrospective</title>
+			<link>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective</guid>
+			<pubDate>Fri, 28 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>devops</category>
+			<category>serverless</category>
+			<category>tech</category>
+			<description>&lt;p&gt;A current project requires the infrastructure to be highly scalable. It&amp;rsquo;s expected that &amp;gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&amp;rsquo;t cut it. I decided to go all in on the &lt;a href=&#34;https://www.serverless.com/&#34;&gt;serverless&lt;/a&gt; framework on AWS. Here&amp;rsquo;s how it went.&lt;/p&gt;&#xA;&lt;h3 id=&#34;setup&#34;&gt;Setup&lt;/h3&gt;&#xA;&lt;p&gt;Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.&lt;/p&gt;&#xA;&lt;h3 id=&#34;the-rest-of-the-infrastructure&#34;&gt;The rest of the infrastructure&lt;/h3&gt;&#xA;&lt;p&gt;I decided to define the rest of the infrastructure (VPC, DB, cache, &amp;hellip;) in Terraform. But, since I wasn&amp;rsquo;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.&lt;/p&gt;&#xA;&lt;p&gt;I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&amp;rsquo;s deployed where, which leads to a lot of permission errors.&lt;/p&gt;&#xA;&lt;p&gt;In retrospect, I should&amp;rsquo;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&amp;rsquo;ll probably go that route instead.&lt;/p&gt;&#xA;&lt;h3 id=&#34;permissions&#34;&gt;Permissions&lt;/h3&gt;&#xA;&lt;p&gt;Serverless suggests to use admin permissions for deployments, and I see where they&amp;rsquo;re coming from. Managing permissions in this framework is an absolute mess. Here&amp;rsquo;s what the average deployment workflow looks like, if you want to use fine grained permissions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Wait for CloudFormation to roll back changes (~2 minutes)&lt;/li&gt;&#xA;&lt;li&gt;Update IAM role&lt;/li&gt;&#xA;&lt;li&gt;Deploy Serverless App&lt;/li&gt;&#xA;&lt;li&gt;If there&amp;rsquo;s an error, go to 1&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Thankfully, some people have already gone through the process of figuring this out. &lt;a href=&#34;https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions&#34;&gt;Here&amp;rsquo;s&lt;/a&gt; a great guide with a starting point of the needed permissions.&lt;/p&gt;&#xA;&lt;h3 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h3&gt;&#xA;&lt;p&gt;Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&amp;rsquo;t &amp;ldquo;just&amp;rdquo; a dynamic website. The next time I&amp;rsquo;m building a serverless application it&amp;rsquo;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 067 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Designing resilient cloud infrastructure</title>
+			<link>https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure</guid>
+			<pubDate>Thu, 30 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>tech</category>
+			<description>&lt;p&gt;As mentioned in a &lt;a href=&#34;/posts/2023-03-16-terraform-project-learnings&#34;&gt;previous post&lt;/a&gt;, I&amp;rsquo;m currently finishing up building my first cloud infrastructure on AWS for a client at work. During the development, I learned a lot about designing components to be resilient and scalable. Here are some key takeaways.&lt;/p&gt;&#xA;&lt;p&gt;One of the most critical components of a resilient infrastructure is redundancy. On AWS, you place your components inside a &amp;ldquo;region&amp;rdquo;. This could be &lt;code&gt;eu-central-1&lt;/code&gt; (Frankfurt) or &lt;code&gt;us-east-1&lt;/code&gt; (North Virgina), etc. To further reduce the risk of an outage, each region is divided into multiple &lt;a href=&#34;https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html&#34;&gt;Availability Zones&lt;/a&gt; (AZs). The AZs of a region are usually located some distance apart from each other. In case of a flood, a fire or a bomb detonating near one AZ, the other AZs should in most cases still be intact. You should have at least two, preferably three replicas of each component across multiple availability zones in a region. By having replicas of your components in different availability zones, you reduce the risk of downtime caused by an outage in a single availability zone.&lt;/p&gt;&#xA;&lt;p&gt;Another way to ensure scalability and resilience for your database is to use &lt;a href=&#34;https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html&#34;&gt;Aurora Serverless v2&lt;/a&gt;. This database service is specifically designed for scalable, on-demand, and cost-effective performance. The database scales itself up or down based on the workload, which allows you to automatically and dynamically adjust the database capacity to meet the demand of your application, ensuring that your application is responsive and performs well without the need for manual intervention. Adding Serverless instances to an existing RDS cluster is also a seemless proccess.&lt;/p&gt;&#xA;&lt;p&gt;In addition to switching to Aurora Serverless v2, using read replicas for cache and database in a separate availability zone can act as a hot standby without extra configuration. Keep in mind that read replicas are only utilized by explicitly using the read-only endpoint of a cluster. But even if you&amp;rsquo;re only using the &amp;ldquo;main&amp;rdquo; cluster endpoint (and therefore just the primary instance), a read replica can promote itself to the primary instance in case of a fail over, which drastically reduces downtime.&lt;/p&gt;&#xA;&lt;p&gt;When using Amazon Elastic Container Service (ECS), use Fargate as opposed to EC2 instances. Fargate is a serverless compute engine for containers that allows you to run containers without having to manage the underlying infrastructure. It smartly locates instances across availability zones, ensuring that your application is always available.&lt;/p&gt;&#xA;&lt;p&gt;In conclusion, you should always ensure that there are more than one instance of a component in your infrastructure. There are also services on AWS that abstract away the physical infrastructure (Fargate, S3, Lambda) and use a multi-AZ pattern by default.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 061 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Terraform project learnings</title>
+			<link>https://garrit.xyz/posts/2023-03-16-terraform-project-learnings?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-16-terraform-project-learnings</guid>
+			<pubDate>Thu, 16 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just finished my first ever infrastructure project for a client. My Terraform skills are good enough to be dangerous, but during the development of this project I learned a lot that I would do differently next time.&lt;/p&gt;&#xA;&lt;h2 id=&#34;project-structure&#34;&gt;Project structure&lt;/h2&gt;&#xA;&lt;p&gt;Having worked with semi-professional Terraform code before, I applied what I knew to my new project. That was mainly that we have a shared base and an overlay directory for each environment. I went with a single Terraform module for the shared infrastructure, and variables for each environment. Naively, roughly every service had their own file.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;.&#xD;&#xA;├── modules&#xD;&#xA;│   └── infrastructure&#xD;&#xA;│       ├── alb.tf&#xD;&#xA;│       ├── cache.tf&#xD;&#xA;│       ├── database.tf&#xD;&#xA;│       ├── dns.tf&#xD;&#xA;│       ├── ecr.tf&#xD;&#xA;│       ├── ecs.tf&#xD;&#xA;│       ├── iam.tf&#xD;&#xA;│       ├── logs.tf&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── network.tf&#xD;&#xA;│       ├── secrets.tf&#xD;&#xA;│       ├── security.tf&#xD;&#xA;│       ├── ssl.tf&#xD;&#xA;│       ├── state.tf&#xD;&#xA;│       └── variables.tf&#xD;&#xA;├── production&#xD;&#xA;│   ├── main.tf&#xD;&#xA;│   └── secrets.tf&#xD;&#xA;└── staging&#xD;&#xA;    ├── main.tf&#xD;&#xA;    └── secrets.tf&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This works very well, but I already started running into issues extending this setup. For my next project, I would probably find individual components and turn them into smaller reusable submodules. If I were to rewrite the project above, I would probably structure it like this (not a complete project, but I think you get the idea):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;.&#xD;&#xA;├── modules&#xD;&#xA;│   └── infrastructure&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── modules&#xD;&#xA;│       │   ├── database&#xD;&#xA;│       │   │   ├── iam.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   ├── rds.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   ├── loadbalancer&#xD;&#xA;│       │   │   ├── alb.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   ├── network&#xD;&#xA;│       │   │   ├── dns.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   ├── ssl.tf&#xD;&#xA;│       │   │   ├── variables.tf&#xD;&#xA;│       │   │   └── vpc.tf&#xD;&#xA;│       │   ├── service&#xD;&#xA;│       │   │   ├── ecr.tf&#xD;&#xA;│       │   │   ├── ecs.tf&#xD;&#xA;│       │   │   ├── iam.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   └── state&#xD;&#xA;│       │       ├── locks.tf&#xD;&#xA;│       │       ├── main.tf&#xD;&#xA;│       │       ├── outputs.tf&#xD;&#xA;│       │       ├── s3.tf&#xD;&#xA;│       │       └── variables.tf&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── outputs.tf&#xD;&#xA;│       └── variables.tf&#xD;&#xA;├── production&#xD;&#xA;│   ├── main.tf&#xD;&#xA;│   └── secrets.tf&#xD;&#xA;└── staging&#xD;&#xA;    ├── main.tf&#xD;&#xA;    └── secrets.tf&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;secrets&#34;&gt;Secrets&lt;/h2&gt;&#xA;&lt;p&gt;I decided to use &lt;a href=&#34;https://github.com/AGWA/git-crypt&#34;&gt;git-crypt&lt;/a&gt; to manage secrets, but that was only before I learned about &lt;a href=&#34;https://github.com/mozilla/sops&#34;&gt;SOPS&lt;/a&gt;. It&amp;rsquo;s too late to migrate now, but if I could, I would choose SOPS for secrets any day of the week for upcoming projects. It even has a &lt;a href=&#34;https://registry.terraform.io/providers/carlpett/sops/latest/docs&#34;&gt;Terraform provider&lt;/a&gt;, so there&amp;rsquo;s no excuse not to use it. ;)&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Overall I&amp;rsquo;m pretty happy with how the project turned out, but there are some things that I learned during this project that will pay off later.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 057 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

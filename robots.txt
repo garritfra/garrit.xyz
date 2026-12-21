@@ -8,4 +8,4 @@ Disallow: /flag.txt
 Disallow: /git/HEAD
 
 # Sitemaps
-Sitemap: https://garrit.xyz/sitemap-0.xml
+Sitemap: https://garrit.xyz/sitemap.xml

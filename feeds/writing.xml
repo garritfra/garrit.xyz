@@ -1,408 +1,138 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Mon, 02 Feb 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                The Cult of Done Manifesto
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 02 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13">The Cult of Done Manifesto</a> is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">pocket notebook</a> and stumble upon them from time to time.</p>
-
-<blockquote><ol><li>There are three states of being. Not knowing, action and completion.</li><li>Accept that everything is a draft. It helps to get it done.</li><li>There is no editing stage.</li><li>Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.</li><li>Banish procrastination. If you wait more than a week to get an idea done, abandon it.</li><li>The point of being done is not to finish but to get other things done.</li><li>Once you’re done you can throw it away.</li><li>Laugh at perfection. It’s boring and keeps you from being done.</li><li>People without dirty hands are wrong. Doing something makes you right.</li><li>Failure counts as done. So do mistakes.</li><li>Destruction is a variant of done.</li><li>If you have an idea and publish it on the internet, that counts as a ghost of done.</li><li>Done is the engine of more.</li></ol></blockquote>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                No matter what you do, always leave a breadcrumb
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 20 May 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This applies to work tasks just as much as it applies to hobbies. No matter what you do, always create some sort of breadcrumb that you or someone else can pick up down the line.</p>
-
-<p>If you build a feature into your app, you&#39;ve generated an output, and therefore value. But what if you bang your head against the wall and don&#39;t make any progress? Write about it. Write about your challenges, document what you&#39;ve learned and share it with your peers. Not reaching a set goal doesn&#39;t mean failure. It&#39;s an opportunity to create value in a way you didn&#39;t anticipate.</p>
-
-<p>If you&#39;re out on a run and a thought pops into your head, record a memo on your phone, or better yet: <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">keep a tiny notebook with you at all times</a>. Thoughts slip in and out of our heads at a very rapid pace. Capturing thoughts, even if you don&#39;t share them with anyone else, is a great way to generate value out of thin air.</p>
-
-<p>If you&#39;re into crafty hobbies like woodworking, painting or baking, you likely know how important it is to finish a project. No matter how good or bad the outcome is, every finished project is an artifact that you can look back at later and see the progress you&#39;ve made.</p>
-
-<p>Output always means value, even if it&#39;s not immediately apparent. Just keep on laying down those breadcrumbs.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Mental AI Fog and how to cure it
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-09-01-AI-fog
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-09-01-AI-fog?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 01 Sep 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The term &quot;AI Slop&quot; is currently on the rise. It describes all the AI generated images and texts we see on the internet. I&#39;d like to propose a term that basically describes reverse AI Slop: <strong>Mental AI Fog</strong>.</p>
-
-<p>Instead of <em>consuming</em> too much AI generated content (which also applies), AI Fog describes the inability to <em>produce</em> content without the help of AI. We&#39;re surrounded by flowery written articles and resources that we think that it&#39;s not worth it to put in the effort to write a text ourselves. This is comparable to how computer keyboards, spellchecking and autocorrection have rendered my generation and the ones to come incapable of comfortably writing longform text.</p>
-
-<p>I&#39;m currently strongly suffering from AI fog. I&#39;m so used to letting some LLM flesh out a quick and dirty prompt nowadays that it&#39;s hard for me to write this text, get the point across and not feel insecure about my style of writing. This site is supposed to be a way to persist my thoughts whenever I want to, but are they still <em>my</em> thoughts if they have been proofread and corrected by a computer?</p>
-
-<p>As a result, all these thoughts are piling up in my head. Where I previously braindumped thoughts on a piece of paper, I now only come up with a couple of words and let the AI elaborate. <strong>I&#39;m consuming what are supposed to be my own thoughts</strong>, which perpetuates the cycle.</p>
-
-<p>This needs to stop. I need to get back <strong>creating</strong> things myself. I decided to abandon the use of LLMs for most content on this site. And where AI has been used, it will be clearly mentioned. I&#39;m contemplating adding some sort of &quot;Backed by AI&quot; label for certain pages to make it harder for myself to fall back to a helping hand. I will likely still be using LLMs, but making it obvious will force me to mindfully choose where it will be used.</p>
-
-<p>Is this something you can relate to? Is AI fog even a fitting term for this? I don&#39;t know. And if it isn&#39;t, that&#39;s okay because I came up with it myself.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Five Years of Blogging
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-07-five-years-of-blogging
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-07-five-years-of-blogging?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 07 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My blog just turned five years old! 🎉</p>
-
-<p>To celebrate this unique occasion, I want to announce something I&#39;ve been secretly working on: I wrote a book!</p>
-
-<p><img alt="The cover of Five Years of Blogging" src="/assets/five-years-of-blogging-cover-3d.png"/></p>
-
-<p><a href="https://www.buymeacoffee.com/garrit/e/233695"><em>Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</em></a> serves as a memoir for the first five years of this blog. It&#39;s a collection of not all, but my most valuable blog posts capturing my ideas, opinions and the lessons I learned. The book is quite messy, but that&#39;s by design. I want to preserve all posts in the state that they have originally been written in. Where necessary, you may find introductory paragraphs or footnotes to explain something in more detail, but the original posts have all been left untouched.</p>
-
-<p>Getting a copy of this book is the best way to support my writing. You can either <a href="https://www.buymeacoffee.com/garrit/extras">buy the book directly on Buy Me a Coffee</a>, or you can <a href="https://www.buymeacoffee.com/garrit/membership">become a monthly supporter</a>, which grants you a free copy after signing up.</p>
-
-<p>I&#39;m extremely grateful for the journey this blog has taken me on, and the people I met along the way. Who knows, maybe there will be a &quot;Ten Years of Blogging&quot; book in the future?</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Pandoc: Convert links to footnotes (the easy way)
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 04 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Pandoc has <a href="https://pandoc.org/MANUAL.html#links">a feature</a> to covert links to footnotes. Unfortunately, this only applies to LaTeX documents. Since I want to stay away from LaTeX for reasons of bloat, I was looking for a more universal approach.</p>
-
-<p>First, I encountered <a href="https://stackoverflow.com/questions/33900067/pandoc-filter-to-add-footnotes-to-links">this</a> thread suggesting to use a regular <a href="https://pandoc.org/filters.html">Pandoc filter</a>. This has one downside though: you need a Haskell toolchain on your system. So I moved on ... </p>
-
-<p>I eventually stumbled across <a href="https://github.com/jgm/pandoc/discussions/9415">this</a> thread, explaining how to do the same thing but with a Lua filter instead of Haskell. Since Lua is embedded into Pandoc, you don&#39;t need to install anything. Hooray for embeddable languages!</p>
-
-<p>Simply place the following snippet into file (<code>/filters/link-to-footnote.lua</code> for example):</p>
-
-<p><code>lua
-function Link(link)
-    link.content:insert(pandoc.Note(link.target))
-    return link.content
-end
-</code></p>
-
-<blockquote><p><em>Note</em>: If you want to keep the original hyperlink in tact, replace the <code>return link.content</code> with <code>return link</code>.</p></blockquote>
-
-<p>And add the following flag to your Pandoc build command:</p>
-
-<p><code></code>`sh</p>
-
-<h1>!/bin/sh</h1>
-
-<p>pandoc text.md
-    -o book.epub \
-    --lua-filter=filters/link-to-footnote.lua \ # &lt;-- This one
-    --metadata-file metadata.yaml \
-    --standalone \
-    # ...
-<code></code>`</p>
-
-<p>After compiling the document, you should now see that each link has a footnote with the link text.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Cosmic Horror: The Festival
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 10 Feb 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>&quot;The nethermost caverns are not for the fathoming of eyes that see; for their marvels are strange and terrific. Cursed the ground where dead thoughts live new and oddly bodied, and evil the mind that is held by no head.&quot;</p><p>— H.P. Lovecraft</p></blockquote>
-
-<p>I loved reading <a href="https://www.hplovecraft.com/writings/texts/fiction/f.aspx">The Festival</a> by H.P. Lovecraft, especially this quote by &quot;the mad Arab&quot; at the end of the story. The Festival is one of Lovecrafts first short stories in the <a href="https://en.m.wikipedia.org/wiki/Cthulhu_Mythos">Cthulhu Mythos</a>. The quote excellently shows the unique style of Lovecrafts short stories. Each story is a grotesque depiction of horrors that are beyond our imagination. I recently tried to replicate this style of writing in  &quot;<a href="/posts/2023-09-10-short-story-haunted-memories">Haunted Memories</a>&quot;, a short story about digital media. I&#39;m just getting started with reading Lovecrafts stories, but the ones I read so far absolutely blew me away.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A better publishing workflow for static blogs
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 06 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In my <a href="/posts/2023-12-23-100daystooffload-i-made-it">post</a> celebrating the completion of my <code>#100DaysToOffload</code> challenge, I teased that &quot;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&quot;. I didn&#39;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.</p>
-
-<p>First, some background. My site is built using a static site generator (not that it matters, but I use <a href="https://nextjs.org/">Next.js</a>). The beauty of using a SSG is that every blog post is literally just a markdown file in <a href="https://github.com/garritfra/garrit.xyz/tree/main/content/posts">a directory</a>. </p>
-
-<h2>The story so far</h2>
-
-<p>Before coming up with an automation, I had to</p>
-
-<ol><li>Copy an older post to a new file</li><li>Rename the file</li><li>Fix the metadata/frontmatter</li><li>Delete the contents of the post</li><li><strong>Write the actual post</strong></li><li>Commit the file</li></ol>
-
-<p>Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.</p>
-
-<h2>The solution</h2>
-
-<p>I&#39;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the <a href="https://github.com/garritfra/garrit.xyz">repository</a>, which is of course quite silly.</p>
-
-<p>But then it struck me: GitHub issues fully support markdown! The idea was born:</p>
-
-<ol><li>Open an issue in the repository of this blog</li><li>Write the post</li><li>Kick off an automation that takes the content of the issue and dumps it in a new file</li><li>Create a pull request to generate a preview of the post</li><li>Merge the PR once I&#39;m done reviewing the post</li></ol>
-
-<h2>So, how does the automation work?</h2>
-
-<p>The magic lies in <a href="https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml">this GitHub Action</a>. It is kicked off whenever the <code>action:publish</code> label is added to an issue.</p>
-
-<p>If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:</p>
-
-<p>&lt;details&gt;
-&lt;summary&gt;Expand me!&lt;/summary&gt;</p>
-
-<p><code></code>`yaml
-on:
-  issues:
-    types: [labeled]</p>
-
-<p>name: Publish issue as post
-jobs:
-  publish-issue:
-    if: github.event.label.name == &#39;action:publish&#39;
-    runs-on: ubuntu-latest
-    env:
-      POST<em>BODY: &#39;${{ github.event.issue.body }}&#39;
-    steps:
-      - uses: actions/checkout@v4
-      - name: Create commits
-        run: |
-          export POST</em>DATE=$(date +&quot;%Y-%m-%d&quot;)
-          export POST<em>TITLE=&quot;${{ github.event.issue.title }}&quot;
-          export POST</em>TAGS=$(echo &quot;${{ join(github.event.issue.labels.<em>.name, &#39;, &#39;) }}&quot; | grep -o &#39;tag:[^,]</em>&#39; | cut -d: -f2- | paste -sd &quot; &quot; - | sed &#39;s/ /, /g&#39;)
-          export FILE<em>TITLE=$(printf &quot;$POST</em>TITLE&quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)
-          export FILE<em>NAME=&quot;$POST</em>DATE-$FILE<em>TITLE.md&quot;
-          export FULL</em>PATH=&quot;content/posts/$FILE_NAME&quot;
-          git config user.name &#39;Publish Bot&#39;
-          git config user.email &#39;publish-bot@github.com&#39;</p>
-
-<pre><code>      cat &lt;&lt; EOF &gt; $FULL_PATH
-      ---
-      title: &quot;$POST_TITLE&quot;
-      date: &quot;$POST_DATE&quot;
-      tags: &quot;$POST_TAGS&quot;
-      ---
-
-      EOF
-
-      echo &quot;$POST_BODY&quot; &gt;&gt; $FULL_PATH
-
-      git add $FULL_PATH
-      git commit -m &quot;Publish $POST_TITLE&quot;
-
-  - name: Create Pull Request
-    uses: peter-evans/create-pull-request@v5
-    with:
-      title: &quot;New Post: ${{ github.event.issue.title }}&quot;
-      body: &quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&quot;
-  - uses: actions-ecosystem/action-remove-labels@v1
-    with:
-      labels: action:publish</code></pre>
-
-<p><code></code>`</p>
-
-<p>&lt;/details&gt;</p>
-
-<p>So, when I&#39;m done writing the post, I simply label the issue as <code>action:publish</code>, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at <a href="https://github.com/garritfra/garrit.xyz/issues/432">the issue for this post</a>. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.</p>
-
-<p>One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&#39;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&#39;m writing a post on my phone.</p>
-
-<h2>Further improvements</h2>
-
-<p>There are two things the current setup is lacking:</p>
-
-<p>Firstly, GitHub doesn&#39;t really highlight typos when writing an issue. I&#39;m sure there are ways to address this post-publish, I just didn&#39;t get around to doing that yet.</p>
-
-<p>Secondly, there&#39;s no sustainable way to add images to the repository this way. I have an <a href="https://github.com/garritfra/garrit.xyz/tree/main/public/assets">assets directory</a> where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&#39;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.</p>
-
-<h2>Conclusion</h2>
-
-<p>Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Greg, the Developer
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 05 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This is Greg. Greg loves to play with his computer and create amazing things.</p>
-
-<p><img alt="Greg" src="/assets/posts/2024-01-05-greg-the-developer/greg.svg"/></p>
-
-<p>Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.</p>
-
-<p><img alt="Greg and his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg"/></p>
-
-<p>Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.</p>
-
-<p><img alt="Greg learns from his friends" src="/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg"/></p>
-
-<p>One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.</p>
-
-<p><img alt="Greg has an idea" src="/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg"/></p>
-
-<p>When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.</p>
-
-<p><img alt="Greg writes down what he learned" src="/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg"/></p>
-
-<p>Sometimes Greg and his friends make a mistake, but Greg knows that&#39;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.</p>
-
-<p><img alt="It&#39;s okay to make mistakes" src="/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg"/></p>
-
-<p>Greg is a good software developer. Be like Greg.</p>
-
-<p><img alt="Greg is a good software developer" src="/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg"/></p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                #100DaysToOffload: I made it!
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 23 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>This marks post 100 of <a href="https://100daystooffload.com">#100DaysToOffload</a>. These last couple of days, I&#39;ve been sprinting towards the finish line with one post every day to finish the challenge until the end of the year. And I finally made it!</p>
-
-<p>I started this challenge with <a href="https://garrit.xyz/posts/2021-01-11-100daystooffload">this</a> post on January 11th, 2021, which means it took me almost three full years to finish it. The original challenge was to write 100 posts in <strong>one</strong> year, so I&#39;m way overdue. 😅 But that doesn&#39;t make me less proud to finish it!</p>
-
-<p>If you&#39;re interested, you can find the list of all 100 of my posts <a href="https://garrit.xyz/posts?tags=100DaysToOffload">here</a>.</p>
-
-<h2>What I learned</h2>
-
-<p>Before starting this challenge, I sometimes struggled with putting out content on this blog. It felt like each post had to be perfect, and if it wasn&#39;t, I was scared to publish it.</p>
-
-<p>The idea of #100DaysToOffload is to let go of this fear and <em>Just. Write.</em> This absolutely worked. I accepted the fact that not every post is perfect and <a href="https://garrit.xyz/posts/2023-04-01-quality-vs.-quantity">sometimes posting more often with worse quality makes way for better posts</a>.</p>
-
-<p>In order to post more often, I also found ways to reduce the friction between me writing a text and publishing it to the blog. I&#39;ve yet to cover this in a post, but I built myself <a href="https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml">a handy script</a> that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post. This enables me to write posts everywhere I want (like the one right now, which is written on my phone), instead of having to open my laptop, create a new file, write the post and commit it to the repository.</p>
-
-<h2>What&#39;s next?</h2>
-
-<p>I will continue posting when I feel like it! I set myself the goal to publish at least 50 posts a year, but that&#39;s just a rough estimate. If I don&#39;t feel like blogging, I won&#39;t force myself to do it.</p>
-
-<p>All in all, I&#39;m very thankful for having taken part in this challenge. I met <a href="https://kevquirk.com/">a</a> <a href="https://joelchrono.xyz/">bunch</a> <a href="https://claytonerrington.com/">of</a> <a href="https://dougbelshaw.com/">like-minded</a> <a href="https://jlelse.blog/">folks</a> that are happy to discuss whatever I&#39;m rambling about, and it&#39;s great to read whatever they are rambling about as well! I&#39;m also thankful for all the nuggets of information I got to share with you, and also with my future self (seriously, you won&#39;t believe how often I&#39;m looking up old posts and being happy that I wrote that down!).</p>
-
-<p>Thanks for reading, until next time!</p>
-
-<hr/>
-
-<p>This is post 100 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Roast my Site!
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-12-roast-my-site
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-12-roast-my-site?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 12 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Let&#39;s try something: <code>#RoastMySite</code>!</p>
-
-<p>I want to hear your honest feedback about my website. (Not so) constructive criticism, funny bug reports and savage burns. 🔥</p>
-
-<p><a href="/contact">Shoot me a mail</a> with your roast and I&#39;ll include it on this site!</p>
-
-<p>Got your own site? I&#39;ll roast it! Just ping me via mail or <a href="https://fosstodon.org/@garritfra">on Mastodon</a>.</p>
-
-<hr/>
-
-<p>This is post 093 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #writing</title>
+		<link>https://garrit.xyz/tags/writing</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Mon, 02 Feb 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/writing.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>The Cult of Done Manifesto</title>
+			<link>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto</guid>
+			<pubDate>Mon, 02 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>writing</category>
+			<category>life</category>
+			<category>quote</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13&#34;&gt;The Cult of Done Manifesto&lt;/a&gt; is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;pocket notebook&lt;/a&gt; and stumble upon them from time to time.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;There are three states of being. Not knowing, action and completion.&lt;/li&gt;&#xA;&lt;li&gt;Accept that everything is a draft. It helps to get it done.&lt;/li&gt;&#xA;&lt;li&gt;There is no editing stage.&lt;/li&gt;&#xA;&lt;li&gt;Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.&lt;/li&gt;&#xA;&lt;li&gt;Banish procrastination. If you wait more than a week to get an idea done, abandon it.&lt;/li&gt;&#xA;&lt;li&gt;The point of being done is not to finish but to get other things done.&lt;/li&gt;&#xA;&lt;li&gt;Once you’re done you can throw it away.&lt;/li&gt;&#xA;&lt;li&gt;Laugh at perfection. It’s boring and keeps you from being done.&lt;/li&gt;&#xA;&lt;li&gt;People without dirty hands are wrong. Doing something makes you right.&lt;/li&gt;&#xA;&lt;li&gt;Failure counts as done. So do mistakes.&lt;/li&gt;&#xA;&lt;li&gt;Destruction is a variant of done.&lt;/li&gt;&#xA;&lt;li&gt;If you have an idea and publish it on the internet, that counts as a ghost of done.&lt;/li&gt;&#xA;&lt;li&gt;Done is the engine of more.&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>No matter what you do, always leave a breadcrumb</title>
+			<link>https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-05-20-no-matter-what-you-do-always-leave-a-breadcrumb</guid>
+			<pubDate>Tue, 20 May 2025 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>writing</category>
+			<category>life</category>
+			<category>tech</category>
+			<description>&lt;p&gt;This applies to work tasks just as much as it applies to hobbies. No matter what you do, always create some sort of breadcrumb that you or someone else can pick up down the line.&lt;/p&gt;&#xA;&lt;p&gt;If you build a feature into your app, you&amp;rsquo;ve generated an output, and therefore value. But what if you bang your head against the wall and don&amp;rsquo;t make any progress? Write about it. Write about your challenges, document what you&amp;rsquo;ve learned and share it with your peers. Not reaching a set goal doesn&amp;rsquo;t mean failure. It&amp;rsquo;s an opportunity to create value in a way you didn&amp;rsquo;t anticipate.&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re out on a run and a thought pops into your head, record a memo on your phone, or better yet: &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;keep a tiny notebook with you at all times&lt;/a&gt;. Thoughts slip in and out of our heads at a very rapid pace. Capturing thoughts, even if you don&amp;rsquo;t share them with anyone else, is a great way to generate value out of thin air.&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re into crafty hobbies like woodworking, painting or baking, you likely know how important it is to finish a project. No matter how good or bad the outcome is, every finished project is an artifact that you can look back at later and see the progress you&amp;rsquo;ve made.&lt;/p&gt;&#xA;&lt;p&gt;Output always means value, even if it&amp;rsquo;s not immediately apparent. Just keep on laying down those breadcrumbs.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Mental AI Fog and how to cure it</title>
+			<link>https://garrit.xyz/posts/2024-09-01-AI-fog?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-09-01-AI-fog</guid>
+			<pubDate>Sun, 01 Sep 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>ai</category>
+			<category>life</category>
+			<category>writing</category>
+			<description>&lt;p&gt;The term &amp;ldquo;AI Slop&amp;rdquo; is currently on the rise. It describes all the AI generated images and texts we see on the internet. I&amp;rsquo;d like to propose a term that basically describes reverse AI Slop: &lt;strong&gt;Mental AI Fog&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Instead of &lt;em&gt;consuming&lt;/em&gt; too much AI generated content (which also applies), AI Fog describes the inability to &lt;em&gt;produce&lt;/em&gt; content without the help of AI. We&amp;rsquo;re surrounded by flowery written articles and resources that we think that it&amp;rsquo;s not worth it to put in the effort to write a text ourselves. This is comparable to how computer keyboards, spellchecking and autocorrection have rendered my generation and the ones to come incapable of comfortably writing longform text.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m currently strongly suffering from AI fog. I&amp;rsquo;m so used to letting some LLM flesh out a quick and dirty prompt nowadays that it&amp;rsquo;s hard for me to write this text, get the point across and not feel insecure about my style of writing. This site is supposed to be a way to persist my thoughts whenever I want to, but are they still &lt;em&gt;my&lt;/em&gt; thoughts if they have been proofread and corrected by a computer?&lt;/p&gt;&#xA;&lt;p&gt;As a result, all these thoughts are piling up in my head. Where I previously braindumped thoughts on a piece of paper, I now only come up with a couple of words and let the AI elaborate. &lt;strong&gt;I&amp;rsquo;m consuming what are supposed to be my own thoughts&lt;/strong&gt;, which perpetuates the cycle.&lt;/p&gt;&#xA;&lt;p&gt;This needs to stop. I need to get back &lt;strong&gt;creating&lt;/strong&gt; things myself. I decided to abandon the use of LLMs for most content on this site. And where AI has been used, it will be clearly mentioned. I&amp;rsquo;m contemplating adding some sort of &amp;ldquo;Backed by AI&amp;rdquo; label for certain pages to make it harder for myself to fall back to a helping hand. I will likely still be using LLMs, but making it obvious will force me to mindfully choose where it will be used.&lt;/p&gt;&#xA;&lt;p&gt;Is this something you can relate to? Is AI fog even a fitting term for this? I don&amp;rsquo;t know. And if it isn&amp;rsquo;t, that&amp;rsquo;s okay because I came up with it myself.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Five Years of Blogging</title>
+			<link>https://garrit.xyz/posts/2024-04-07-five-years-of-blogging?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-07-five-years-of-blogging</guid>
+			<pubDate>Sun, 07 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>books</category>
+			<category>writing</category>
+			<category>meta</category>
+			<description>&lt;p&gt;My blog just turned five years old! 🎉&lt;/p&gt;&#xA;&lt;p&gt;To celebrate this unique occasion, I want to announce something I&amp;rsquo;ve been secretly working on: I wrote a book!&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/five-years-of-blogging-cover-3d.png&#34; alt=&#34;The cover of Five Years of Blogging&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://www.buymeacoffee.com/garrit/e/233695&#34;&gt;&lt;em&gt;Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024&lt;/em&gt;&lt;/a&gt; serves as a memoir for the first five years of this blog. It&amp;rsquo;s a collection of not all, but my most valuable blog posts capturing my ideas, opinions and the lessons I learned. The book is quite messy, but that&amp;rsquo;s by design. I want to preserve all posts in the state that they have originally been written in. Where necessary, you may find introductory paragraphs or footnotes to explain something in more detail, but the original posts have all been left untouched.&lt;/p&gt;&#xA;&lt;p&gt;Getting a copy of this book is the best way to support my writing. You can either &lt;a href=&#34;https://www.buymeacoffee.com/garrit/extras&#34;&gt;buy the book directly on Buy Me a Coffee&lt;/a&gt;, or you can &lt;a href=&#34;https://www.buymeacoffee.com/garrit/membership&#34;&gt;become a monthly supporter&lt;/a&gt;, which grants you a free copy after signing up.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m extremely grateful for the journey this blog has taken me on, and the people I met along the way. Who knows, maybe there will be a &amp;ldquo;Ten Years of Blogging&amp;rdquo; book in the future?&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Pandoc: Convert links to footnotes (the easy way)</title>
+			<link>https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-04-pandoc-convert-links-to-footnotes-the-easy-way</guid>
+			<pubDate>Thu, 04 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>writing</category>
+			<category>til</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>pandoc</category>
+			<description>&lt;p&gt;Pandoc has &lt;a href=&#34;https://pandoc.org/MANUAL.html#links&#34;&gt;a feature&lt;/a&gt; to covert links to footnotes. Unfortunately, this only applies to LaTeX documents. Since I want to stay away from LaTeX for reasons of bloat, I was looking for a more universal approach.&lt;/p&gt;&#xA;&lt;p&gt;First, I encountered &lt;a href=&#34;https://stackoverflow.com/questions/33900067/pandoc-filter-to-add-footnotes-to-links&#34;&gt;this&lt;/a&gt; thread suggesting to use a regular &lt;a href=&#34;https://pandoc.org/filters.html&#34;&gt;Pandoc filter&lt;/a&gt;. This has one downside though: you need a Haskell toolchain on your system. So I moved on &amp;hellip;&lt;/p&gt;&#xA;&lt;p&gt;I eventually stumbled across &lt;a href=&#34;https://github.com/jgm/pandoc/discussions/9415&#34;&gt;this&lt;/a&gt; thread, explaining how to do the same thing but with a Lua filter instead of Haskell. Since Lua is embedded into Pandoc, you don&amp;rsquo;t need to install anything. Hooray for embeddable languages!&lt;/p&gt;&#xA;&lt;p&gt;Simply place the following snippet into file (&lt;code&gt;/filters/link-to-footnote.lua&lt;/code&gt; for example):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-lua&#34;&gt;function Link(link)&#xD;&#xA;    link.content:insert(pandoc.Note(link.target))&#xD;&#xA;    return link.content&#xD;&#xA;end&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;em&gt;Note&lt;/em&gt;: If you want to keep the original hyperlink in tact, replace the &lt;code&gt;return link.content&lt;/code&gt; with &lt;code&gt;return link&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;And add the following flag to your Pandoc build command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;#!/bin/sh&#xD;&#xA;pandoc text.md&#xD;&#xA;    -o book.epub \&#xD;&#xA;    --lua-filter=filters/link-to-footnote.lua \ # &amp;lt;-- This one&#xD;&#xA;    --metadata-file metadata.yaml \&#xD;&#xA;    --standalone \&#xD;&#xA;    # ...&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After compiling the document, you should now see that each link has a footnote with the link text.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Cosmic Horror: The Festival</title>
+			<link>https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival</guid>
+			<pubDate>Sat, 10 Feb 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>quote</category>
+			<category>writing</category>
+			<category>review</category>
+			<category>horror</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;The nethermost caverns are not for the fathoming of eyes that see; for their marvels are strange and terrific. Cursed the ground where dead thoughts live new and oddly bodied, and evil the mind that is held by no head.&amp;rdquo;&lt;/p&gt;&#xA;&lt;p&gt;— H.P. Lovecraft&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I loved reading &lt;a href=&#34;https://www.hplovecraft.com/writings/texts/fiction/f.aspx&#34;&gt;The Festival&lt;/a&gt; by H.P. Lovecraft, especially this quote by &amp;ldquo;the mad Arab&amp;rdquo; at the end of the story. The Festival is one of Lovecrafts first short stories in the &lt;a href=&#34;https://en.m.wikipedia.org/wiki/Cthulhu_Mythos&#34;&gt;Cthulhu Mythos&lt;/a&gt;. The quote excellently shows the unique style of Lovecrafts short stories. Each story is a grotesque depiction of horrors that are beyond our imagination. I recently tried to replicate this style of writing in  &amp;ldquo;&lt;a href=&#34;/posts/2023-09-10-short-story-haunted-memories&#34;&gt;Haunted Memories&lt;/a&gt;&amp;rdquo;, a short story about digital media. I&amp;rsquo;m just getting started with reading Lovecrafts stories, but the ones I read so far absolutely blew me away.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A better publishing workflow for static blogs</title>
+			<link>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs</guid>
+			<pubDate>Sat, 06 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>writing</category>
+			<category>web</category>
+			<category>github</category>
+			<category>tech</category>
+			<description>&lt;p&gt;In my &lt;a href=&#34;/posts/2023-12-23-100daystooffload-i-made-it&#34;&gt;post&lt;/a&gt; celebrating the completion of my &lt;code&gt;#100DaysToOffload&lt;/code&gt; challenge, I teased that &amp;ldquo;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&amp;rdquo;. I didn&amp;rsquo;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.&lt;/p&gt;&#xA;&lt;p&gt;First, some background. My site is built using a static site generator (not that it matters, but I use &lt;a href=&#34;https://nextjs.org/&#34;&gt;Next.js&lt;/a&gt;). The beauty of using a SSG is that every blog post is literally just a markdown file in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/content/posts&#34;&gt;a directory&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-story-so-far&#34;&gt;The story so far&lt;/h2&gt;&#xA;&lt;p&gt;Before coming up with an automation, I had to&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Copy an older post to a new file&lt;/li&gt;&#xA;&lt;li&gt;Rename the file&lt;/li&gt;&#xA;&lt;li&gt;Fix the metadata/frontmatter&lt;/li&gt;&#xA;&lt;li&gt;Delete the contents of the post&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Write the actual post&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Commit the file&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-solution&#34;&gt;The solution&lt;/h2&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the &lt;a href=&#34;https://github.com/garritfra/garrit.xyz&#34;&gt;repository&lt;/a&gt;, which is of course quite silly.&lt;/p&gt;&#xA;&lt;p&gt;But then it struck me: GitHub issues fully support markdown! The idea was born:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Open an issue in the repository of this blog&lt;/li&gt;&#xA;&lt;li&gt;Write the post&lt;/li&gt;&#xA;&lt;li&gt;Kick off an automation that takes the content of the issue and dumps it in a new file&lt;/li&gt;&#xA;&lt;li&gt;Create a pull request to generate a preview of the post&lt;/li&gt;&#xA;&lt;li&gt;Merge the PR once I&amp;rsquo;m done reviewing the post&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;so-how-does-the-automation-work&#34;&gt;So, how does the automation work?&lt;/h2&gt;&#xA;&lt;p&gt;The magic lies in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml&#34;&gt;this GitHub Action&lt;/a&gt;. It is kicked off whenever the &lt;code&gt;action:publish&lt;/code&gt; label is added to an issue.&lt;/p&gt;&#xA;&lt;p&gt;If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:&lt;/p&gt;&#xA;&lt;details&gt;&#xD;&#xA;&lt;summary&gt;Expand me!&lt;/summary&gt;&#xD;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;on:&#xD;&#xA;  issues:&#xD;&#xA;    types: [labeled]&#xD;&#xA;  &#xD;&#xA;name: Publish issue as post&#xD;&#xA;jobs:&#xD;&#xA;  publish-issue:&#xD;&#xA;    if: github.event.label.name == &#39;action:publish&#39;&#xD;&#xA;    runs-on: ubuntu-latest&#xD;&#xA;    env:&#xD;&#xA;      POST_BODY: &#39;${{ github.event.issue.body }}&#39;&#xD;&#xA;    steps:&#xD;&#xA;      - uses: actions/checkout@v4&#xD;&#xA;      - name: Create commits&#xD;&#xA;        run: |&#xD;&#xA;          export POST_DATE=$(date +&amp;quot;%Y-%m-%d&amp;quot;)&#xD;&#xA;          export POST_TITLE=&amp;quot;${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          export POST_TAGS=$(echo &amp;quot;${{ join(github.event.issue.labels.*.name, &#39;, &#39;) }}&amp;quot; | grep -o &#39;tag:[^,]*&#39; | cut -d: -f2- | paste -sd &amp;quot; &amp;quot; - | sed &#39;s/ /, /g&#39;)&#xD;&#xA;          export FILE_TITLE=$(printf &amp;quot;$POST_TITLE&amp;quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)&#xD;&#xA;          export FILE_NAME=&amp;quot;$POST_DATE-$FILE_TITLE.md&amp;quot;&#xD;&#xA;          export FULL_PATH=&amp;quot;content/posts/$FILE_NAME&amp;quot;&#xD;&#xA;          git config user.name &#39;Publish Bot&#39;&#xD;&#xA;          git config user.email &#39;publish-bot@github.com&#39;&#xD;&#xA;&#xD;&#xA;          cat &amp;lt;&amp;lt; EOF &amp;gt; $FULL_PATH&#xD;&#xA;          ---&#xD;&#xA;          title: &amp;quot;$POST_TITLE&amp;quot;&#xD;&#xA;          date: &amp;quot;$POST_DATE&amp;quot;&#xD;&#xA;          tags: &amp;quot;$POST_TAGS&amp;quot;&#xD;&#xA;          ---&#xD;&#xA;&#xD;&#xA;          EOF&#xD;&#xA;&#xD;&#xA;          echo &amp;quot;$POST_BODY&amp;quot; &amp;gt;&amp;gt; $FULL_PATH&#xD;&#xA;&#xD;&#xA;          git add $FULL_PATH&#xD;&#xA;          git commit -m &amp;quot;Publish $POST_TITLE&amp;quot;&#xD;&#xA;&#xD;&#xA;      - name: Create Pull Request&#xD;&#xA;        uses: peter-evans/create-pull-request@v5&#xD;&#xA;        with:&#xD;&#xA;          title: &amp;quot;New Post: ${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          body: &amp;quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&amp;quot;&#xD;&#xA;      - uses: actions-ecosystem/action-remove-labels@v1&#xD;&#xA;        with:&#xD;&#xA;          labels: action:publish&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;/details&gt;&#xD;&#xA;&lt;p&gt;So, when I&amp;rsquo;m done writing the post, I simply label the issue as &lt;code&gt;action:publish&lt;/code&gt;, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/issues/432&#34;&gt;the issue for this post&lt;/a&gt;. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.&lt;/p&gt;&#xA;&lt;p&gt;One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&amp;rsquo;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&amp;rsquo;m writing a post on my phone.&lt;/p&gt;&#xA;&lt;h2 id=&#34;further-improvements&#34;&gt;Further improvements&lt;/h2&gt;&#xA;&lt;p&gt;There are two things the current setup is lacking:&lt;/p&gt;&#xA;&lt;p&gt;Firstly, GitHub doesn&amp;rsquo;t really highlight typos when writing an issue. I&amp;rsquo;m sure there are ways to address this post-publish, I just didn&amp;rsquo;t get around to doing that yet.&lt;/p&gt;&#xA;&lt;p&gt;Secondly, there&amp;rsquo;s no sustainable way to add images to the repository this way. I have an &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/public/assets&#34;&gt;assets directory&lt;/a&gt; where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&amp;rsquo;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Greg, the Developer</title>
+			<link>https://garrit.xyz/posts/2024-01-05-greg-the-developer?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-05-greg-the-developer</guid>
+			<pubDate>Fri, 05 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>fun</category>
+			<category>shortstory</category>
+			<category>writing</category>
+			<category>programming</category>
+			<category>practices</category>
+			<category>devops</category>
+			<description>&lt;p&gt;This is Greg. Greg loves to play with his computer and create amazing things.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg.svg&#34; alt=&#34;Greg&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg has many friends. He listens to his friends and helps them. Greg knows that teamwork is very important.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-friends.svg&#34; alt=&#34;Greg and his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is curious about what his friends do. Greg learned how they help everyone create amazing things. Greg was happy that he learned something new.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-learning.svg&#34; alt=&#34;Greg learns from his friends&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;One day, Greg has an idea. Greg shares his idea with his friends. They try it, and it works! Everyone is happy that Greg shared his idea.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-idea.svg&#34; alt=&#34;Greg has an idea&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;When Greg learns something new about computers, he writes it down and shows it to his friends. This helps everyone learn how computers work.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-documentation.svg&#34; alt=&#34;Greg writes down what he learned&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Sometimes Greg and his friends make a mistake, but Greg knows that&amp;rsquo;s okay. Everyone makes mistakes, even Greg. He says that everyone can learn from mistakes. This makes them better and happier.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-mistake.svg&#34; alt=&#34;It’s okay to make mistakes&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Greg is a good software developer. Be like Greg.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2024-01-05-greg-the-developer/greg-okay.svg&#34; alt=&#34;Greg is a good software developer&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>#100DaysToOffload: I made it!</title>
+			<link>https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-23-100daystooffload-i-made-it</guid>
+			<pubDate>Sat, 23 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>meta</category>
+			<category>writing</category>
+			<description>&lt;p&gt;This marks post 100 of &lt;a href=&#34;https://100daystooffload.com&#34;&gt;#100DaysToOffload&lt;/a&gt;. These last couple of days, I&amp;rsquo;ve been sprinting towards the finish line with one post every day to finish the challenge until the end of the year. And I finally made it!&lt;/p&gt;&#xA;&lt;p&gt;I started this challenge with &lt;a href=&#34;https://garrit.xyz/posts/2021-01-11-100daystooffload&#34;&gt;this&lt;/a&gt; post on January 11th, 2021, which means it took me almost three full years to finish it. The original challenge was to write 100 posts in &lt;strong&gt;one&lt;/strong&gt; year, so I&amp;rsquo;m way overdue. 😅 But that doesn&amp;rsquo;t make me less proud to finish it!&lt;/p&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re interested, you can find the list of all 100 of my posts &lt;a href=&#34;https://garrit.xyz/posts?tags=100DaysToOffload&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-i-learned&#34;&gt;What I learned&lt;/h2&gt;&#xA;&lt;p&gt;Before starting this challenge, I sometimes struggled with putting out content on this blog. It felt like each post had to be perfect, and if it wasn&amp;rsquo;t, I was scared to publish it.&lt;/p&gt;&#xA;&lt;p&gt;The idea of #100DaysToOffload is to let go of this fear and &lt;em&gt;Just. Write.&lt;/em&gt; This absolutely worked. I accepted the fact that not every post is perfect and &lt;a href=&#34;https://garrit.xyz/posts/2023-04-01-quality-vs.-quantity&#34;&gt;sometimes posting more often with worse quality makes way for better posts&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;In order to post more often, I also found ways to reduce the friction between me writing a text and publishing it to the blog. I&amp;rsquo;ve yet to cover this in a post, but I built myself &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml&#34;&gt;a handy script&lt;/a&gt; that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post. This enables me to write posts everywhere I want (like the one right now, which is written on my phone), instead of having to open my laptop, create a new file, write the post and commit it to the repository.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-next&#34;&gt;What&amp;rsquo;s next?&lt;/h2&gt;&#xA;&lt;p&gt;I will continue posting when I feel like it! I set myself the goal to publish at least 50 posts a year, but that&amp;rsquo;s just a rough estimate. If I don&amp;rsquo;t feel like blogging, I won&amp;rsquo;t force myself to do it.&lt;/p&gt;&#xA;&lt;p&gt;All in all, I&amp;rsquo;m very thankful for having taken part in this challenge. I met &lt;a href=&#34;https://kevquirk.com/&#34;&gt;a&lt;/a&gt; &lt;a href=&#34;https://joelchrono.xyz/&#34;&gt;bunch&lt;/a&gt; &lt;a href=&#34;https://claytonerrington.com/&#34;&gt;of&lt;/a&gt; &lt;a href=&#34;https://dougbelshaw.com/&#34;&gt;like-minded&lt;/a&gt; &lt;a href=&#34;https://jlelse.blog/&#34;&gt;folks&lt;/a&gt; that are happy to discuss whatever I&amp;rsquo;m rambling about, and it&amp;rsquo;s great to read whatever they are rambling about as well! I&amp;rsquo;m also thankful for all the nuggets of information I got to share with you, and also with my future self (seriously, you won&amp;rsquo;t believe how often I&amp;rsquo;m looking up old posts and being happy that I wrote that down!).&lt;/p&gt;&#xA;&lt;p&gt;Thanks for reading, until next time!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 100 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Roast my Site!</title>
+			<link>https://garrit.xyz/posts/2023-12-12-roast-my-site?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-12-roast-my-site</guid>
+			<pubDate>Tue, 12 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>writing</category>
+			<category>web</category>
+			<category>random</category>
+			<description>&lt;p&gt;Let&amp;rsquo;s try something: &lt;code&gt;#RoastMySite&lt;/code&gt;!&lt;/p&gt;&#xA;&lt;p&gt;I want to hear your honest feedback about my website. (Not so) constructive criticism, funny bug reports and savage burns. 🔥&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;/contact&#34;&gt;Shoot me a mail&lt;/a&gt; with your roast and I&amp;rsquo;ll include it on this site!&lt;/p&gt;&#xA;&lt;p&gt;Got your own site? I&amp;rsquo;ll roast it! Just ping me via mail or &lt;a href=&#34;https://fosstodon.org/@garritfra&#34;&gt;on Mastodon&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 093 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

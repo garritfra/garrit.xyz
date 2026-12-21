@@ -1,727 +1,148 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 11 Nov 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                llmtee: A lightweight LLM proxy
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 11 Nov 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> <a href="https://github.com/garritfra/llmtee">llmtee</a> is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&#39;s a single Go binary with a SQLite file.</p></blockquote>
-
-<p>I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on <a href="https://garrit.xyz/posts/2024-06-17-host-your-own-llm">Ollama</a>. What I didn&#39;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&#39;t show up in any of them.</p>
-
-<p>The existing tools didn&#39;t fit what I wanted. <a href="https://langfuse.com">Langfuse</a> wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. <a href="https://github.com/BerriAI/litellm">LiteLLM</a> is a full gateway with routing and fallbacks across 100+ providers. <a href="https://www.helicone.ai">Helicone</a> was the closest match, but it&#39;s been in <a href="https://www.mintlify.com/blog/mintlify-acquires-helicone">maintenance mode</a> since March. All I wanted was to answer &quot;what did this cost, and where did it go?&quot;, and to stop a runaway agent before it burns through my monthly budget.</p>
-
-<p>So I built llmtee.</p>
-
-<p><img alt="llmtee overview" src="/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png"/></p>
-
-<h2>How it works</h2>
-
-<p>The name comes from the Unix <code>tee</code>. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&#39;s base URL at it, and that&#39;s the whole integration:</p>
-
-<p><code></code>`sh
-docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \
-  -e LLMTEE<em>ADMIN</em>PASSWORD=change-me ghcr.io/garritfra/llmtee</p>
-
-<p>export OPENAI<em>BASE</em>URL=http://localhost:8080/openai/v1
-export ANTHROPIC<em>BASE</em>URL=http://localhost:8080/anthropic
-<code></code>`</p>
-
-<p>Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open <code>http://localhost:8080</code>, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, ...) with an environment variable like <code>LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434</code>.</p>
-
-<p>A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.</p>
-
-<p>On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with <code>make loadtest</code>.</p>
-
-<h2>Budgets</h2>
-
-<p>This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a <code>429</code> in the provider&#39;s error format and doesn&#39;t forward the request.</p>
-
-<p>You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:</p>
-
-<p><code>sh
-llmtee keys create hermes-agent --budget-day 5 --budget-month 60
-</code></p>
-
-<p>One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.</p>
-
-<h2>Honest numbers</h2>
-
-<p>llmtee never estimates tokens. It reads them from the provider&#39;s response. If a response contains no usage, the request is marked as &quot;usage unknown&quot;. For OpenAI streams, it adds <code>stream_options.include_usage</code> if the client didn&#39;t, so streams report usage too.</p>
-
-<p>Prices come from <a href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json">LiteLLM&#39;s price table</a>, embedded at build time. The cost is stored with each request, so a price change next month doesn&#39;t rewrite your history.</p>
-
-<h2>Getting your data out</h2>
-
-<ul><li>A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&#39;s server-rendered with Go templates and htmx.</li><li>CSV export, from the UI or with <code>llmtee export --range 30d</code>.</li><li>Prometheus metrics at <code>/metrics</code>.</li><li>An MCP server at <code>/mcp</code>, so you can ask your agent what it has been spending.</li></ul>
-
-<p>Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&#39;re stored. llmtee sends no telemetry.</p>
-
-<h2>What it isn&#39;t</h2>
-
-<p>llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&#39;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.</p>
-
-<p>It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor <code>/healthz</code> and keep the provider&#39;s direct URL at hand.</p>
-
-<p>The native Gemini, Azure OpenAI and Bedrock APIs aren&#39;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.</p>
-
-<h2>Try it</h2>
-
-<p>The code is on <a href="https://github.com/garritfra/llmtee">GitHub</a> under Apache-2.0. Binaries for Linux, macOS and Windows are on the <a href="https://github.com/garritfra/llmtee/releases">releases page</a>, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the <a href="https://github.com/garritfra/llmtee/blob/main/docs/integrations.md">docs</a>. If you&#39;re coming from Helicone, there&#39;s a <a href="https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md">migration guide</a> too.</p>
-
-<p>If you try it, I&#39;d love to hear how it goes. <a href="https://github.com/garritfra/llmtee/issues">Open an issue</a> or <a href="/contact">drop me a line</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fixing corrupted Home Assistant energy statistics
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 29 May 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> My meter dropped offline for ~13 days. Home Assistant&#39;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a <em>view</em>. The truth is in the <code>statistics</code> table. You fix it with one <code>SELECT</code> to find the damage and one <code>UPDATE</code> to undo it.</p></blockquote>
-
-<p>For a while now, my <a href="https://www.home-assistant.io/docs/energy/">energy dashboard in Home Assistant</a> reports that my house had produced <strong>negative 4,500 kWh</strong> in April. It was finally time to fix that.</p>
-
-<p>&lt;img width=&quot;1080&quot; height=&quot;1527&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&quot; /&gt;</p>
-
-<p>Each sensor stores two values per hour in the <code>statistics</code> table. <code>state</code> is the raw meter reading. <code>sum</code> is HA&#39;s cumulative total, computed from the deltas between readings. When a <code>total_increasing</code> sensor blinks out and back, <code>sum</code> gets corrupted — but <code>state</code> is almost always still fine. So you trust <code>state</code> and rebuild <code>sum</code> to match.</p>
-
-<p>Stop HA and back up the DB first — you&#39;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.</p>
-
-<h3>1. Find it</h3>
-
-<p>Get the <code>metadata_id</code>, then dump the rows around the glitch. Select <code>start_ts</code> too — those raw unix timestamps are what you&#39;ll paste into the fix:</p>
-
-<p><code></code>`sql
-SELECT id, statistic<em>id FROM statistics</em>meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;
--- -&gt; 142</p>
-
-<p>SELECT id, start<em>ts, datetime(start</em>ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum
-FROM statistics
-WHERE metadata<em>id = 142
-  AND start</em>ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)
-ORDER BY start_ts;
-<code></code>`</p>
-
-<p>You&#39;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.</p>
-
-<h3>Fix A — phantom spike (<code>state</code> flat, <code>sum</code> jumps)</h3>
-
-<p>The output:</p>
-
-<p><code>
-id        start_ts     t                     state     sum
-...
-2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &lt;- last sane row
-2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &lt;- sum leapt, state didn&#39;t
-</code></p>
-
-<p><code>state</code> is identical across both rows, so no energy was actually produced. The damage is the jump in <code>sum</code>:</p>
-
-<p><code>
-phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)
-from id = 2643402                          (first row carrying it)
-</code></p>
-
-<p><code>sum</code> is cumulative, so that 862.271 rides along in <em>every</em> later row too. Subtract it once, from the bad row onward:</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum - 862.271
-WHERE metadata_id = 142 AND id &gt;= 2643402;
-</code></p>
-
-<h3>Fix B — gap + reset (<code>state</code> advanced, <code>sum</code> restarted at 0)</h3>
-
-<p>Same <code>SELECT</code>, different sensor (155, the grid meter), around the outage:</p>
-
-<p><code>
-start_ts     t                     state      sum
-1775044800   2026-04-01 14:00:00   4922.912   4792.995   &lt;- last reading before the gap
-1776171600   2026-04-14 15:00:00   5127.167   0.382      &lt;- meter&#39;s back, sum reset to ~0
-</code></p>
-
-<p>Two things broke: <code>sum</code> fell off a cliff to 0.382, and the 13 days between are simply missing. But <code>state</code> kept counting through the outage, so it tells you the truth. Derive everything from those two rows:</p>
-
-<p><code>
-real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255
-where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250
-offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868
-</code></p>
-
-<p>Step one, lift every post-reset row back onto the real baseline (using the gap&#39;s <em>end</em> timestamp, <code>1776171600</code>):</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum + 4996.868
-WHERE metadata_id = 155 AND start_ts &gt;= 1776171600;
-</code></p>
-
-<p>Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (<code>t0=1775044800</code>, <code>s0=4792.995</code>) and the now-corrected end (<code>t1=1776171600</code>, <code>s1=4997.250</code>) — and fills an hourly row for each step between:</p>
-
-<p><code>sql
-WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),
-hours(ts) AS (SELECT t0+3600 FROM v
-  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &lt; v.t1)
-INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)
-SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)
-FROM hours h, v;
-</code></p>
-
-<p>Restart, re-run the <code>SELECT</code>, confirm the line is boring again.</p>
-
-<p>&lt;img width=&quot;3422&quot; height=&quot;1786&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&quot; /&gt;</p>
-
-<h3>UPDATE, some hours later</h3>
-
-<p>I told you it was one <code>UPDATE</code>. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.</p>
-
-<p>Nothing new had broken. My own fix had bounced back.</p>
-
-<p>Here&#39;s what I&#39;d missed. <code>statistics</code> isn&#39;t the only table. There&#39;s a second one — <code>statistics_short_term</code>, five-minute rows that HA rolls up into the hourly <code>statistics</code> table once an hour. And it still held the <em>old</em>, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&#39;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.</p>
-
-<p>Worse: HA was <em>running</em> the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in <code>vim</code> while another process truncates it. Whoever writes last wins, and it isn&#39;t you.</p>
-
-<p>So the boring line I buried up top — <em>stop HA first</em> — turned out to be the whole game. Not a footnote. The rule.</p>
-
-<p>Stop the core properly. On HAOS that&#39;s <code>ha core stop</code> — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix <em>both</em> tables:</p>
-
-<p><code>sql
-UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &gt;= 2643402;
-UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;
-</code></p>
-
-<p>Before you start HA back up, check the seam: the highest <code>sum</code> in short-term should land right where your latest <code>statistics</code> row sits, with no cliff between them.</p>
-
-<p><code>sql
-SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;
-</code></p>
-
-<p>One nuance that explains why the first pass <em>looked</em> fine: short-term only keeps the recent stuff, ~10 days. If the hour you&#39;re editing is older than that, it&#39;s already purged and <code>statistics</code> is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&#39;t — and that&#39;s exactly what came back to bite me.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Custom Entities in Home Assistant
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 11 Dec 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid <a href="https://www.home-assistant.io/">Home Assistant</a> user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple <a href="https://n8n.io/">n8n</a> workflow that scrapes the data off the gym&#39;s site and dumps it into a custom entity.</p>
-
-<p>Because creating a custom entity was not quite so straight forward as I&#39;d hoped, I wanted to share how I did it.</p>
-
-<p>I ended up using the <code>input_number</code> integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:</p>
-
-<p><code></code>`yaml</p>
-
-<h1>configuration.yaml</h1>
-
-<p>input<em>number:
-  easyfitness</em>auslastung:
-    name: EasyFitness Auslastung
-    initial: 0
-    min: 0
-    max: 100
-    step: 1
-<code></code>`</p>
-
-<p>After reloading the configuration, the entity was ready to be written to.</p>
-
-<p>As mentioned, I&#39;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their <a href="https://n8n.io/integrations/home-assistant/">Home Assistant Integration</a>, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Host your own LLM
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-06-17-host-your-own-llm
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-06-17-host-your-own-llm?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 17 Jun 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;m currently dipping my toes into Large Language Models (LLMs, or &quot;AI&quot;) and what you can do with them. It&#39;s a fascinating topic, so expect some more posts on this in the coming days and weeks.</p>
-
-<p>For starters, I wanted to document how I got my first LLM running on my local machine (a 2022 MacBook Pro). <a href="https://ollama.com/">Ollama</a> makes this process super easy. You just install it (<code>brew install ollama</code> in my case) and then run the model:</p>
-
-<p><code>
-ollama run llama3
-</code></p>
-
-<p>This will download the model and open a prompt, so you can start chatting right away!</p>
-
-<p>You can think of Ollama as the <a href="https://www.docker.com/">Docker</a> CLI but for LLMs. There&#39;s a <a href="https://ollama.com/library">directory of LLMs</a>, and if a model has multiple different sizes, you can use it like you would pull a different docker tag:</p>
-
-<p><code>
-ollama pull llama3:8b
-ollama pull llama3:70b
-</code></p>
-
-<p>The best thing about ollama is that it also exposes a web server for you to integrate the LLM into your application. As an example, here&#39;s how you would curl your local LLM:</p>
-
-<p><code>
-curl http://localhost:11434/api/chat -d &#39;{
-    &quot;model&quot;: &quot;llama3&quot;,      
-    &quot;messages&quot;: [{ &quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Are you a robot?&quot; }],
-    &quot;stream&quot;: false
-}&#39;
-{&quot;model&quot;:&quot;llama3&quot;,&quot;created_at&quot;:&quot;2024-06-17T11:19:23.510588Z&quot;,&quot;message&quot;:{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;I am not a human, but I&#39;m also not a traditional robot. I&#39;m an artificial intelligence language model designed to simulate conversation and answer questions to the best of my ability. My \&quot;brain\&quot; is a complex algorithm that processes natural language inputs and generates responses based on patterns and associations learned from large datasets.\n\nWhile I don&#39;t have a physical body or consciousness like humans do, I&#39;m designed to interact with humans in a way that feels natural and conversational. I can understand and respond to questions, make suggestions, and even tell jokes (though my humor may be a bit... algorithmic).\n\nSo, while I&#39;m not a human or a traditional robot, I exist at the intersection of technology and language, designed to assist and communicate with humans in a helpful way!&quot;},&quot;done_reason&quot;:&quot;stop&quot;,&quot;done&quot;:true,&quot;total_duration&quot;:12565842250,&quot;load_duration&quot;:7059262291,&quot;prompt_eval_count&quot;:15,&quot;prompt_eval_duration&quot;:331275000,&quot;eval_count&quot;:156,&quot;eval_duration&quot;:5172858000}
-</code></p>
-
-<p>If your local machine is not beefy enough and you want to try out a large LLM on a rented server (AWS has <code>g5.2xlarge</code>, which gave me good results for <code>mixtral 8x7b</code>), you also have to set <code>OLLAMA_HOST=0.0.0.0</code> in your environment variables to be able to reach the remote server. <strong>This exposes the LLM to the public internet, so be careful when chosing your deployment strategy.</strong></p>
-
-<p>And there you go! You just deployed your very own LLM. Pretty cool, huh?</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Going from self hosted to managed software
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 24 May 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Some time ago I was heavily into <a href="https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for">self hosting my own software</a>. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&#39;s better spent on other things in life.</p>
-
-<p>Today, I finally pulled the plug on <a href="https://miniflux.app/">Miniflux</a>, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.</p>
-
-<h2>Will I ever self host again?</h2>
-
-<p>I really don&#39;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&#39;t have managed hosting. For now though, I&#39;m planning on using managed services wherever I can. Nevertheless I&#39;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&#39;d encourage everyone to dip a toe into self hosting.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Migrating Homeassistant from SD to SSD
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 27 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I finally got frustrated with the performance of my Raspberry Pi 4 running Homeassistant on a SD card, so I went ahead and got an SSD.</p>
-
-<p>The migration was <strong>very</strong> easy:</p>
-
-<ol><li>Create and download a full backup through the UI</li><li>Flash Homeassistant onto the SSD</li><li>Remove the SD card and plug the SSD into a USB 3.0 port of the Pi</li><li>Boot</li><li>Go through the onboarding procedure</li><li>Restore Backup</li><li>Profit</li></ol>
-
-<p>It worked like a charm! The speed has improved A LOT, and everything was set up as it should be. </p>
-
-<p>...Until we turned on the lights in the livingroom. My ZigBee-dongle, plugged into another USB port, wasn&#39;t able to communicate with the devices on the network.</p>
-
-<p>After some digging around, I came across several threads stating that an SSD over USB 3.0 apparently creates a lot of interference to surrounding hardware, including my ZigBee dongle. The fix was simple: either get an extension port for the dongle, or plug the SSD into a USB 2.0 port of the Pi. Since I didn&#39;t have an extension cord to get the dongle far away enough from the SSD, I went with the latter option for now. And that fixed it! The performance was much worse, but still better than the SD I used before. My next step will be to grab an extension cord from my parents. I&#39;m sure they won&#39;t mind.</p>
-
-<p>I hope this helps!</p>
-
-<hr/>
-
-<p>This is post 066 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Self-hosted software I&apos;m thankful for
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 26 Sep 2022 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Self-hosting software is not just rainbows and sunshine. I used to self-host a lot of my tools, but after some time the burden of maintaining those tools made me switch to hosted alternatives.</p>
-
-<p>However, there are a few projects that I stuck with over the years, and which I think deserve a deep appreciation.</p>
-
-<h2>Miniflux</h2>
-
-<p><a href="https://miniflux.app/">Miniflux</a> is a very minimal, self-hostable RSS reader. It&#39;s been rock-solid since they day I started using it. The data for the application entirely lives In a Postgres database, which makes migrating the application to new infrastructure setups an absolute breeze. I&#39;ve been meaning to support the author for quite some time now, but the cost of maintaining an instance yourself is basically zero, so I&#39;ve yet to find the time to switch to their paid hosted instance.</p>
-
-<h2>Plausible Analytics</h2>
-
-<p><a href="https://plausible.io/">Plausible</a> is another tool that just keeps on running. I haven&#39;t had any issues with it whatsoever, and I can&#39;t remember the last time I had to do a manual intervention. Just like Miniflux, there&#39;s a paid instance, which supports the author, and just like Miniflux, the software is so good that I haven&#39;t had a reason to switch to it yet. Oh, the irony.</p>
-
-<h2>BirdsiteLIVE</h2>
-
-<p>While my instance of <a href="https://birdsite.slashdev.space/">BirdsiteLIVE</a> is currently in a bad shape, this is not at all the fault of the software. There are limitations to the amount of Twitter API requests you can make, and I did a poor job managing the users on that instance. It&#39;s currently very overloaded and just very few tweets make it through. I will have to set aside some time to fix this, but the software itself has been rock solid since the day I started using it.</p>
-
-<h2>Synapse (Matrix)</h2>
-
-<p>I was hesitant to mention <a href="https://matrix.org/">Matrix</a> on this list. I had my ups and downs with Synapse (their Python implementation of a Matrix server), but the fact that my instance is still running after multiple infrastructure transitions and even a migration from SQLite to Postgres says something about the quality of the software. I have a feeling that Synapse is fairly resource-hungry, but if you feed it with enough RAM and disk, it will keep running indefinitely.</p>
-
-<h2>Homeassistant</h2>
-
-<p>You can throw <a href="https://www.home-assistant.io/">Homeassistant</a> on a Raspberry Pi and everything works out of the gate. I even migrated my instance from a RPi 3 to a RPi 4 via their backup and restore functionality. It&#39;s absolutely flawless.</p>
-
-<h2>Dead projects</h2>
-
-<p>I think it&#39;s fair to also mention the software that I no longer self-host.</p>
-
-<h3>E-Mail</h3>
-
-<p>Just don&#39;t roll your own email.</p>
-
-<h3>Mastodon</h3>
-
-<p>Too power hungry for my taste. No easy way to host inside docker, which made it a pain to keep running. I&#39;m very happy with <a href="https://fosstodon.org/">Fosstodon</a>, and don&#39;t see a reason to switch to a self-hosted instance any time soon.</p>
-
-<h3>FreshRSS</h3>
-
-<p>I tried replacing Miniflux once, but failed. Nothing beats Miniflux.</p>
-
-<h3>Prometheus + Grafana</h3>
-
-<p>Monitoring <strong><em>inside</em></strong> your infra works until the infra goes down, at which point you&#39;re essentially driving blindfolded. I switched to Grafana Cloud, which includes a very generous free tier.</p>
-
-<p>This is post 038 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Postgres Docker Container Migration Cheat Sheet
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 31 May 2022 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just finished migrating a postgres database to a new host. To remember how to
-do it next time, I&#39;m writing down the commands I used here.</p>
-
-<p>I usually just shut down the database and then copy the local directory where
-the volume was mounted onto the new host. This time though, I seemed to be
-getting some I/O errors, so I had to do it the &quot;right&quot; way.</p>
-
-<p>To be fair, this note is based on
-<a href="https://www.netguru.com/blog/how-to-dump-and-restore-postgresql-database">this</a>
-guide. I modified it to fit my workflow with docker.</p>
-
-<h2>Creating a dump</h2>
-
-<p>Log into the old host:</p>
-
-<p><code>
-ssh &lt;user&gt;@host
-</code></p>
-
-<p>Connect to the postgres-container:</p>
-
-<p><code>
-docker exec -ti myservice_db_1 /bin/bash
-</code></p>
-
-<p>Create a dump. You can name your dump as you wish - I&#39;m using dates to
-distinguish multiple dumps:</p>
-
-<p><code>
-pg_dump -U db_user db_name &gt; db_name_20220531.sql
-</code></p>
-
-<p>Copy the dump to the host machine:</p>
-
-<p><code>
-docker cp myservice_db_1:/db_name_20220531.sql ~/
-</code></p>
-
-<h2>Moving the dump to the new host</h2>
-
-<p>The easiest way to get the dump off of the old server and onto the new one is to
-use your local machine as a middleman.</p>
-
-<p>First, download the dump to your machine:</p>
-
-<p><code>
-scp &lt;user&gt;@&lt;host&gt;:~/db_name_20220531.sql .
-</code></p>
-
-<p>Then, do the same thing but reversed, with the new host:</p>
-
-<p><code>
-scp ./db_name_20220531.sql &lt;user&gt;@&lt;host&gt;:~/
-</code></p>
-
-<h2>Restoring the dump</h2>
-
-<p>First, connect to the new host:</p>
-
-<p><code>
-ssh &lt;user&gt;@&lt;host&gt;
-</code></p>
-
-<p>Assuming the docker service is already running on the new host, attach to the
-db-container, just like above:</p>
-
-<p><code>
-docker exec -ti myservice_db_1 /bin/bash
-</code></p>
-
-<p>This time, we have to do some fiddling on the database, so attach a session to
-postgres using their cli:</p>
-
-<p><code>
-psql -U my_user
-</code></p>
-
-<p>Before &quot;resetting&quot; the existing DB to apply the dump, we have to connect to
-another database. The <code>postgres</code> DB is always there, so you can use that.</p>
-
-<p><code>
-\c postgres
-</code></p>
-
-<p>Now, we drop the existing DB and re-add it:</p>
-
-<p><code>sql
-drop database database_name;
-create database database_name with owner your_user_name;
-</code></p>
-
-<p>And now, the moment you&#39;ve been waiting for! Leave the psql-session and apply
-the dump:</p>
-
-<p><code>
-psql -U db_user db_name &lt; db_name_20220531.sql
-</code></p>
-
-<p>That&#39;s all! You now have the exact copy of production database available on your
-machine.</p>
-
-<p>This is post 032 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Fixing Traefik Proxy Issues
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2022-03-18-fix-traefik-proxy-issues
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2022-03-18-fix-traefik-proxy-issues?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 18 Mar 2022 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>After changing my proxy from NGINX to Traefik, I noticed that some of my
-services started misbehaving.</p>
-
-<p>In particular, my instance of
-<a href="https://github.com/NicolasConstant/BirdsiteLive">BirdsiteLive</a>
-(<a href="https://birdsite.slashdev.space">birdsite.slashdev.space</a>) had issues
-forwarding tweets to the
-<a href="https://garrit.xyz/posts/2021-01-18-reasons-the-fediverse-is-better">Fediverse</a>.</p>
-
-<p>The only difference between my old NGINX and my Traefik config were the headers.
-I didn&#39;t think that that&#39;s what&#39;s causing the issue, but after digging around a
-bit I figured out what&#39;s wrong. I still can&#39;t wrap my head around it entirely,
-but it has something to do with forwarding external <code>https</code> requests to internal
-<code>http</code> services, since the <code>x-forwarded-</code> headers where missing in the forwarded
-requests.</p>
-
-<p>In the world of NGINX, we can instruct the proxy to forward <em>all</em> headers using
-this directive:</p>
-
-<p><code>conf
-proxy_pass_request_headers      on;
-</code></p>
-
-<p>which takes care of the issue. In Traefik, it&#39;s a bit more convoluted. Traefik
-can use a combination of &quot;Entrypoints&quot; and middleware to route traffic around.
-In my setup, I use a <code>webSecure</code> entrypoint listening for SSL/TLS traffic, and a
-<code>web</code> entrypoint that just redirects to <code>webSecure</code>:</p>
-
-<p><code></code>`yaml
-entryPoints:
-  web:
-    address: :80
-    http:
-      redirections:
-        entryPoint:
-          to: &quot;websecure&quot;
-          scheme: &quot;https&quot;</p>
-
-<p>  websecure:
-    address: :443
-<code></code>`</p>
-
-<p>Apparently, some services send requests to the <code>web</code> entrypoint, and the
-<code>x-forwarded-for</code> headers are dropped. To prevent this, you can set the
-<code>proxyProtocol</code> and <code>forwardedHeaders</code> in the <code>web</code> entrypoint to <code>insecure</code>,
-like so:</p>
-
-<p><code></code>`yaml
-entryPoints:
-  web:
-    address: :80
-    proxyProtocol:
-      insecure: true
-    forwardedHeaders:
-      insecure: true
-    # ...</p>
-
-<h1>...</h1>
-
-<p><code></code>`</p>
-
-<p>I&#39;m sure there&#39;s a reason why this is marked as <code>insecure</code>, but it behaves just
-like the NGINX counterpart, so I didn&#39;t bother digging deeper into the matter.
-Maybe one day I&#39;ll come back to properly fix this.</p>
-
-<p>If you want to read more, check out
-<a href="https://medium.com/@_jonas/traefik-kubernetes-ingress-and-x-forwarded-headers-82194d319b0e">this</a>
-article on Medium. It explains the issue in more detail.</p>
-
-<hr/>
-
-<p>This is post 025 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                BTRFS on Alpine Linux
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2021-12-31-btrfs-on-alpine
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2021-12-31-btrfs-on-alpine?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 31 Dec 2021 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I&#39;m currently in the midst of migrating some of my infrastructure from the cloud
-to &quot;on prem&quot;, aka a local server, aka my old PC. I wanted to try alpine linux as
-the host OS to see how it behaves as a lightweight server distro.</p>
-
-<p>So far it stands up quite nicely, it has everything you&#39;d expect from a
-linux-based operating system. The only problem I encountered was getting BTRFS
-to work out of the box. Here are some things you should know when using BTRFS on
-Alpine linux.</p>
-
-<h3>Installing BTRFS</h3>
-
-<p>Installing BTRFS is relatively straight forward. Simply install the package and
-tell Alpine to load the module on startup:</p>
-
-<p><code>
-apk add btrfs-progs
-echo btrfs &gt;&gt; /etc/modules
-</code></p>
-
-<p>To load the module right away, you can use the following command:</p>
-
-<p><code>
-modprobe btrfs
-</code></p>
-
-<h3>Mounting a volume</h3>
-
-<p>If you try mounting a btrfs volume via your fstab, you will get an error. This
-is because BTRFS does not know about the drives yet when the filesystems are
-mounted. To work around this, you can create an OpenRC service that runs a
-<code>btrfs scan</code> to detect the drives. To do so, create a service under
-<code>/etc/init.d/btrfs-scan</code> with the following content:</p>
-
-<p><code></code>`sh</p>
-
-<h1>!/sbin/openrc-run</h1>
-
-<p>name=&quot;btrfs-scan&quot;</p>
-
-<p>depend() {
-  before localmount
-}</p>
-
-<p>start() {
-  /sbin/btrfs device scan
-}
-<code></code>`</p>
-
-<p>Make the service executable and register it:</p>
-
-<p><code>
-chmod +x /etc/init.d/btrfs-scan
-rc-update add btrfs-scan boot
-</code></p>
-
-<p>Now, you should be able to add the volume to your <code>/etc/fstab</code>:</p>
-
-<p><code>
-UUID=abcdef-0055-4958-990f-1413ed1186ec  /var/data  btrfs   defaults,nofail,subvol=@  0  0
-</code></p>
-
-<p>After a reboot, you should be able to see the drive mounted at <code>/var/data</code>.</p>
-
-<h3>Resources</h3>
-
-<ul><li><a href="https://nparsons.uk/blog/using-btrfs-on-alpine-linux">Nathan Parsons - &quot;Using BTRFS on Alpine Linux&quot;</a></li><li><a href="https://gitlab-test.alpinelinux.org/alpine/aports/-/issues/9539">A bug report about this problem</a></li></ul>
-
-<p>This is post 023 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #homelab</title>
+		<link>https://garrit.xyz/tags/homelab</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/homelab.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>llmtee: A lightweight LLM proxy</title>
+			<link>https://garrit.xyz/posts/2026-11-11-introducing-llmtee?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-11-11-introducing-llmtee</guid>
+			<pubDate>Wed, 11 Nov 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>ai</category>
+			<category>llm</category>
+			<category>homelab</category>
+			<category>infrastructure</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;llmtee&lt;/a&gt; is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It&amp;rsquo;s a single Go binary with a SQLite file.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I use LLMs in a lot of places by now. Coding agents, a few n8n workflows, some scripts, and local models running on &lt;a href=&#34;https://garrit.xyz/posts/2024-06-17-host-your-own-llm&#34;&gt;Ollama&lt;/a&gt;. What I didn&amp;rsquo;t have was a single place to see what all of that actually costs. Each provider has its own dashboard, they all slice the data differently, and local models don&amp;rsquo;t show up in any of them.&lt;/p&gt;&#xA;&lt;p&gt;The existing tools didn&amp;rsquo;t fit what I wanted. &lt;a href=&#34;https://langfuse.com&#34;&gt;Langfuse&lt;/a&gt; wants an SDK and a stack of Postgres, ClickHouse, Redis and S3. &lt;a href=&#34;https://github.com/BerriAI/litellm&#34;&gt;LiteLLM&lt;/a&gt; is a full gateway with routing and fallbacks across 100+ providers. &lt;a href=&#34;https://www.helicone.ai&#34;&gt;Helicone&lt;/a&gt; was the closest match, but it&amp;rsquo;s been in &lt;a href=&#34;https://www.mintlify.com/blog/mintlify-acquires-helicone&#34;&gt;maintenance mode&lt;/a&gt; since March. All I wanted was to answer &amp;ldquo;what did this cost, and where did it go?&amp;rdquo;, and to stop a runaway agent before it burns through my monthly budget.&lt;/p&gt;&#xA;&lt;p&gt;So I built llmtee.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2026-11-11-introducing-llmtee/screenshot-overview.png&#34; alt=&#34;llmtee overview&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-it-works&#34;&gt;How it works&lt;/h2&gt;&#xA;&lt;p&gt;The name comes from the Unix &lt;code&gt;tee&lt;/code&gt;. llmtee passes each response through to your client unchanged and keeps a copy for itself. You point your client&amp;rsquo;s base URL at it, and that&amp;rsquo;s the whole integration:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;docker run -d --name llmtee -p 8080:8080 -v llmtee-data:/data \&#xA;  -e LLMTEE_ADMIN_PASSWORD=change-me ghcr.io/garritfra/llmtee&#xA;&#xA;export OPENAI_BASE_URL=http://localhost:8080/openai/v1&#xA;export ANTHROPIC_BASE_URL=http://localhost:8080/anthropic&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Any client that lets you set a base URL works without code changes. That includes the official SDKs, Claude Code, Codex and n8n. Send a request, open &lt;code&gt;http://localhost:8080&lt;/code&gt;, and it shows up with its tokens and cost. OpenRouter has its own route, and you can add any other upstream (Ollama, vLLM, Groq, &amp;hellip;) with an environment variable like &lt;code&gt;LLMTEE_UPSTREAM_OLLAMA=http://localhost:11434&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;A proxy that sits in the request path must not get in the way. Only routing, auth and the budget check happen while the client waits. Streamed chunks are flushed to the client as soon as they arrive, and a copy goes to a usage parser. Pricing, metrics and database writes happen in the background, in batches. If the database is slow or down, llmtee keeps forwarding and drops the log events instead. Golden tests replay recorded OpenAI and Anthropic streams through the proxy and require byte-identical output.&lt;/p&gt;&#xA;&lt;p&gt;On my M4 Pro, at 200 requests per second against a local fake upstream, llmtee added 0.14 ms at p50 and used about 33 MB of memory. You can reproduce that with &lt;code&gt;make loadtest&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;budgets&#34;&gt;Budgets&lt;/h2&gt;&#xA;&lt;p&gt;This is the feature I wanted most. Each key can have a daily and a monthly budget. Once a key hits its limit, llmtee answers with a &lt;code&gt;429&lt;/code&gt; in the provider&amp;rsquo;s error format and doesn&amp;rsquo;t forward the request.&lt;/p&gt;&#xA;&lt;p&gt;You can use your provider key as usual, and llmtee will only store a hash of it. Or you can hand out llmtee keys instead. llmtee then swaps in the real provider key on the way out, so your agents and teammates never see it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;llmtee keys create hermes-agent --budget-day 5 --budget-month 60&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One caveat: llmtee only knows what a request cost after the response arrives. The request that crosses the limit still completes, so a key can overshoot by exactly one request.&lt;/p&gt;&#xA;&lt;h2 id=&#34;honest-numbers&#34;&gt;Honest numbers&lt;/h2&gt;&#xA;&lt;p&gt;llmtee never estimates tokens. It reads them from the provider&amp;rsquo;s response. If a response contains no usage, the request is marked as &amp;ldquo;usage unknown&amp;rdquo;. For OpenAI streams, it adds &lt;code&gt;stream_options.include_usage&lt;/code&gt; if the client didn&amp;rsquo;t, so streams report usage too.&lt;/p&gt;&#xA;&lt;p&gt;Prices come from &lt;a href=&#34;https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json&#34;&gt;LiteLLM&amp;rsquo;s price table&lt;/a&gt;, embedded at build time. The cost is stored with each request, so a price change next month doesn&amp;rsquo;t rewrite your history.&lt;/p&gt;&#xA;&lt;h2 id=&#34;getting-your-data-out&#34;&gt;Getting your data out&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;A web UI with spend per day and month, a cost chart you can split by model, key, user or upstream, and a request list with full bodies. It&amp;rsquo;s server-rendered with Go templates and htmx.&lt;/li&gt;&#xA;&lt;li&gt;CSV export, from the UI or with &lt;code&gt;llmtee export --range 30d&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;Prometheus metrics at &lt;code&gt;/metrics&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;An MCP server at &lt;code&gt;/mcp&lt;/code&gt;, so you can ask your agent what it has been spending.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Body logging is on by default with 30-day retention, because seeing the exact prompt behind an expensive request is half the point. You can turn it off globally, per upstream or per request, and redact specific JSON fields before they&amp;rsquo;re stored. llmtee sends no telemetry.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-it-isnt&#34;&gt;What it isn&amp;rsquo;t&lt;/h2&gt;&#xA;&lt;p&gt;llmtee is built for individuals and small teams. It has no evals, prompt management, caching, routing, fallbacks or SSO, and that&amp;rsquo;s on purpose. My rule while building it was: if a feature would need a second service, leave it out or offer an export. If you need any of these, LiteLLM or Langfuse are great choices.&lt;/p&gt;&#xA;&lt;p&gt;It also sits in your request path. If llmtee is down, your LLM calls fail. Monitor &lt;code&gt;/healthz&lt;/code&gt; and keep the provider&amp;rsquo;s direct URL at hand.&lt;/p&gt;&#xA;&lt;p&gt;The native Gemini, Azure OpenAI and Bedrock APIs aren&amp;rsquo;t supported yet, but their OpenAI-compatible endpoints work. The current release is 0.x, so configuration may still change.&lt;/p&gt;&#xA;&lt;h2 id=&#34;try-it&#34;&gt;Try it&lt;/h2&gt;&#xA;&lt;p&gt;The code is on &lt;a href=&#34;https://github.com/garritfra/llmtee&#34;&gt;GitHub&lt;/a&gt; under Apache-2.0. Binaries for Linux, macOS and Windows are on the &lt;a href=&#34;https://github.com/garritfra/llmtee/releases&#34;&gt;releases page&lt;/a&gt;, and there are guides for the SDKs, Claude Code, Codex, Ollama, OpenRouter, vLLM and n8n in the &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/integrations.md&#34;&gt;docs&lt;/a&gt;. If you&amp;rsquo;re coming from Helicone, there&amp;rsquo;s a &lt;a href=&#34;https://github.com/garritfra/llmtee/blob/main/docs/migrating-from-helicone.md&#34;&gt;migration guide&lt;/a&gt; too.&lt;/p&gt;&#xA;&lt;p&gt;If you try it, I&amp;rsquo;d love to hear how it goes. &lt;a href=&#34;https://github.com/garritfra/llmtee/issues&#34;&gt;Open an issue&lt;/a&gt; or &lt;a href=&#34;/contact&#34;&gt;drop me a line&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fixing corrupted Home Assistant energy statistics</title>
+			<link>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics</guid>
+			<pubDate>Fri, 29 May 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>sqlite</category>
+			<category>programming</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; My meter dropped offline for ~13 days. Home Assistant&amp;rsquo;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a &lt;em&gt;view&lt;/em&gt;. The truth is in the &lt;code&gt;statistics&lt;/code&gt; table. You fix it with one &lt;code&gt;SELECT&lt;/code&gt; to find the damage and one &lt;code&gt;UPDATE&lt;/code&gt; to undo it.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;For a while now, my &lt;a href=&#34;https://www.home-assistant.io/docs/energy/&#34;&gt;energy dashboard in Home Assistant&lt;/a&gt; reports that my house had produced &lt;strong&gt;negative 4,500 kWh&lt;/strong&gt; in April. It was finally time to fix that.&lt;/p&gt;&#xA;&lt;img width=&#34;1080&#34; height=&#34;1527&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&#34; /&gt;&#xA;&lt;p&gt;Each sensor stores two values per hour in the &lt;code&gt;statistics&lt;/code&gt; table. &lt;code&gt;state&lt;/code&gt; is the raw meter reading. &lt;code&gt;sum&lt;/code&gt; is HA&amp;rsquo;s cumulative total, computed from the deltas between readings. When a &lt;code&gt;total_increasing&lt;/code&gt; sensor blinks out and back, &lt;code&gt;sum&lt;/code&gt; gets corrupted — but &lt;code&gt;state&lt;/code&gt; is almost always still fine. So you trust &lt;code&gt;state&lt;/code&gt; and rebuild &lt;code&gt;sum&lt;/code&gt; to match.&lt;/p&gt;&#xA;&lt;p&gt;Stop HA and back up the DB first — you&amp;rsquo;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.&lt;/p&gt;&#xA;&lt;h3 id=&#34;1-find-it&#34;&gt;1. Find it&lt;/h3&gt;&#xA;&lt;p&gt;Get the &lt;code&gt;metadata_id&lt;/code&gt;, then dump the rows around the glitch. Select &lt;code&gt;start_ts&lt;/code&gt; too — those raw unix timestamps are what you&amp;rsquo;ll paste into the fix:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT id, statistic_id FROM statistics_meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;&#xA;-- -&amp;gt; 142&#xA;&#xA;SELECT id, start_ts, datetime(start_ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum&#xA;FROM statistics&#xA;WHERE metadata_id = 142&#xA;  AND start_ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)&#xA;ORDER BY start_ts;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You&amp;rsquo;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.&lt;/p&gt;&#xA;&lt;h3 id=&#34;fix-a--phantom-spike-state-flat-sum-jumps&#34;&gt;Fix A — phantom spike (&lt;code&gt;state&lt;/code&gt; flat, &lt;code&gt;sum&lt;/code&gt; jumps)&lt;/h3&gt;&#xA;&lt;p&gt;The output:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;id        start_ts     t                     state     sum&#xA;...&#xA;2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &amp;lt;- last sane row&#xA;2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &amp;lt;- sum leapt, state didn&#39;t&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;state&lt;/code&gt; is identical across both rows, so no energy was actually produced. The damage is the jump in &lt;code&gt;sum&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)&#xA;from id = 2643402                          (first row carrying it)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;sum&lt;/code&gt; is cumulative, so that 862.271 rides along in &lt;em&gt;every&lt;/em&gt; later row too. Subtract it once, from the bad row onward:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum - 862.271&#xA;WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;fix-b--gap--reset-state-advanced-sum-restarted-at-0&#34;&gt;Fix B — gap + reset (&lt;code&gt;state&lt;/code&gt; advanced, &lt;code&gt;sum&lt;/code&gt; restarted at 0)&lt;/h3&gt;&#xA;&lt;p&gt;Same &lt;code&gt;SELECT&lt;/code&gt;, different sensor (155, the grid meter), around the outage:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;start_ts     t                     state      sum&#xA;1775044800   2026-04-01 14:00:00   4922.912   4792.995   &amp;lt;- last reading before the gap&#xA;1776171600   2026-04-14 15:00:00   5127.167   0.382      &amp;lt;- meter&#39;s back, sum reset to ~0&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Two things broke: &lt;code&gt;sum&lt;/code&gt; fell off a cliff to 0.382, and the 13 days between are simply missing. But &lt;code&gt;state&lt;/code&gt; kept counting through the outage, so it tells you the truth. Derive everything from those two rows:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255&#xA;where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250&#xA;offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step one, lift every post-reset row back onto the real baseline (using the gap&amp;rsquo;s &lt;em&gt;end&lt;/em&gt; timestamp, &lt;code&gt;1776171600&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum + 4996.868&#xA;WHERE metadata_id = 155 AND start_ts &amp;gt;= 1776171600;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (&lt;code&gt;t0=1775044800&lt;/code&gt;, &lt;code&gt;s0=4792.995&lt;/code&gt;) and the now-corrected end (&lt;code&gt;t1=1776171600&lt;/code&gt;, &lt;code&gt;s1=4997.250&lt;/code&gt;) — and fills an hourly row for each step between:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),&#xA;hours(ts) AS (SELECT t0+3600 FROM v&#xA;  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &amp;lt; v.t1)&#xA;INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)&#xA;SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)&#xA;FROM hours h, v;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Restart, re-run the &lt;code&gt;SELECT&lt;/code&gt;, confirm the line is boring again.&lt;/p&gt;&#xA;&lt;img width=&#34;3422&#34; height=&#34;1786&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&#34; /&gt;&#xA;&lt;h3 id=&#34;update-some-hours-later&#34;&gt;UPDATE, some hours later&lt;/h3&gt;&#xA;&lt;p&gt;I told you it was one &lt;code&gt;UPDATE&lt;/code&gt;. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.&lt;/p&gt;&#xA;&lt;p&gt;Nothing new had broken. My own fix had bounced back.&lt;/p&gt;&#xA;&lt;p&gt;Here&amp;rsquo;s what I&amp;rsquo;d missed. &lt;code&gt;statistics&lt;/code&gt; isn&amp;rsquo;t the only table. There&amp;rsquo;s a second one — &lt;code&gt;statistics_short_term&lt;/code&gt;, five-minute rows that HA rolls up into the hourly &lt;code&gt;statistics&lt;/code&gt; table once an hour. And it still held the &lt;em&gt;old&lt;/em&gt;, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&amp;rsquo;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.&lt;/p&gt;&#xA;&lt;p&gt;Worse: HA was &lt;em&gt;running&lt;/em&gt; the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in &lt;code&gt;vim&lt;/code&gt; while another process truncates it. Whoever writes last wins, and it isn&amp;rsquo;t you.&lt;/p&gt;&#xA;&lt;p&gt;So the boring line I buried up top — &lt;em&gt;stop HA first&lt;/em&gt; — turned out to be the whole game. Not a footnote. The rule.&lt;/p&gt;&#xA;&lt;p&gt;Stop the core properly. On HAOS that&amp;rsquo;s &lt;code&gt;ha core stop&lt;/code&gt; — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix &lt;em&gt;both&lt;/em&gt; tables:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before you start HA back up, check the seam: the highest &lt;code&gt;sum&lt;/code&gt; in short-term should land right where your latest &lt;code&gt;statistics&lt;/code&gt; row sits, with no cliff between them.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One nuance that explains why the first pass &lt;em&gt;looked&lt;/em&gt; fine: short-term only keeps the recent stuff, ~10 days. If the hour you&amp;rsquo;re editing is older than that, it&amp;rsquo;s already purged and &lt;code&gt;statistics&lt;/code&gt; is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&amp;rsquo;t — and that&amp;rsquo;s exactly what came back to bite me.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Custom Entities in Home Assistant</title>
+			<link>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant</guid>
+			<pubDate>Thu, 11 Dec 2025 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid &lt;a href=&#34;https://www.home-assistant.io/&#34;&gt;Home Assistant&lt;/a&gt; user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple &lt;a href=&#34;https://n8n.io/&#34;&gt;n8n&lt;/a&gt; workflow that scrapes the data off the gym&amp;rsquo;s site and dumps it into a custom entity.&lt;/p&gt;&#xA;&lt;p&gt;Because creating a custom entity was not quite so straight forward as I&amp;rsquo;d hoped, I wanted to share how I did it.&lt;/p&gt;&#xA;&lt;p&gt;I ended up using the &lt;code&gt;input_number&lt;/code&gt; integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;# configuration.yaml&#xA;input_number:&#xA;  easyfitness_auslastung:&#xA;    name: EasyFitness Auslastung&#xA;    initial: 0&#xA;    min: 0&#xA;    max: 100&#xA;    step: 1&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After reloading the configuration, the entity was ready to be written to.&lt;/p&gt;&#xA;&lt;p&gt;As mentioned, I&amp;rsquo;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their &lt;a href=&#34;https://n8n.io/integrations/home-assistant/&#34;&gt;Home Assistant Integration&lt;/a&gt;, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Host your own LLM</title>
+			<link>https://garrit.xyz/posts/2024-06-17-host-your-own-llm?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-06-17-host-your-own-llm</guid>
+			<pubDate>Mon, 17 Jun 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>llm</category>
+			<category>ai</category>
+			<description>&lt;p&gt;I&amp;rsquo;m currently dipping my toes into Large Language Models (LLMs, or &amp;ldquo;AI&amp;rdquo;) and what you can do with them. It&amp;rsquo;s a fascinating topic, so expect some more posts on this in the coming days and weeks.&lt;/p&gt;&#xA;&lt;p&gt;For starters, I wanted to document how I got my first LLM running on my local machine (a 2022 MacBook Pro). &lt;a href=&#34;https://ollama.com/&#34;&gt;Ollama&lt;/a&gt; makes this process super easy. You just install it (&lt;code&gt;brew install ollama&lt;/code&gt; in my case) and then run the model:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ollama run llama3&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will download the model and open a prompt, so you can start chatting right away!&lt;/p&gt;&#xA;&lt;p&gt;You can think of Ollama as the &lt;a href=&#34;https://www.docker.com/&#34;&gt;Docker&lt;/a&gt; CLI but for LLMs. There&amp;rsquo;s a &lt;a href=&#34;https://ollama.com/library&#34;&gt;directory of LLMs&lt;/a&gt;, and if a model has multiple different sizes, you can use it like you would pull a different docker tag:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ollama pull llama3:8b&#xD;&#xA;ollama pull llama3:70b&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;The best thing about ollama is that it also exposes a web server for you to integrate the LLM into your application. As an example, here&amp;rsquo;s how you would curl your local LLM:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;curl http://localhost:11434/api/chat -d &#39;{&#xD;&#xA;    &amp;quot;model&amp;quot;: &amp;quot;llama3&amp;quot;,      &#xD;&#xA;    &amp;quot;messages&amp;quot;: [{ &amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Are you a robot?&amp;quot; }],&#xD;&#xA;    &amp;quot;stream&amp;quot;: false&#xD;&#xA;}&#39;&#xD;&#xA;{&amp;quot;model&amp;quot;:&amp;quot;llama3&amp;quot;,&amp;quot;created_at&amp;quot;:&amp;quot;2024-06-17T11:19:23.510588Z&amp;quot;,&amp;quot;message&amp;quot;:{&amp;quot;role&amp;quot;:&amp;quot;assistant&amp;quot;,&amp;quot;content&amp;quot;:&amp;quot;I am not a human, but I&#39;m also not a traditional robot. I&#39;m an artificial intelligence language model designed to simulate conversation and answer questions to the best of my ability. My \&amp;quot;brain\&amp;quot; is a complex algorithm that processes natural language inputs and generates responses based on patterns and associations learned from large datasets.\n\nWhile I don&#39;t have a physical body or consciousness like humans do, I&#39;m designed to interact with humans in a way that feels natural and conversational. I can understand and respond to questions, make suggestions, and even tell jokes (though my humor may be a bit... algorithmic).\n\nSo, while I&#39;m not a human or a traditional robot, I exist at the intersection of technology and language, designed to assist and communicate with humans in a helpful way!&amp;quot;},&amp;quot;done_reason&amp;quot;:&amp;quot;stop&amp;quot;,&amp;quot;done&amp;quot;:true,&amp;quot;total_duration&amp;quot;:12565842250,&amp;quot;load_duration&amp;quot;:7059262291,&amp;quot;prompt_eval_count&amp;quot;:15,&amp;quot;prompt_eval_duration&amp;quot;:331275000,&amp;quot;eval_count&amp;quot;:156,&amp;quot;eval_duration&amp;quot;:5172858000}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If your local machine is not beefy enough and you want to try out a large LLM on a rented server (AWS has &lt;code&gt;g5.2xlarge&lt;/code&gt;, which gave me good results for &lt;code&gt;mixtral 8x7b&lt;/code&gt;), you also have to set &lt;code&gt;OLLAMA_HOST=0.0.0.0&lt;/code&gt; in your environment variables to be able to reach the remote server. &lt;strong&gt;This exposes the LLM to the public internet, so be careful when chosing your deployment strategy.&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;And there you go! You just deployed your very own LLM. Pretty cool, huh?&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Going from self hosted to managed software</title>
+			<link>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-05-24-going-from-self-hosted-to-managed-software</guid>
+			<pubDate>Fri, 24 May 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>opinion</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Some time ago I was heavily into &lt;a href=&#34;https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for&#34;&gt;self hosting my own software&lt;/a&gt;. Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that&amp;rsquo;s better spent on other things in life.&lt;/p&gt;&#xA;&lt;p&gt;Today, I finally pulled the plug on &lt;a href=&#34;https://miniflux.app/&#34;&gt;Miniflux&lt;/a&gt;, the last service I used to self host (not counting House Assistant on a Pi, which I use to automate some stuff at home). The Hetzner server it ran on cost me ~4€ a month. The maintainer of Miniflux offers a managed hosting solution for 15$ a year, so to save money and time, and to support the project, I decided to switch from self-hosted to managed.&lt;/p&gt;&#xA;&lt;h2 id=&#34;will-i-ever-self-host-again&#34;&gt;Will I ever self host again?&lt;/h2&gt;&#xA;&lt;p&gt;I really don&amp;rsquo;t know. Some services (Miniflux included) required very little maintenance to keep running, so I could see myself spinning up a server again if I really wanted to run some software that doesn&amp;rsquo;t have managed hosting. For now though, I&amp;rsquo;m planning on using managed services wherever I can. Nevertheless I&amp;rsquo;m proud of the things I learned during my time of self hosting my software. I think it gave me a huge boost both in terms of know how and my career, and I&amp;rsquo;d encourage everyone to dip a toe into self hosting.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Migrating Homeassistant from SD to SSD</title>
+			<link>https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd</guid>
+			<pubDate>Thu, 27 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I finally got frustrated with the performance of my Raspberry Pi 4 running Homeassistant on a SD card, so I went ahead and got an SSD.&lt;/p&gt;&#xA;&lt;p&gt;The migration was &lt;strong&gt;very&lt;/strong&gt; easy:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Create and download a full backup through the UI&lt;/li&gt;&#xA;&lt;li&gt;Flash Homeassistant onto the SSD&lt;/li&gt;&#xA;&lt;li&gt;Remove the SD card and plug the SSD into a USB 3.0 port of the Pi&lt;/li&gt;&#xA;&lt;li&gt;Boot&lt;/li&gt;&#xA;&lt;li&gt;Go through the onboarding procedure&lt;/li&gt;&#xA;&lt;li&gt;Restore Backup&lt;/li&gt;&#xA;&lt;li&gt;Profit&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;It worked like a charm! The speed has improved A LOT, and everything was set up as it should be.&lt;/p&gt;&#xA;&lt;p&gt;&amp;hellip;Until we turned on the lights in the livingroom. My ZigBee-dongle, plugged into another USB port, wasn&amp;rsquo;t able to communicate with the devices on the network.&lt;/p&gt;&#xA;&lt;p&gt;After some digging around, I came across several threads stating that an SSD over USB 3.0 apparently creates a lot of interference to surrounding hardware, including my ZigBee dongle. The fix was simple: either get an extension port for the dongle, or plug the SSD into a USB 2.0 port of the Pi. Since I didn&amp;rsquo;t have an extension cord to get the dongle far away enough from the SSD, I went with the latter option for now. And that fixed it! The performance was much worse, but still better than the SD I used before. My next step will be to grab an extension cord from my parents. I&amp;rsquo;m sure they won&amp;rsquo;t mind.&lt;/p&gt;&#xA;&lt;p&gt;I hope this helps!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 066 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Self-hosted software I&#39;m thankful for</title>
+			<link>https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for</guid>
+			<pubDate>Mon, 26 Sep 2022 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Self-hosting software is not just rainbows and sunshine. I used to self-host a lot of my tools, but after some time the burden of maintaining those tools made me switch to hosted alternatives.&lt;/p&gt;&#xA;&lt;p&gt;However, there are a few projects that I stuck with over the years, and which I think deserve a deep appreciation.&lt;/p&gt;&#xA;&lt;h2 id=&#34;miniflux&#34;&gt;Miniflux&lt;/h2&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://miniflux.app/&#34;&gt;Miniflux&lt;/a&gt; is a very minimal, self-hostable RSS reader. It&amp;rsquo;s been rock-solid since they day I started using it. The data for the application entirely lives In a Postgres database, which makes migrating the application to new infrastructure setups an absolute breeze. I&amp;rsquo;ve been meaning to support the author for quite some time now, but the cost of maintaining an instance yourself is basically zero, so I&amp;rsquo;ve yet to find the time to switch to their paid hosted instance.&lt;/p&gt;&#xA;&lt;h2 id=&#34;plausible-analytics&#34;&gt;Plausible Analytics&lt;/h2&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://plausible.io/&#34;&gt;Plausible&lt;/a&gt; is another tool that just keeps on running. I haven&amp;rsquo;t had any issues with it whatsoever, and I can&amp;rsquo;t remember the last time I had to do a manual intervention. Just like Miniflux, there&amp;rsquo;s a paid instance, which supports the author, and just like Miniflux, the software is so good that I haven&amp;rsquo;t had a reason to switch to it yet. Oh, the irony.&lt;/p&gt;&#xA;&lt;h2 id=&#34;birdsitelive&#34;&gt;BirdsiteLIVE&lt;/h2&gt;&#xA;&lt;p&gt;While my instance of &lt;a href=&#34;https://birdsite.slashdev.space/&#34;&gt;BirdsiteLIVE&lt;/a&gt; is currently in a bad shape, this is not at all the fault of the software. There are limitations to the amount of Twitter API requests you can make, and I did a poor job managing the users on that instance. It&amp;rsquo;s currently very overloaded and just very few tweets make it through. I will have to set aside some time to fix this, but the software itself has been rock solid since the day I started using it.&lt;/p&gt;&#xA;&lt;h2 id=&#34;synapse-matrix&#34;&gt;Synapse (Matrix)&lt;/h2&gt;&#xA;&lt;p&gt;I was hesitant to mention &lt;a href=&#34;https://matrix.org/&#34;&gt;Matrix&lt;/a&gt; on this list. I had my ups and downs with Synapse (their Python implementation of a Matrix server), but the fact that my instance is still running after multiple infrastructure transitions and even a migration from SQLite to Postgres says something about the quality of the software. I have a feeling that Synapse is fairly resource-hungry, but if you feed it with enough RAM and disk, it will keep running indefinitely.&lt;/p&gt;&#xA;&lt;h2 id=&#34;homeassistant&#34;&gt;Homeassistant&lt;/h2&gt;&#xA;&lt;p&gt;You can throw &lt;a href=&#34;https://www.home-assistant.io/&#34;&gt;Homeassistant&lt;/a&gt; on a Raspberry Pi and everything works out of the gate. I even migrated my instance from a RPi 3 to a RPi 4 via their backup and restore functionality. It&amp;rsquo;s absolutely flawless.&lt;/p&gt;&#xA;&lt;h2 id=&#34;dead-projects&#34;&gt;Dead projects&lt;/h2&gt;&#xA;&lt;p&gt;I think it&amp;rsquo;s fair to also mention the software that I no longer self-host.&lt;/p&gt;&#xA;&lt;h3 id=&#34;e-mail&#34;&gt;E-Mail&lt;/h3&gt;&#xA;&lt;p&gt;Just don&amp;rsquo;t roll your own email.&lt;/p&gt;&#xA;&lt;h3 id=&#34;mastodon&#34;&gt;Mastodon&lt;/h3&gt;&#xA;&lt;p&gt;Too power hungry for my taste. No easy way to host inside docker, which made it a pain to keep running. I&amp;rsquo;m very happy with &lt;a href=&#34;https://fosstodon.org/&#34;&gt;Fosstodon&lt;/a&gt;, and don&amp;rsquo;t see a reason to switch to a self-hosted instance any time soon.&lt;/p&gt;&#xA;&lt;h3 id=&#34;freshrss&#34;&gt;FreshRSS&lt;/h3&gt;&#xA;&lt;p&gt;I tried replacing Miniflux once, but failed. Nothing beats Miniflux.&lt;/p&gt;&#xA;&lt;h3 id=&#34;prometheus--grafana&#34;&gt;Prometheus + Grafana&lt;/h3&gt;&#xA;&lt;p&gt;Monitoring &lt;strong&gt;&lt;em&gt;inside&lt;/em&gt;&lt;/strong&gt; your infra works until the infra goes down, at which point you&amp;rsquo;re essentially driving blindfolded. I switched to Grafana Cloud, which includes a very generous free tier.&lt;/p&gt;&#xA;&lt;p&gt;This is post 038 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Postgres Docker Container Migration Cheat Sheet</title>
+			<link>https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2022-05-31-database-server-migration-cheat-sheet</guid>
+			<pubDate>Tue, 31 May 2022 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>guide</category>
+			<category>100DaysToOffload</category>
+			<category>database</category>
+			<category>docker</category>
+			<category>postgres</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just finished migrating a postgres database to a new host. To remember how to&#xA;do it next time, I&amp;rsquo;m writing down the commands I used here.&lt;/p&gt;&#xA;&lt;p&gt;I usually just shut down the database and then copy the local directory where&#xA;the volume was mounted onto the new host. This time though, I seemed to be&#xA;getting some I/O errors, so I had to do it the &amp;ldquo;right&amp;rdquo; way.&lt;/p&gt;&#xA;&lt;p&gt;To be fair, this note is based on&#xA;&lt;a href=&#34;https://www.netguru.com/blog/how-to-dump-and-restore-postgresql-database&#34;&gt;this&lt;/a&gt;&#xA;guide. I modified it to fit my workflow with docker.&lt;/p&gt;&#xA;&lt;h2 id=&#34;creating-a-dump&#34;&gt;Creating a dump&lt;/h2&gt;&#xA;&lt;p&gt;Log into the old host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ssh &amp;lt;user&amp;gt;@host&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Connect to the postgres-container:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker exec -ti myservice_db_1 /bin/bash&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Create a dump. You can name your dump as you wish - I&amp;rsquo;m using dates to&#xA;distinguish multiple dumps:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;pg_dump -U db_user db_name &amp;gt; db_name_20220531.sql&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Copy the dump to the host machine:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker cp myservice_db_1:/db_name_20220531.sql ~/&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;moving-the-dump-to-the-new-host&#34;&gt;Moving the dump to the new host&lt;/h2&gt;&#xA;&lt;p&gt;The easiest way to get the dump off of the old server and onto the new one is to&#xA;use your local machine as a middleman.&lt;/p&gt;&#xA;&lt;p&gt;First, download the dump to your machine:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;scp &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;:~/db_name_20220531.sql .&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Then, do the same thing but reversed, with the new host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;scp ./db_name_20220531.sql &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;:~/&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;restoring-the-dump&#34;&gt;Restoring the dump&lt;/h2&gt;&#xA;&lt;p&gt;First, connect to the new host:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;ssh &amp;lt;user&amp;gt;@&amp;lt;host&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Assuming the docker service is already running on the new host, attach to the&#xA;db-container, just like above:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;docker exec -ti myservice_db_1 /bin/bash&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This time, we have to do some fiddling on the database, so attach a session to&#xA;postgres using their cli:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;psql -U my_user&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before &amp;ldquo;resetting&amp;rdquo; the existing DB to apply the dump, we have to connect to&#xA;another database. The &lt;code&gt;postgres&lt;/code&gt; DB is always there, so you can use that.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;\c postgres&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Now, we drop the existing DB and re-add it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;drop database database_name;&#xA;create database database_name with owner your_user_name;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And now, the moment you&amp;rsquo;ve been waiting for! Leave the psql-session and apply&#xA;the dump:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;psql -U db_user db_name &amp;lt; db_name_20220531.sql&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;That&amp;rsquo;s all! You now have the exact copy of production database available on your&#xA;machine.&lt;/p&gt;&#xA;&lt;p&gt;This is post 032 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Fixing Traefik Proxy Issues</title>
+			<link>https://garrit.xyz/posts/2022-03-18-fix-traefik-proxy-issues?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2022-03-18-fix-traefik-proxy-issues</guid>
+			<pubDate>Fri, 18 Mar 2022 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>guide</category>
+			<category>infrastructure</category>
+			<category>web</category>
+			<category>100DaysToOffload</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;After changing my proxy from NGINX to Traefik, I noticed that some of my&#xA;services started misbehaving.&lt;/p&gt;&#xA;&lt;p&gt;In particular, my instance of&#xA;&lt;a href=&#34;https://github.com/NicolasConstant/BirdsiteLive&#34;&gt;BirdsiteLive&lt;/a&gt;&#xA;(&lt;a href=&#34;https://birdsite.slashdev.space&#34;&gt;birdsite.slashdev.space&lt;/a&gt;) had issues&#xA;forwarding tweets to the&#xA;&lt;a href=&#34;https://garrit.xyz/posts/2021-01-18-reasons-the-fediverse-is-better&#34;&gt;Fediverse&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;The only difference between my old NGINX and my Traefik config were the headers.&#xA;I didn&amp;rsquo;t think that that&amp;rsquo;s what&amp;rsquo;s causing the issue, but after digging around a&#xA;bit I figured out what&amp;rsquo;s wrong. I still can&amp;rsquo;t wrap my head around it entirely,&#xA;but it has something to do with forwarding external &lt;code&gt;https&lt;/code&gt; requests to internal&#xA;&lt;code&gt;http&lt;/code&gt; services, since the &lt;code&gt;x-forwarded-&lt;/code&gt; headers where missing in the forwarded&#xA;requests.&lt;/p&gt;&#xA;&lt;p&gt;In the world of NGINX, we can instruct the proxy to forward &lt;em&gt;all&lt;/em&gt; headers using&#xA;this directive:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-conf&#34;&gt;proxy_pass_request_headers      on;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;which takes care of the issue. In Traefik, it&amp;rsquo;s a bit more convoluted. Traefik&#xA;can use a combination of &amp;ldquo;Entrypoints&amp;rdquo; and middleware to route traffic around.&#xA;In my setup, I use a &lt;code&gt;webSecure&lt;/code&gt; entrypoint listening for SSL/TLS traffic, and a&#xA;&lt;code&gt;web&lt;/code&gt; entrypoint that just redirects to &lt;code&gt;webSecure&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;entryPoints:&#xA;  web:&#xA;    address: :80&#xA;    http:&#xA;      redirections:&#xA;        entryPoint:&#xA;          to: &amp;quot;websecure&amp;quot;&#xA;          scheme: &amp;quot;https&amp;quot;&#xA;&#xA;  websecure:&#xA;    address: :443&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Apparently, some services send requests to the &lt;code&gt;web&lt;/code&gt; entrypoint, and the&#xA;&lt;code&gt;x-forwarded-for&lt;/code&gt; headers are dropped. To prevent this, you can set the&#xA;&lt;code&gt;proxyProtocol&lt;/code&gt; and &lt;code&gt;forwardedHeaders&lt;/code&gt; in the &lt;code&gt;web&lt;/code&gt; entrypoint to &lt;code&gt;insecure&lt;/code&gt;,&#xA;like so:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;entryPoints:&#xA;  web:&#xA;    address: :80&#xA;    proxyProtocol:&#xA;      insecure: true&#xA;    forwardedHeaders:&#xA;      insecure: true&#xA;    # ...&#xA;# ...&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;I&amp;rsquo;m sure there&amp;rsquo;s a reason why this is marked as &lt;code&gt;insecure&lt;/code&gt;, but it behaves just&#xA;like the NGINX counterpart, so I didn&amp;rsquo;t bother digging deeper into the matter.&#xA;Maybe one day I&amp;rsquo;ll come back to properly fix this.&lt;/p&gt;&#xA;&lt;p&gt;If you want to read more, check out&#xA;&lt;a href=&#34;https://medium.com/@_jonas/traefik-kubernetes-ingress-and-x-forwarded-headers-82194d319b0e&#34;&gt;this&lt;/a&gt;&#xA;article on Medium. It explains the issue in more detail.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 025 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>BTRFS on Alpine Linux</title>
+			<link>https://garrit.xyz/posts/2021-12-31-btrfs-on-alpine?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2021-12-31-btrfs-on-alpine</guid>
+			<pubDate>Fri, 31 Dec 2021 00:00:00 &#43;0000</pubDate>
+			<category>linux</category>
+			<category>infrastructure</category>
+			<category>note</category>
+			<category>guide</category>
+			<category>100DaysToOffload</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I&amp;rsquo;m currently in the midst of migrating some of my infrastructure from the cloud&#xA;to &amp;ldquo;on prem&amp;rdquo;, aka a local server, aka my old PC. I wanted to try alpine linux as&#xA;the host OS to see how it behaves as a lightweight server distro.&lt;/p&gt;&#xA;&lt;p&gt;So far it stands up quite nicely, it has everything you&amp;rsquo;d expect from a&#xA;linux-based operating system. The only problem I encountered was getting BTRFS&#xA;to work out of the box. Here are some things you should know when using BTRFS on&#xA;Alpine linux.&lt;/p&gt;&#xA;&lt;h3 id=&#34;installing-btrfs&#34;&gt;Installing BTRFS&lt;/h3&gt;&#xA;&lt;p&gt;Installing BTRFS is relatively straight forward. Simply install the package and&#xA;tell Alpine to load the module on startup:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;apk add btrfs-progs&#xA;echo btrfs &amp;gt;&amp;gt; /etc/modules&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;To load the module right away, you can use the following command:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;modprobe btrfs&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;mounting-a-volume&#34;&gt;Mounting a volume&lt;/h3&gt;&#xA;&lt;p&gt;If you try mounting a btrfs volume via your fstab, you will get an error. This&#xA;is because BTRFS does not know about the drives yet when the filesystems are&#xA;mounted. To work around this, you can create an OpenRC service that runs a&#xA;&lt;code&gt;btrfs scan&lt;/code&gt; to detect the drives. To do so, create a service under&#xA;&lt;code&gt;/etc/init.d/btrfs-scan&lt;/code&gt; with the following content:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;#!/sbin/openrc-run&#xA;&#xA;name=&amp;quot;btrfs-scan&amp;quot;&#xA;&#xA;depend() {&#xA;  before localmount&#xA;}&#xA;&#xA;start() {&#xA;  /sbin/btrfs device scan&#xA;}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Make the service executable and register it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;chmod +x /etc/init.d/btrfs-scan&#xA;rc-update add btrfs-scan boot&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Now, you should be able to add the volume to your &lt;code&gt;/etc/fstab&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;UUID=abcdef-0055-4958-990f-1413ed1186ec  /var/data  btrfs   defaults,nofail,subvol=@  0  0&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After a reboot, you should be able to see the drive mounted at &lt;code&gt;/var/data&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h3 id=&#34;resources&#34;&gt;Resources&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://nparsons.uk/blog/using-btrfs-on-alpine-linux&#34;&gt;Nathan Parsons - &amp;ldquo;Using BTRFS on Alpine Linux&amp;rdquo;&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://gitlab-test.alpinelinux.org/alpine/aports/-/issues/9539&#34;&gt;A bug report about this problem&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;This is post 023 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

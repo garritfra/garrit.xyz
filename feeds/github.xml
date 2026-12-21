@@ -1,163 +1,40 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Sat, 06 Jan 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                A better publishing workflow for static blogs
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 06 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In my <a href="/posts/2023-12-23-100daystooffload-i-made-it">post</a> celebrating the completion of my <code>#100DaysToOffload</code> challenge, I teased that &quot;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&quot;. I didn&#39;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.</p>
-
-<p>First, some background. My site is built using a static site generator (not that it matters, but I use <a href="https://nextjs.org/">Next.js</a>). The beauty of using a SSG is that every blog post is literally just a markdown file in <a href="https://github.com/garritfra/garrit.xyz/tree/main/content/posts">a directory</a>. </p>
-
-<h2>The story so far</h2>
-
-<p>Before coming up with an automation, I had to</p>
-
-<ol><li>Copy an older post to a new file</li><li>Rename the file</li><li>Fix the metadata/frontmatter</li><li>Delete the contents of the post</li><li><strong>Write the actual post</strong></li><li>Commit the file</li></ol>
-
-<p>Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.</p>
-
-<h2>The solution</h2>
-
-<p>I&#39;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the <a href="https://github.com/garritfra/garrit.xyz">repository</a>, which is of course quite silly.</p>
-
-<p>But then it struck me: GitHub issues fully support markdown! The idea was born:</p>
-
-<ol><li>Open an issue in the repository of this blog</li><li>Write the post</li><li>Kick off an automation that takes the content of the issue and dumps it in a new file</li><li>Create a pull request to generate a preview of the post</li><li>Merge the PR once I&#39;m done reviewing the post</li></ol>
-
-<h2>So, how does the automation work?</h2>
-
-<p>The magic lies in <a href="https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml">this GitHub Action</a>. It is kicked off whenever the <code>action:publish</code> label is added to an issue.</p>
-
-<p>If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:</p>
-
-<p>&lt;details&gt;
-&lt;summary&gt;Expand me!&lt;/summary&gt;</p>
-
-<p><code></code>`yaml
-on:
-  issues:
-    types: [labeled]</p>
-
-<p>name: Publish issue as post
-jobs:
-  publish-issue:
-    if: github.event.label.name == &#39;action:publish&#39;
-    runs-on: ubuntu-latest
-    env:
-      POST<em>BODY: &#39;${{ github.event.issue.body }}&#39;
-    steps:
-      - uses: actions/checkout@v4
-      - name: Create commits
-        run: |
-          export POST</em>DATE=$(date +&quot;%Y-%m-%d&quot;)
-          export POST<em>TITLE=&quot;${{ github.event.issue.title }}&quot;
-          export POST</em>TAGS=$(echo &quot;${{ join(github.event.issue.labels.<em>.name, &#39;, &#39;) }}&quot; | grep -o &#39;tag:[^,]</em>&#39; | cut -d: -f2- | paste -sd &quot; &quot; - | sed &#39;s/ /, /g&#39;)
-          export FILE<em>TITLE=$(printf &quot;$POST</em>TITLE&quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)
-          export FILE<em>NAME=&quot;$POST</em>DATE-$FILE<em>TITLE.md&quot;
-          export FULL</em>PATH=&quot;content/posts/$FILE_NAME&quot;
-          git config user.name &#39;Publish Bot&#39;
-          git config user.email &#39;publish-bot@github.com&#39;</p>
-
-<pre><code>      cat &lt;&lt; EOF &gt; $FULL_PATH
-      ---
-      title: &quot;$POST_TITLE&quot;
-      date: &quot;$POST_DATE&quot;
-      tags: &quot;$POST_TAGS&quot;
-      ---
-
-      EOF
-
-      echo &quot;$POST_BODY&quot; &gt;&gt; $FULL_PATH
-
-      git add $FULL_PATH
-      git commit -m &quot;Publish $POST_TITLE&quot;
-
-  - name: Create Pull Request
-    uses: peter-evans/create-pull-request@v5
-    with:
-      title: &quot;New Post: ${{ github.event.issue.title }}&quot;
-      body: &quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&quot;
-  - uses: actions-ecosystem/action-remove-labels@v1
-    with:
-      labels: action:publish</code></pre>
-
-<p><code></code>`</p>
-
-<p>&lt;/details&gt;</p>
-
-<p>So, when I&#39;m done writing the post, I simply label the issue as <code>action:publish</code>, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at <a href="https://github.com/garritfra/garrit.xyz/issues/432">the issue for this post</a>. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.</p>
-
-<p>One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&#39;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&#39;m writing a post on my phone.</p>
-
-<h2>Further improvements</h2>
-
-<p>There are two things the current setup is lacking:</p>
-
-<p>Firstly, GitHub doesn&#39;t really highlight typos when writing an issue. I&#39;m sure there are ways to address this post-publish, I just didn&#39;t get around to doing that yet.</p>
-
-<p>Secondly, there&#39;s no sustainable way to add images to the repository this way. I have an <a href="https://github.com/garritfra/garrit.xyz/tree/main/public/assets">assets directory</a> where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&#39;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.</p>
-
-<h2>Conclusion</h2>
-
-<p>Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Single Page Applications on GitHub Pages
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 01 Jun 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My latest project, <a href="https://sendpasswords.net/">sendpasswords.net</a> is a <a href="https://developer.mozilla.org/en-US/docs/Glossary/SPA">Single Page Application</a> deployed on GitHub Pages.</p>
-
-<p>GitHub Pages is configured in a way to host static HTML files without any bells and whistles. This means that if you try to fetch a document that&#39;s <em>not</em> the index, for example <code>/foo</code>, the server will try to load the file with that name. </p>
-
-<p>By nature, SPAs only consist of a single HTML entry point (<code>index.html</code> in most cases). It&#39;s responsible for routing the user to the correct page if there are multiple paths. And here&#39;s the crux: if the user tries to load <code>/foo</code>, he will not land at the SPA entry point. Instead, he will see a <code>404</code> error.</p>
-
-<h2>The solution</h2>
-
-<p>A <code>404</code> response will automatically return a file called <code>404.html</code>, which we can use to our advantage. After building the application, simply copy the <code>index.html</code> to <code>404.html</code>, as demonstrated by <a href="https://github.com/garritfra/sendpasswords.net/commit/66bdb68c229a3ac3386f7816a746155e658eb586">this commit</a>. This will use <code>index.html</code> to serve the application on the root level, and <code>404.html</code> to load <em>the same app</em> if the page doesn&#39;t exist as a file. Whether the <code>index.html</code> is needed if there&#39;s already a <code>404.html</code> is up to you. I left it in to make clear that this is just a workaround.</p>
-
-<p>This is a <a href="https://stackoverflow.com/a/69308662/9046809">well known</a> workaround, but I wanted to bring some extra awareness to it, since it&#39;s a problem I ran into a couple of times so far. Happy SPAing!</p>
-
-<hr/>
-
-<p>This is post 069 (nice) of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #github</title>
+		<link>https://garrit.xyz/tags/github</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Sat, 06 Jan 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/github.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>A better publishing workflow for static blogs</title>
+			<link>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs</guid>
+			<pubDate>Sat, 06 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>writing</category>
+			<category>web</category>
+			<category>github</category>
+			<category>tech</category>
+			<description>&lt;p&gt;In my &lt;a href=&#34;/posts/2023-12-23-100daystooffload-i-made-it&#34;&gt;post&lt;/a&gt; celebrating the completion of my &lt;code&gt;#100DaysToOffload&lt;/code&gt; challenge, I teased that &amp;ldquo;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&amp;rdquo;. I didn&amp;rsquo;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.&lt;/p&gt;&#xA;&lt;p&gt;First, some background. My site is built using a static site generator (not that it matters, but I use &lt;a href=&#34;https://nextjs.org/&#34;&gt;Next.js&lt;/a&gt;). The beauty of using a SSG is that every blog post is literally just a markdown file in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/content/posts&#34;&gt;a directory&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-story-so-far&#34;&gt;The story so far&lt;/h2&gt;&#xA;&lt;p&gt;Before coming up with an automation, I had to&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Copy an older post to a new file&lt;/li&gt;&#xA;&lt;li&gt;Rename the file&lt;/li&gt;&#xA;&lt;li&gt;Fix the metadata/frontmatter&lt;/li&gt;&#xA;&lt;li&gt;Delete the contents of the post&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Write the actual post&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Commit the file&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-solution&#34;&gt;The solution&lt;/h2&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the &lt;a href=&#34;https://github.com/garritfra/garrit.xyz&#34;&gt;repository&lt;/a&gt;, which is of course quite silly.&lt;/p&gt;&#xA;&lt;p&gt;But then it struck me: GitHub issues fully support markdown! The idea was born:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Open an issue in the repository of this blog&lt;/li&gt;&#xA;&lt;li&gt;Write the post&lt;/li&gt;&#xA;&lt;li&gt;Kick off an automation that takes the content of the issue and dumps it in a new file&lt;/li&gt;&#xA;&lt;li&gt;Create a pull request to generate a preview of the post&lt;/li&gt;&#xA;&lt;li&gt;Merge the PR once I&amp;rsquo;m done reviewing the post&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;so-how-does-the-automation-work&#34;&gt;So, how does the automation work?&lt;/h2&gt;&#xA;&lt;p&gt;The magic lies in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml&#34;&gt;this GitHub Action&lt;/a&gt;. It is kicked off whenever the &lt;code&gt;action:publish&lt;/code&gt; label is added to an issue.&lt;/p&gt;&#xA;&lt;p&gt;If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:&lt;/p&gt;&#xA;&lt;details&gt;&#xD;&#xA;&lt;summary&gt;Expand me!&lt;/summary&gt;&#xD;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;on:&#xD;&#xA;  issues:&#xD;&#xA;    types: [labeled]&#xD;&#xA;  &#xD;&#xA;name: Publish issue as post&#xD;&#xA;jobs:&#xD;&#xA;  publish-issue:&#xD;&#xA;    if: github.event.label.name == &#39;action:publish&#39;&#xD;&#xA;    runs-on: ubuntu-latest&#xD;&#xA;    env:&#xD;&#xA;      POST_BODY: &#39;${{ github.event.issue.body }}&#39;&#xD;&#xA;    steps:&#xD;&#xA;      - uses: actions/checkout@v4&#xD;&#xA;      - name: Create commits&#xD;&#xA;        run: |&#xD;&#xA;          export POST_DATE=$(date +&amp;quot;%Y-%m-%d&amp;quot;)&#xD;&#xA;          export POST_TITLE=&amp;quot;${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          export POST_TAGS=$(echo &amp;quot;${{ join(github.event.issue.labels.*.name, &#39;, &#39;) }}&amp;quot; | grep -o &#39;tag:[^,]*&#39; | cut -d: -f2- | paste -sd &amp;quot; &amp;quot; - | sed &#39;s/ /, /g&#39;)&#xD;&#xA;          export FILE_TITLE=$(printf &amp;quot;$POST_TITLE&amp;quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)&#xD;&#xA;          export FILE_NAME=&amp;quot;$POST_DATE-$FILE_TITLE.md&amp;quot;&#xD;&#xA;          export FULL_PATH=&amp;quot;content/posts/$FILE_NAME&amp;quot;&#xD;&#xA;          git config user.name &#39;Publish Bot&#39;&#xD;&#xA;          git config user.email &#39;publish-bot@github.com&#39;&#xD;&#xA;&#xD;&#xA;          cat &amp;lt;&amp;lt; EOF &amp;gt; $FULL_PATH&#xD;&#xA;          ---&#xD;&#xA;          title: &amp;quot;$POST_TITLE&amp;quot;&#xD;&#xA;          date: &amp;quot;$POST_DATE&amp;quot;&#xD;&#xA;          tags: &amp;quot;$POST_TAGS&amp;quot;&#xD;&#xA;          ---&#xD;&#xA;&#xD;&#xA;          EOF&#xD;&#xA;&#xD;&#xA;          echo &amp;quot;$POST_BODY&amp;quot; &amp;gt;&amp;gt; $FULL_PATH&#xD;&#xA;&#xD;&#xA;          git add $FULL_PATH&#xD;&#xA;          git commit -m &amp;quot;Publish $POST_TITLE&amp;quot;&#xD;&#xA;&#xD;&#xA;      - name: Create Pull Request&#xD;&#xA;        uses: peter-evans/create-pull-request@v5&#xD;&#xA;        with:&#xD;&#xA;          title: &amp;quot;New Post: ${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          body: &amp;quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&amp;quot;&#xD;&#xA;      - uses: actions-ecosystem/action-remove-labels@v1&#xD;&#xA;        with:&#xD;&#xA;          labels: action:publish&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;/details&gt;&#xD;&#xA;&lt;p&gt;So, when I&amp;rsquo;m done writing the post, I simply label the issue as &lt;code&gt;action:publish&lt;/code&gt;, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/issues/432&#34;&gt;the issue for this post&lt;/a&gt;. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.&lt;/p&gt;&#xA;&lt;p&gt;One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&amp;rsquo;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&amp;rsquo;m writing a post on my phone.&lt;/p&gt;&#xA;&lt;h2 id=&#34;further-improvements&#34;&gt;Further improvements&lt;/h2&gt;&#xA;&lt;p&gt;There are two things the current setup is lacking:&lt;/p&gt;&#xA;&lt;p&gt;Firstly, GitHub doesn&amp;rsquo;t really highlight typos when writing an issue. I&amp;rsquo;m sure there are ways to address this post-publish, I just didn&amp;rsquo;t get around to doing that yet.&lt;/p&gt;&#xA;&lt;p&gt;Secondly, there&amp;rsquo;s no sustainable way to add images to the repository this way. I have an &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/public/assets&#34;&gt;assets directory&lt;/a&gt; where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&amp;rsquo;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Single Page Applications on GitHub Pages</title>
+			<link>https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages</guid>
+			<pubDate>Thu, 01 Jun 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>web</category>
+			<category>javascript</category>
+			<category>github</category>
+			<category>tech</category>
+			<description>&lt;p&gt;My latest project, &lt;a href=&#34;https://sendpasswords.net/&#34;&gt;sendpasswords.net&lt;/a&gt; is a &lt;a href=&#34;https://developer.mozilla.org/en-US/docs/Glossary/SPA&#34;&gt;Single Page Application&lt;/a&gt; deployed on GitHub Pages.&lt;/p&gt;&#xA;&lt;p&gt;GitHub Pages is configured in a way to host static HTML files without any bells and whistles. This means that if you try to fetch a document that&amp;rsquo;s &lt;em&gt;not&lt;/em&gt; the index, for example &lt;code&gt;/foo&lt;/code&gt;, the server will try to load the file with that name.&lt;/p&gt;&#xA;&lt;p&gt;By nature, SPAs only consist of a single HTML entry point (&lt;code&gt;index.html&lt;/code&gt; in most cases). It&amp;rsquo;s responsible for routing the user to the correct page if there are multiple paths. And here&amp;rsquo;s the crux: if the user tries to load &lt;code&gt;/foo&lt;/code&gt;, he will not land at the SPA entry point. Instead, he will see a &lt;code&gt;404&lt;/code&gt; error.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-solution&#34;&gt;The solution&lt;/h2&gt;&#xA;&lt;p&gt;A &lt;code&gt;404&lt;/code&gt; response will automatically return a file called &lt;code&gt;404.html&lt;/code&gt;, which we can use to our advantage. After building the application, simply copy the &lt;code&gt;index.html&lt;/code&gt; to &lt;code&gt;404.html&lt;/code&gt;, as demonstrated by &lt;a href=&#34;https://github.com/garritfra/sendpasswords.net/commit/66bdb68c229a3ac3386f7816a746155e658eb586&#34;&gt;this commit&lt;/a&gt;. This will use &lt;code&gt;index.html&lt;/code&gt; to serve the application on the root level, and &lt;code&gt;404.html&lt;/code&gt; to load &lt;em&gt;the same app&lt;/em&gt; if the page doesn&amp;rsquo;t exist as a file. Whether the &lt;code&gt;index.html&lt;/code&gt; is needed if there&amp;rsquo;s already a &lt;code&gt;404.html&lt;/code&gt; is up to you. I left it in to make clear that this is just a workaround.&lt;/p&gt;&#xA;&lt;p&gt;This is a &lt;a href=&#34;https://stackoverflow.com/a/69308662/9046809&#34;&gt;well known&lt;/a&gt; workaround, but I wanted to bring some extra awareness to it, since it&amp;rsquo;s a problem I ran into a couple of times so far. Happy SPAing!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 069 (nice) of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

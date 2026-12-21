@@ -1,74 +1,39 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 20 Dec 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                re: Giving context to a blogroll
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 20 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This is a reply to Simone Silvestroni&#39;s <a href="https://minutestomidnight.co.uk/blog/giving-context-to-a-blogroll/">blog post</a> about blogrolls, which itself is a reply to a <a href="https://garrit.xyz/posts/2023-12-12-roast-my-site">call for feedback</a> for my site.</p></blockquote>
-
-<p>Simone argues that Blogroll entries without an explaination are just random links with a name. The reader doesn&#39;t know what&#39;s behind those links and therefore doesn&#39;t benefit from the blogroll. It would be better to give some context to the entries by explaining why they are on this list.</p>
-
-<p>I absolutely support this idea. In response, I added context to all of my <a href="/blogroll">Blogroll</a> entries. I hope this helps you discover more awesome content on the web. Also, if you know a website that might fit on this list (maybe your own?), feel free to <a href="/contact">let me know</a>. I&#39;d be happy to read it!</p>
-
-<hr/>
-
-<p>This is post 097 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                re: Writing code for both computers and humans
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 20 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This is a reply to Tony Mottaz&#39; <a href="https://www.tonymottaz.com/blog/code-for-computers-and-humans/">blog post</a> about code that&#39;s easy to understand for humans.</p></blockquote>
-
-<p>The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.</p>
-
-<p>Tony argues that the verbose version of the code (<code>isNaN(defaultValue) ? NaN : defaultValue;</code>) is better than the optimized version (<code>defaultValue;</code>) because it proves that the author has thought of the possible sideeffect.</p>
-
-<p>However, I personally think this is in fact bad code. Although the code is <strong>trying</strong> to make obvious what it&#39;s doing, Tony had to pause and think about why it&#39;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &quot;<a href="https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/">comment the why, now the how</a>&quot; mantra.</p>
-
-<p>I really enjoyed Tony&#39;s post. It does a great job emphasizing that we should be curious about the code we read and write.</p>
-
-<hr/>
-
-<p>This is post 086 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #reply</title>
+		<link>https://garrit.xyz/tags/reply</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 20 Dec 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/reply.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>re: Giving context to a blogroll</title>
+			<link>https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context</guid>
+			<pubDate>Wed, 20 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>web</category>
+			<category>meta</category>
+			<category>reply</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This is a reply to Simone Silvestroni&amp;rsquo;s &lt;a href=&#34;https://minutestomidnight.co.uk/blog/giving-context-to-a-blogroll/&#34;&gt;blog post&lt;/a&gt; about blogrolls, which itself is a reply to a &lt;a href=&#34;https://garrit.xyz/posts/2023-12-12-roast-my-site&#34;&gt;call for feedback&lt;/a&gt; for my site.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Simone argues that Blogroll entries without an explaination are just random links with a name. The reader doesn&amp;rsquo;t know what&amp;rsquo;s behind those links and therefore doesn&amp;rsquo;t benefit from the blogroll. It would be better to give some context to the entries by explaining why they are on this list.&lt;/p&gt;&#xA;&lt;p&gt;I absolutely support this idea. In response, I added context to all of my &lt;a href=&#34;/blogroll&#34;&gt;Blogroll&lt;/a&gt; entries. I hope this helps you discover more awesome content on the web. Also, if you know a website that might fit on this list (maybe your own?), feel free to &lt;a href=&#34;/contact&#34;&gt;let me know&lt;/a&gt;. I&amp;rsquo;d be happy to read it!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 097 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>re: Writing code for both computers and humans</title>
+			<link>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans</guid>
+			<pubDate>Mon, 20 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>opinion</category>
+			<category>web</category>
+			<category>javascript</category>
+			<category>tech</category>
+			<category>reply</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This is a reply to Tony Mottaz&amp;rsquo; &lt;a href=&#34;https://www.tonymottaz.com/blog/code-for-computers-and-humans/&#34;&gt;blog post&lt;/a&gt; about code that&amp;rsquo;s easy to understand for humans.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.&lt;/p&gt;&#xA;&lt;p&gt;Tony argues that the verbose version of the code (&lt;code&gt;isNaN(defaultValue) ? NaN : defaultValue;&lt;/code&gt;) is better than the optimized version (&lt;code&gt;defaultValue;&lt;/code&gt;) because it proves that the author has thought of the possible sideeffect.&lt;/p&gt;&#xA;&lt;p&gt;However, I personally think this is in fact bad code. Although the code is &lt;strong&gt;trying&lt;/strong&gt; to make obvious what it&amp;rsquo;s doing, Tony had to pause and think about why it&amp;rsquo;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &amp;ldquo;&lt;a href=&#34;https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/&#34;&gt;comment the why, now the how&lt;/a&gt;&amp;rdquo; mantra.&lt;/p&gt;&#xA;&lt;p&gt;I really enjoyed Tony&amp;rsquo;s post. It does a great job emphasizing that we should be curious about the code we read and write.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 086 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

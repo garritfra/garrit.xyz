@@ -1,489 +1,147 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Tue, 24 Sep 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Installing MSSQL Client Drivers for a PHP Application
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 24 Sep 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just had the pleasure (<em>cough</em>) to connect an <a href="https://de.wikipedia.org/wiki/Microsoft_SQL_Server">MSSQL</a> database to a <a href="https://laravel.com/">Laravel</a> application at work. Because the process was <em>super</em> tedious, I wanted to quickly jot this down so I will never have to go through this again.</p>
-
-<h2>Our setup</h2>
-
-<p>We&#39;re building a Laravel application with <a href="https://ddev.com/">DDEV</a>. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.</p>
-
-<h2>The process</h2>
-
-<p>Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use <code>sqlsrv</code>:</p>
-
-<p><code>php
-    &#39;connections&#39; =&gt; [
-        &#39;sqlsrv&#39; =&gt; [
-            &#39;driver&#39; =&gt; &#39;sqlsrv&#39;,
-            &#39;url&#39; =&gt; env(&#39;DB_URL&#39;),
-            &#39;host&#39; =&gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),
-            &#39;port&#39; =&gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),
-            &#39;database&#39; =&gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),
-            &#39;username&#39; =&gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),
-            &#39;password&#39; =&gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),
-            &#39;unix_socket&#39; =&gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),
-            &#39;charset&#39; =&gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),
-            &#39;prefix&#39; =&gt; &#39;&#39;,
-            &#39;prefix_indexes&#39; =&gt; true,
-            // &#39;encrypt&#39; =&gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),
-            // &#39;trust_server_certificate&#39; =&gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),
-        ],
-    ],
-</code></p>
-
-<p>You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through <a href="https://getcomposer.org/">Composer</a> (a widely adopted package manager for PHP), you have to install the ODBC drivers <strong>through the system package manager</strong>, because Microsoft doesn&#39;t maintain a PHP package. Furthermore, you also have to install the driver repository because <strong>Microsoft doesn&#39;t even maintain packages for the major Linux distributions</strong>. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at <code>.ddev/web-build/Dockerfile</code> and add the following contents:</p>
-
-<p><code></code>`dockerfile</p>
-
-<h1>https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage</h1>
-
-<h1>https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer</h1>
-
-<p>ARG BASE<em>IMAGE
-FROM $BASE</em>IMAGE</p>
-
-<p>RUN npm install --global forever
-RUN echo &quot;Built on $(date)&quot; &gt; /build-date.txt</p>
-
-<h1>RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -</h1>
-
-<h1>RUN curl https://packages.microsoft.com/config/debian/11/prod.list &gt; /etc/apt/sources.list.d/mssql-release.list</h1>
-
-<p>RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list</p>
-
-<p>RUN apt-get update
-RUN apt-get --allow-downgrades -y install libssl-dev
-RUN apt-get -y update &amp;&amp; yes | ACCEPT<em>EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop
-RUN ACCEPT</em>EULA=Y apt-get -y install msodbcsql18 mssql-tools18
-RUN sudo pecl channel-update pecl.php.net
-RUN sudo pecl install sqlsrv
-RUN sudo pecl install pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN echo &#39;export PATH=&quot;$PATH:/opt/mssql-tools/bin&quot;&#39; &gt;&gt; ~/.bash_profile
-<code></code>`</p>
-
-<p>If you&#39;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new <a href="https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18">installation instructions from their documentation</a>. It took me a while to realize that I couldn&#39;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.</p>
-
-<p>I hope that you&#39;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Beware of base64 encoded strings
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 15 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just encountered a fun little bug that I thought is worth sharing.</p>
-
-<p><strong>TL;DR</strong>: the base64 util breaks lines after a certain number of columns. Use a <a href="https://www.man7.org/linux/man-pages/man1/base64.1.html">flag</a> to specify &quot;don&#39;t break&quot;. Here&#39;s the commit that fixes the issue:</p>
-
-<p>&lt;img width=&quot;1588&quot; alt=&quot;image (3)&quot; src=&quot;https://github.com/garritfra/garrit.xyz/assets/32395585/dba76692-c89f-44da-b70a-f6732a406d75&quot;&gt;</p>
-
-<p>It started when we noticed that a cronjob that used wget to regularly call an endpoint failed on one specific environment. The endpoint uses <a href="https://en.wikipedia.org/wiki/Basic_access_authentication">Basic Auth</a>, which is essentially a header with a <a href="https://en.wikipedia.org/wiki/Base64">Base64</a> encoded representation of a username and password. <a href="https://curl.se/">Curl</a> has this functionality <a href="https://curl.se/docs/manpage.html#-u">built in</a>, but to keep the attack surface as small as possible, we decided to stick to <a href="https://www.gnu.org/software/wget/">wget</a>, which is part of busybox, to keep the container image size under 1 MB (!). After all, all we want to do is ping an endpoint.</p>
-
-<p>This is the command we used up to this point:</p>
-
-<p><code>
-wget --post-data=&quot;&quot; -O - --header=&quot;Authorization: Basic $(echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64)&quot; http://endpoint:8080/v1/cache
-</code></p>
-
-<p>We noticed that the request worked fine on non-prod environments, but it failed on production with the following error:</p>
-
-<p><code>
-The HTTP header line [b2verlk1rwjsnutbcapkjh==] does not conform to RFC 7230. The request has been rejected.
-</code></p>
-
-<p>After digging around for a while and separating out the individual pieces of the commands, I noticed that the subcommand to build the header value (<code>echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64</code>) behaved differently on prod vs. non-prod. The password on prod is way longer compared to the other environments. Let&#39;s run this command with a short input:</p>
-
-<p><code>sh
-/ $ echo -n someuser:somepassword | base64
-c29tZXVzZXI6c29tZXBhc3N3b3Jk
-/ $
-</code></p>
-
-<p>And again with a long input:</p>
-
-<p><code>sh
-/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64
-c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNv
-dmVyeXNlY3VyZWFuZHNhZmU=
-/ $
-</code></p>
-
-<p>Bingo! There&#39;s a rogue newline character in the output of <code>base64</code>. The fix is very straight-forward. Using the <code>-w0</code> <a href="https://www.man7.org/linux/man-pages/man1/base64.1.html">flag for base64</a>, we can force the output to be on the same line:</p>
-
-<p><code>
-/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64 -w0
-c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNvdmVyeXNlY3VyZWFuZHNhZmU=
-</code></p>
-
-<p>This eventually fixed the issue. Not something I would&#39;ve ever thought of!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A simple search bar
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-04-11-a-simple-search-bar
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-04-11-a-simple-search-bar?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 11 Apr 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just added a simple search bar to my <a href="/links">&quot;More ...&quot;</a> page. It just redirects to a <a href="https://duckduckgo.com">DuckDuckGo</a> search with your search term and limits it to my site. Simple, yet effective!</p>
-
-<p>The inspiration for this feature came from <a href="https://smeso.it/">Salvatore Mesoraca</a>&#39;s site. Here&#39;s the snippet, feel free to steal it:</p>
-
-<p><code>jsx
-&lt;form className=&quot;search&quot; method=&quot;get&quot; action=&quot;https://duckduckgo.com/&quot; target=&quot;_blank&quot;&gt;
-    &lt;input id=&quot;search&quot; type=&quot;search&quot; name=&quot;q&quot; placeholder=&quot;Search via DDG&quot; /&gt;
-    &lt;input type=&quot;hidden&quot; name=&quot;sites&quot; value=&quot;garrit.xyz&quot; /&gt;
-    &lt;input type=&quot;submit&quot; value=&quot;Search&quot; /&gt;
-&lt;/form&gt;
-</code></p>
-
-<h2>Try it out</h2>
-
-<p>Try searching for anything!</p>
-
-<p>&lt;form className=&quot;search&quot; method=&quot;get&quot; action=&quot;https://duckduckgo.com/&quot; target=&quot;_blank&quot;&gt;
-    &lt;input id=&quot;search&quot; type=&quot;search&quot; name=&quot;q&quot; placeholder=&quot;Search via DDG&quot; /&gt;
-    &lt;input type=&quot;hidden&quot; name=&quot;sites&quot; value=&quot;garrit.xyz&quot; /&gt;
-    &lt;input type=&quot;submit&quot; value=&quot;Search&quot; /&gt;
-&lt;/form&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A better publishing workflow for static blogs
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 06 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In my <a href="/posts/2023-12-23-100daystooffload-i-made-it">post</a> celebrating the completion of my <code>#100DaysToOffload</code> challenge, I teased that &quot;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&quot;. I didn&#39;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.</p>
-
-<p>First, some background. My site is built using a static site generator (not that it matters, but I use <a href="https://nextjs.org/">Next.js</a>). The beauty of using a SSG is that every blog post is literally just a markdown file in <a href="https://github.com/garritfra/garrit.xyz/tree/main/content/posts">a directory</a>. </p>
-
-<h2>The story so far</h2>
-
-<p>Before coming up with an automation, I had to</p>
-
-<ol><li>Copy an older post to a new file</li><li>Rename the file</li><li>Fix the metadata/frontmatter</li><li>Delete the contents of the post</li><li><strong>Write the actual post</strong></li><li>Commit the file</li></ol>
-
-<p>Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.</p>
-
-<h2>The solution</h2>
-
-<p>I&#39;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the <a href="https://github.com/garritfra/garrit.xyz">repository</a>, which is of course quite silly.</p>
-
-<p>But then it struck me: GitHub issues fully support markdown! The idea was born:</p>
-
-<ol><li>Open an issue in the repository of this blog</li><li>Write the post</li><li>Kick off an automation that takes the content of the issue and dumps it in a new file</li><li>Create a pull request to generate a preview of the post</li><li>Merge the PR once I&#39;m done reviewing the post</li></ol>
-
-<h2>So, how does the automation work?</h2>
-
-<p>The magic lies in <a href="https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml">this GitHub Action</a>. It is kicked off whenever the <code>action:publish</code> label is added to an issue.</p>
-
-<p>If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:</p>
-
-<p>&lt;details&gt;
-&lt;summary&gt;Expand me!&lt;/summary&gt;</p>
-
-<p><code></code>`yaml
-on:
-  issues:
-    types: [labeled]</p>
-
-<p>name: Publish issue as post
-jobs:
-  publish-issue:
-    if: github.event.label.name == &#39;action:publish&#39;
-    runs-on: ubuntu-latest
-    env:
-      POST<em>BODY: &#39;${{ github.event.issue.body }}&#39;
-    steps:
-      - uses: actions/checkout@v4
-      - name: Create commits
-        run: |
-          export POST</em>DATE=$(date +&quot;%Y-%m-%d&quot;)
-          export POST<em>TITLE=&quot;${{ github.event.issue.title }}&quot;
-          export POST</em>TAGS=$(echo &quot;${{ join(github.event.issue.labels.<em>.name, &#39;, &#39;) }}&quot; | grep -o &#39;tag:[^,]</em>&#39; | cut -d: -f2- | paste -sd &quot; &quot; - | sed &#39;s/ /, /g&#39;)
-          export FILE<em>TITLE=$(printf &quot;$POST</em>TITLE&quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)
-          export FILE<em>NAME=&quot;$POST</em>DATE-$FILE<em>TITLE.md&quot;
-          export FULL</em>PATH=&quot;content/posts/$FILE_NAME&quot;
-          git config user.name &#39;Publish Bot&#39;
-          git config user.email &#39;publish-bot@github.com&#39;</p>
-
-<pre><code>      cat &lt;&lt; EOF &gt; $FULL_PATH
-      ---
-      title: &quot;$POST_TITLE&quot;
-      date: &quot;$POST_DATE&quot;
-      tags: &quot;$POST_TAGS&quot;
-      ---
-
-      EOF
-
-      echo &quot;$POST_BODY&quot; &gt;&gt; $FULL_PATH
-
-      git add $FULL_PATH
-      git commit -m &quot;Publish $POST_TITLE&quot;
-
-  - name: Create Pull Request
-    uses: peter-evans/create-pull-request@v5
-    with:
-      title: &quot;New Post: ${{ github.event.issue.title }}&quot;
-      body: &quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&quot;
-  - uses: actions-ecosystem/action-remove-labels@v1
-    with:
-      labels: action:publish</code></pre>
-
-<p><code></code>`</p>
-
-<p>&lt;/details&gt;</p>
-
-<p>So, when I&#39;m done writing the post, I simply label the issue as <code>action:publish</code>, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at <a href="https://github.com/garritfra/garrit.xyz/issues/432">the issue for this post</a>. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.</p>
-
-<p>One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&#39;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&#39;m writing a post on my phone.</p>
-
-<h2>Further improvements</h2>
-
-<p>There are two things the current setup is lacking:</p>
-
-<p>Firstly, GitHub doesn&#39;t really highlight typos when writing an issue. I&#39;m sure there are ways to address this post-publish, I just didn&#39;t get around to doing that yet.</p>
-
-<p>Secondly, there&#39;s no sustainable way to add images to the repository this way. I have an <a href="https://github.com/garritfra/garrit.xyz/tree/main/public/assets">assets directory</a> where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&#39;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.</p>
-
-<h2>Conclusion</h2>
-
-<p>Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                re: Giving context to a blogroll
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 20 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This is a reply to Simone Silvestroni&#39;s <a href="https://minutestomidnight.co.uk/blog/giving-context-to-a-blogroll/">blog post</a> about blogrolls, which itself is a reply to a <a href="https://garrit.xyz/posts/2023-12-12-roast-my-site">call for feedback</a> for my site.</p></blockquote>
-
-<p>Simone argues that Blogroll entries without an explaination are just random links with a name. The reader doesn&#39;t know what&#39;s behind those links and therefore doesn&#39;t benefit from the blogroll. It would be better to give some context to the entries by explaining why they are on this list.</p>
-
-<p>I absolutely support this idea. In response, I added context to all of my <a href="/blogroll">Blogroll</a> entries. I hope this helps you discover more awesome content on the web. Also, if you know a website that might fit on this list (maybe your own?), feel free to <a href="/contact">let me know</a>. I&#39;d be happy to read it!</p>
-
-<hr/>
-
-<p>This is post 097 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Roast my Site!
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-12-12-roast-my-site
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-12-12-roast-my-site?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 12 Dec 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Let&#39;s try something: <code>#RoastMySite</code>!</p>
-
-<p>I want to hear your honest feedback about my website. (Not so) constructive criticism, funny bug reports and savage burns. 🔥</p>
-
-<p><a href="/contact">Shoot me a mail</a> with your roast and I&#39;ll include it on this site!</p>
-
-<p>Got your own site? I&#39;ll roast it! Just ping me via mail or <a href="https://fosstodon.org/@garritfra">on Mastodon</a>.</p>
-
-<hr/>
-
-<p>This is post 093 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                re: Writing code for both computers and humans
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 20 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>This is a reply to Tony Mottaz&#39; <a href="https://www.tonymottaz.com/blog/code-for-computers-and-humans/">blog post</a> about code that&#39;s easy to understand for humans.</p></blockquote>
-
-<p>The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.</p>
-
-<p>Tony argues that the verbose version of the code (<code>isNaN(defaultValue) ? NaN : defaultValue;</code>) is better than the optimized version (<code>defaultValue;</code>) because it proves that the author has thought of the possible sideeffect.</p>
-
-<p>However, I personally think this is in fact bad code. Although the code is <strong>trying</strong> to make obvious what it&#39;s doing, Tony had to pause and think about why it&#39;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &quot;<a href="https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/">comment the why, now the how</a>&quot; mantra.</p>
-
-<p>I really enjoyed Tony&#39;s post. It does a great job emphasizing that we should be curious about the code we read and write.</p>
-
-<hr/>
-
-<p>This is post 086 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Single Page Applications on GitHub Pages
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 01 Jun 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My latest project, <a href="https://sendpasswords.net/">sendpasswords.net</a> is a <a href="https://developer.mozilla.org/en-US/docs/Glossary/SPA">Single Page Application</a> deployed on GitHub Pages.</p>
-
-<p>GitHub Pages is configured in a way to host static HTML files without any bells and whistles. This means that if you try to fetch a document that&#39;s <em>not</em> the index, for example <code>/foo</code>, the server will try to load the file with that name. </p>
-
-<p>By nature, SPAs only consist of a single HTML entry point (<code>index.html</code> in most cases). It&#39;s responsible for routing the user to the correct page if there are multiple paths. And here&#39;s the crux: if the user tries to load <code>/foo</code>, he will not land at the SPA entry point. Instead, he will see a <code>404</code> error.</p>
-
-<h2>The solution</h2>
-
-<p>A <code>404</code> response will automatically return a file called <code>404.html</code>, which we can use to our advantage. After building the application, simply copy the <code>index.html</code> to <code>404.html</code>, as demonstrated by <a href="https://github.com/garritfra/sendpasswords.net/commit/66bdb68c229a3ac3386f7816a746155e658eb586">this commit</a>. This will use <code>index.html</code> to serve the application on the root level, and <code>404.html</code> to load <em>the same app</em> if the page doesn&#39;t exist as a file. Whether the <code>index.html</code> is needed if there&#39;s already a <code>404.html</code> is up to you. I left it in to make clear that this is just a workaround.</p>
-
-<p>This is a <a href="https://stackoverflow.com/a/69308662/9046809">well known</a> workaround, but I wanted to bring some extra awareness to it, since it&#39;s a problem I ran into a couple of times so far. Happy SPAing!</p>
-
-<hr/>
-
-<p>This is post 069 (nice) of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Instant dark theme
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-12-instant-dark-theme
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-12-instant-dark-theme?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 12 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Thanks to <a href="https://jacksonchen666.com/">Jacksons</a> <a href="https://github.com/garritfra/darktheme.club/pull/79">update to darktheme.club</a>, I just came across a neat little <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme">CSS property</a> that turns a mostly CSS-free document into a pleasantly dark site:</p>
-
-<p><code>css
-:root {
-  color-scheme: light dark;
-}
-</code></p>
-
-<p>This will adjust all elements on the page to the color scheme preferred by the user - without any other custom styles! 🤯 It is also <a href="https://caniuse.com/mdn-css_properties_color-scheme">widely supported</a> by browsers.</p>
-
-<p>I&#39;ve always been quite dependent on CSS-frameworks for any project I&#39;m starting. Going forward, I&#39;d be interested to see how framework-less sites would feel using this property. If all else fails, there&#39;s always the awesome <a href="https://simplecss.org/">simple.css</a> library, which you can slap on top of a raw document to make it pretty (and dark, if preferred) without using custom classes.</p>
-
-<hr/>
-
-<p>This is post 064 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Dockerignore troubles
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-02-22-dockerignore-troubles
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-02-22-dockerignore-troubles?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 22 Feb 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I commonly used to create a <code>.Dockerignore</code> file next to my <code>Dockerfile</code>. After countless hours of ignoring the problems in my setup, I found out that the uppercase <code>.Dockerignore</code> doesn&#39;t get picked up by Docker on MacOS. Only the lowercase <code>.dockerignore</code> is valid.</p>
-
-<p>I didn&#39;t find official documentation on this, but I think it&#39;s because both MacOS and Linux are case-sensitive, while Windows isn&#39;t. I don&#39;t remember why I got used to the <code>.Dockerignore</code> convention, but I swear I saw someone using it in the wild. Or it&#39;s my (un)logical reasoning that, because <code>Dockerfile</code> is uppercased, <code>.Dockerignore</code> should be uppercased as well.</p>
-
-<p>Either way, stay away from <code>.Dockerfile</code>s and stick to <code>.dockerfile</code>s.</p>
-
-<p>This is post 050 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #web</title>
+		<link>https://garrit.xyz/tags/web</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Tue, 24 Sep 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/web.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Installing MSSQL Client Drivers for a PHP Application</title>
+			<link>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application</guid>
+			<pubDate>Tue, 24 Sep 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>web</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>php</category>
+			<description>&lt;p&gt;I just had the pleasure (&lt;em&gt;cough&lt;/em&gt;) to connect an &lt;a href=&#34;https://de.wikipedia.org/wiki/Microsoft_SQL_Server&#34;&gt;MSSQL&lt;/a&gt; database to a &lt;a href=&#34;https://laravel.com/&#34;&gt;Laravel&lt;/a&gt; application at work. Because the process was &lt;em&gt;super&lt;/em&gt; tedious, I wanted to quickly jot this down so I will never have to go through this again.&lt;/p&gt;&#xA;&lt;h2 id=&#34;our-setup&#34;&gt;Our setup&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;re building a Laravel application with &lt;a href=&#34;https://ddev.com/&#34;&gt;DDEV&lt;/a&gt;. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-process&#34;&gt;The process&lt;/h2&gt;&#xA;&lt;p&gt;Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use &lt;code&gt;sqlsrv&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-php&#34;&gt;    &#39;connections&#39; =&amp;gt; [&#xD;&#xA;        &#39;sqlsrv&#39; =&amp;gt; [&#xD;&#xA;            &#39;driver&#39; =&amp;gt; &#39;sqlsrv&#39;,&#xD;&#xA;            &#39;url&#39; =&amp;gt; env(&#39;DB_URL&#39;),&#xD;&#xA;            &#39;host&#39; =&amp;gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),&#xD;&#xA;            &#39;port&#39; =&amp;gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),&#xD;&#xA;            &#39;database&#39; =&amp;gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),&#xD;&#xA;            &#39;username&#39; =&amp;gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),&#xD;&#xA;            &#39;password&#39; =&amp;gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),&#xD;&#xA;            &#39;unix_socket&#39; =&amp;gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),&#xD;&#xA;            &#39;charset&#39; =&amp;gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),&#xD;&#xA;            &#39;prefix&#39; =&amp;gt; &#39;&#39;,&#xD;&#xA;            &#39;prefix_indexes&#39; =&amp;gt; true,&#xD;&#xA;            // &#39;encrypt&#39; =&amp;gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),&#xD;&#xA;            // &#39;trust_server_certificate&#39; =&amp;gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),&#xD;&#xA;        ],&#xD;&#xA;    ],&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through &lt;a href=&#34;https://getcomposer.org/&#34;&gt;Composer&lt;/a&gt; (a widely adopted package manager for PHP), you have to install the ODBC drivers &lt;strong&gt;through the system package manager&lt;/strong&gt;, because Microsoft doesn&amp;rsquo;t maintain a PHP package. Furthermore, you also have to install the driver repository because &lt;strong&gt;Microsoft doesn&amp;rsquo;t even maintain packages for the major Linux distributions&lt;/strong&gt;. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at &lt;code&gt;.ddev/web-build/Dockerfile&lt;/code&gt; and add the following contents:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;# https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage&#xD;&#xA;# https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer&#xD;&#xA;ARG BASE_IMAGE&#xD;&#xA;FROM $BASE_IMAGE&#xD;&#xA;&#xD;&#xA;RUN npm install --global forever&#xD;&#xA;RUN echo &amp;quot;Built on $(date)&amp;quot; &amp;gt; /build-date.txt&#xD;&#xA;&#xD;&#xA;# RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -&#xD;&#xA;# RUN curl https://packages.microsoft.com/config/debian/11/prod.list &amp;gt; /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&#xD;&#xA;RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN apt-get update&#xD;&#xA;RUN apt-get --allow-downgrades -y install libssl-dev&#xD;&#xA;RUN apt-get -y update &amp;amp;&amp;amp; yes | ACCEPT_EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop&#xD;&#xA;RUN ACCEPT_EULA=Y apt-get -y install msodbcsql18 mssql-tools18&#xD;&#xA;RUN sudo pecl channel-update pecl.php.net&#xD;&#xA;RUN sudo pecl install sqlsrv&#xD;&#xA;RUN sudo pecl install pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN echo &#39;export PATH=&amp;quot;$PATH:/opt/mssql-tools/bin&amp;quot;&#39; &amp;gt;&amp;gt; ~/.bash_profile&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new &lt;a href=&#34;https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18&#34;&gt;installation instructions from their documentation&lt;/a&gt;. It took me a while to realize that I couldn&amp;rsquo;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.&lt;/p&gt;&#xA;&lt;p&gt;I hope that you&amp;rsquo;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Beware of base64 encoded strings</title>
+			<link>https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-15-beware-of-base64-encoded-strings</guid>
+			<pubDate>Mon, 15 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>web</category>
+			<category>til</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;I just encountered a fun little bug that I thought is worth sharing.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR&lt;/strong&gt;: the base64 util breaks lines after a certain number of columns. Use a &lt;a href=&#34;https://www.man7.org/linux/man-pages/man1/base64.1.html&#34;&gt;flag&lt;/a&gt; to specify &amp;ldquo;don&amp;rsquo;t break&amp;rdquo;. Here&amp;rsquo;s the commit that fixes the issue:&lt;/p&gt;&#xA;&lt;img width=&#34;1588&#34; alt=&#34;image (3)&#34; src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/dba76692-c89f-44da-b70a-f6732a406d75&#34;&gt;&#xD;&#xA;&lt;p&gt;It started when we noticed that a cronjob that used wget to regularly call an endpoint failed on one specific environment. The endpoint uses &lt;a href=&#34;https://en.wikipedia.org/wiki/Basic_access_authentication&#34;&gt;Basic Auth&lt;/a&gt;, which is essentially a header with a &lt;a href=&#34;https://en.wikipedia.org/wiki/Base64&#34;&gt;Base64&lt;/a&gt; encoded representation of a username and password. &lt;a href=&#34;https://curl.se/&#34;&gt;Curl&lt;/a&gt; has this functionality &lt;a href=&#34;https://curl.se/docs/manpage.html#-u&#34;&gt;built in&lt;/a&gt;, but to keep the attack surface as small as possible, we decided to stick to &lt;a href=&#34;https://www.gnu.org/software/wget/&#34;&gt;wget&lt;/a&gt;, which is part of busybox, to keep the container image size under 1 MB (!). After all, all we want to do is ping an endpoint.&lt;/p&gt;&#xA;&lt;p&gt;This is the command we used up to this point:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;wget --post-data=&amp;quot;&amp;quot; -O - --header=&amp;quot;Authorization: Basic $(echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64)&amp;quot; http://endpoint:8080/v1/cache&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;We noticed that the request worked fine on non-prod environments, but it failed on production with the following error:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;The HTTP header line [b2verlk1rwjsnutbcapkjh==] does not conform to RFC 7230. The request has been rejected.&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After digging around for a while and separating out the individual pieces of the commands, I noticed that the subcommand to build the header value (&lt;code&gt;echo -n $BASIC_AUTH_USERNAME:$BASIC_AUTH_PASSWORD | base64&lt;/code&gt;) behaved differently on prod vs. non-prod. The password on prod is way longer compared to the other environments. Let&amp;rsquo;s run this command with a short input:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;/ $ echo -n someuser:somepassword | base64&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3Jk&#xD;&#xA;/ $&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;And again with a long input:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sh&#34;&gt;/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNv&#xD;&#xA;dmVyeXNlY3VyZWFuZHNhZmU=&#xD;&#xA;/ $&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Bingo! There&amp;rsquo;s a rogue newline character in the output of &lt;code&gt;base64&lt;/code&gt;. The fix is very straight-forward. Using the &lt;code&gt;-w0&lt;/code&gt; &lt;a href=&#34;https://www.man7.org/linux/man-pages/man1/base64.1.html&#34;&gt;flag for base64&lt;/a&gt;, we can force the output to be on the same line:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;/ $ echo -n someuser:somepasswordthatswaylongerthanthefirstonebutalsoverysecureandsafe | base64 -w0&#xD;&#xA;c29tZXVzZXI6c29tZXBhc3N3b3JkdGhhdHN3YXlsb25nZXJ0aGFudGhlZmlyc3RvbmVidXRhbHNvdmVyeXNlY3VyZWFuZHNhZmU=&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This eventually fixed the issue. Not something I would&amp;rsquo;ve ever thought of!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A simple search bar</title>
+			<link>https://garrit.xyz/posts/2024-04-11-a-simple-search-bar?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-04-11-a-simple-search-bar</guid>
+			<pubDate>Thu, 11 Apr 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>web</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;I just added a simple search bar to my &lt;a href=&#34;/links&#34;&gt;&amp;ldquo;More &amp;hellip;&amp;rdquo;&lt;/a&gt; page. It just redirects to a &lt;a href=&#34;https://duckduckgo.com&#34;&gt;DuckDuckGo&lt;/a&gt; search with your search term and limits it to my site. Simple, yet effective!&lt;/p&gt;&#xA;&lt;p&gt;The inspiration for this feature came from &lt;a href=&#34;https://smeso.it/&#34;&gt;Salvatore Mesoraca&lt;/a&gt;&amp;rsquo;s site. Here&amp;rsquo;s the snippet, feel free to steal it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-jsx&#34;&gt;&amp;lt;form className=&amp;quot;search&amp;quot; method=&amp;quot;get&amp;quot; action=&amp;quot;https://duckduckgo.com/&amp;quot; target=&amp;quot;_blank&amp;quot;&amp;gt;&#xA;    &amp;lt;input id=&amp;quot;search&amp;quot; type=&amp;quot;search&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;Search via DDG&amp;quot; /&amp;gt;&#xA;    &amp;lt;input type=&amp;quot;hidden&amp;quot; name=&amp;quot;sites&amp;quot; value=&amp;quot;garrit.xyz&amp;quot; /&amp;gt;&#xA;    &amp;lt;input type=&amp;quot;submit&amp;quot; value=&amp;quot;Search&amp;quot; /&amp;gt;&#xA;&amp;lt;/form&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;try-it-out&#34;&gt;Try it out&lt;/h2&gt;&#xA;&lt;p&gt;Try searching for anything!&lt;/p&gt;&#xA;&lt;form class=&#34;search&#34; method=&#34;get&#34; action=&#34;https://duckduckgo.com/&#34; target=&#34;_blank&#34;&gt;&#xA;    &lt;input id=&#34;search&#34; type=&#34;search&#34; name=&#34;q&#34; placeholder=&#34;Search via DDG&#34; /&gt;&#xA;    &lt;input type=&#34;hidden&#34; name=&#34;sites&#34; value=&#34;garrit.xyz&#34; /&gt;&#xA;    &lt;input type=&#34;submit&#34; value=&#34;Search&#34; /&gt;&#xA;&lt;/form&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A better publishing workflow for static blogs</title>
+			<link>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-06-a-better-publishing-workflow-for-static-blogs</guid>
+			<pubDate>Sat, 06 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>writing</category>
+			<category>web</category>
+			<category>github</category>
+			<category>tech</category>
+			<description>&lt;p&gt;In my &lt;a href=&#34;/posts/2023-12-23-100daystooffload-i-made-it&#34;&gt;post&lt;/a&gt; celebrating the completion of my &lt;code&gt;#100DaysToOffload&lt;/code&gt; challenge, I teased that &amp;ldquo;I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post&amp;rdquo;. I didn&amp;rsquo;t believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.&lt;/p&gt;&#xA;&lt;p&gt;First, some background. My site is built using a static site generator (not that it matters, but I use &lt;a href=&#34;https://nextjs.org/&#34;&gt;Next.js&lt;/a&gt;). The beauty of using a SSG is that every blog post is literally just a markdown file in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/content/posts&#34;&gt;a directory&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-story-so-far&#34;&gt;The story so far&lt;/h2&gt;&#xA;&lt;p&gt;Before coming up with an automation, I had to&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Copy an older post to a new file&lt;/li&gt;&#xA;&lt;li&gt;Rename the file&lt;/li&gt;&#xA;&lt;li&gt;Fix the metadata/frontmatter&lt;/li&gt;&#xA;&lt;li&gt;Delete the contents of the post&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Write the actual post&lt;/strong&gt;&lt;/li&gt;&#xA;&lt;li&gt;Commit the file&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Putting out content on my blog involved quite a bit of friction. I felt like there was a barrier between my thoughts and the blog.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-solution&#34;&gt;The solution&lt;/h2&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve been looking into how I could solve this issue for quite some time. I even had thoughts to build a custom blogging backend that would commit files to the &lt;a href=&#34;https://github.com/garritfra/garrit.xyz&#34;&gt;repository&lt;/a&gt;, which is of course quite silly.&lt;/p&gt;&#xA;&lt;p&gt;But then it struck me: GitHub issues fully support markdown! The idea was born:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Open an issue in the repository of this blog&lt;/li&gt;&#xA;&lt;li&gt;Write the post&lt;/li&gt;&#xA;&lt;li&gt;Kick off an automation that takes the content of the issue and dumps it in a new file&lt;/li&gt;&#xA;&lt;li&gt;Create a pull request to generate a preview of the post&lt;/li&gt;&#xA;&lt;li&gt;Merge the PR once I&amp;rsquo;m done reviewing the post&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;so-how-does-the-automation-work&#34;&gt;So, how does the automation work?&lt;/h2&gt;&#xA;&lt;p&gt;The magic lies in &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/blob/main/.github/workflows/publish_via_issue.yaml&#34;&gt;this GitHub Action&lt;/a&gt;. It is kicked off whenever the &lt;code&gt;action:publish&lt;/code&gt; label is added to an issue.&lt;/p&gt;&#xA;&lt;p&gt;If for some reason this link will not be there anymore in the future, this is the action as of the time of writing:&lt;/p&gt;&#xA;&lt;details&gt;&#xD;&#xA;&lt;summary&gt;Expand me!&lt;/summary&gt;&#xD;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;on:&#xD;&#xA;  issues:&#xD;&#xA;    types: [labeled]&#xD;&#xA;  &#xD;&#xA;name: Publish issue as post&#xD;&#xA;jobs:&#xD;&#xA;  publish-issue:&#xD;&#xA;    if: github.event.label.name == &#39;action:publish&#39;&#xD;&#xA;    runs-on: ubuntu-latest&#xD;&#xA;    env:&#xD;&#xA;      POST_BODY: &#39;${{ github.event.issue.body }}&#39;&#xD;&#xA;    steps:&#xD;&#xA;      - uses: actions/checkout@v4&#xD;&#xA;      - name: Create commits&#xD;&#xA;        run: |&#xD;&#xA;          export POST_DATE=$(date +&amp;quot;%Y-%m-%d&amp;quot;)&#xD;&#xA;          export POST_TITLE=&amp;quot;${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          export POST_TAGS=$(echo &amp;quot;${{ join(github.event.issue.labels.*.name, &#39;, &#39;) }}&amp;quot; | grep -o &#39;tag:[^,]*&#39; | cut -d: -f2- | paste -sd &amp;quot; &amp;quot; - | sed &#39;s/ /, /g&#39;)&#xD;&#xA;          export FILE_TITLE=$(printf &amp;quot;$POST_TITLE&amp;quot; | tr -cs &#39;[:alnum:]&#39; &#39;-&#39; | tr &#39;A-Z&#39; &#39;a-z&#39; | sed &#39;s/--/-/g&#39; | sed &#39;s/^-\|-$//g&#39;)&#xD;&#xA;          export FILE_NAME=&amp;quot;$POST_DATE-$FILE_TITLE.md&amp;quot;&#xD;&#xA;          export FULL_PATH=&amp;quot;content/posts/$FILE_NAME&amp;quot;&#xD;&#xA;          git config user.name &#39;Publish Bot&#39;&#xD;&#xA;          git config user.email &#39;publish-bot@github.com&#39;&#xD;&#xA;&#xD;&#xA;          cat &amp;lt;&amp;lt; EOF &amp;gt; $FULL_PATH&#xD;&#xA;          ---&#xD;&#xA;          title: &amp;quot;$POST_TITLE&amp;quot;&#xD;&#xA;          date: &amp;quot;$POST_DATE&amp;quot;&#xD;&#xA;          tags: &amp;quot;$POST_TAGS&amp;quot;&#xD;&#xA;          ---&#xD;&#xA;&#xD;&#xA;          EOF&#xD;&#xA;&#xD;&#xA;          echo &amp;quot;$POST_BODY&amp;quot; &amp;gt;&amp;gt; $FULL_PATH&#xD;&#xA;&#xD;&#xA;          git add $FULL_PATH&#xD;&#xA;          git commit -m &amp;quot;Publish $POST_TITLE&amp;quot;&#xD;&#xA;&#xD;&#xA;      - name: Create Pull Request&#xD;&#xA;        uses: peter-evans/create-pull-request@v5&#xD;&#xA;        with:&#xD;&#xA;          title: &amp;quot;New Post: ${{ github.event.issue.title }}&amp;quot;&#xD;&#xA;          body: &amp;quot;Closes #${{ github.event.issue.number }}.\n\n This PR has been generated automatically.&amp;quot;&#xD;&#xA;      - uses: actions-ecosystem/action-remove-labels@v1&#xD;&#xA;        with:&#xD;&#xA;          labels: action:publish&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;/details&gt;&#xD;&#xA;&lt;p&gt;So, when I&amp;rsquo;m done writing the post, I simply label the issue as &lt;code&gt;action:publish&lt;/code&gt;, and the action turns it into a new file, commits it and ultimately opens a PR for me to review. You can see this in action by looking at &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/issues/432&#34;&gt;the issue for this post&lt;/a&gt;. The action also handles tags for blog posts. You can see that there are a bunch of labels on the issues that correspond to the tags of this post.&lt;/p&gt;&#xA;&lt;p&gt;One additional benefit of using a static site generator is that I can generate a preview site for each pull request. So, once I&amp;rsquo;m done writing and the pull request is generated, I can just wait for Netlify to build the preview to read the blog post as if it is published to the site! This is very helpful for spotting typos or formatting issues, especially if I&amp;rsquo;m writing a post on my phone.&lt;/p&gt;&#xA;&lt;h2 id=&#34;further-improvements&#34;&gt;Further improvements&lt;/h2&gt;&#xA;&lt;p&gt;There are two things the current setup is lacking:&lt;/p&gt;&#xA;&lt;p&gt;Firstly, GitHub doesn&amp;rsquo;t really highlight typos when writing an issue. I&amp;rsquo;m sure there are ways to address this post-publish, I just didn&amp;rsquo;t get around to doing that yet.&lt;/p&gt;&#xA;&lt;p&gt;Secondly, there&amp;rsquo;s no sustainable way to add images to the repository this way. I have an &lt;a href=&#34;https://github.com/garritfra/garrit.xyz/tree/main/public/assets&#34;&gt;assets directory&lt;/a&gt; where I put all my images for blog posts. You can paste images directly into the issue, which is really handy, but that generates a permalink on a GitHub CDN, somewhere that I don&amp;rsquo;t control. For the future, it would be nice to teach the GH action to take these images and dump them into the asset directory.&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Using this workflow, I can pump out ideas whenever and whereever I feel like it. It drastically reduced the time from idea to written article, which helps me organize my thoughts a lot better. I also frequently create drafts for things I want to write about but is not fully fleshed out yet.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>re: Giving context to a blogroll</title>
+			<link>https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-20-giving-my-blogroll-more-context</guid>
+			<pubDate>Wed, 20 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>web</category>
+			<category>meta</category>
+			<category>reply</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This is a reply to Simone Silvestroni&amp;rsquo;s &lt;a href=&#34;https://minutestomidnight.co.uk/blog/giving-context-to-a-blogroll/&#34;&gt;blog post&lt;/a&gt; about blogrolls, which itself is a reply to a &lt;a href=&#34;https://garrit.xyz/posts/2023-12-12-roast-my-site&#34;&gt;call for feedback&lt;/a&gt; for my site.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Simone argues that Blogroll entries without an explaination are just random links with a name. The reader doesn&amp;rsquo;t know what&amp;rsquo;s behind those links and therefore doesn&amp;rsquo;t benefit from the blogroll. It would be better to give some context to the entries by explaining why they are on this list.&lt;/p&gt;&#xA;&lt;p&gt;I absolutely support this idea. In response, I added context to all of my &lt;a href=&#34;/blogroll&#34;&gt;Blogroll&lt;/a&gt; entries. I hope this helps you discover more awesome content on the web. Also, if you know a website that might fit on this list (maybe your own?), feel free to &lt;a href=&#34;/contact&#34;&gt;let me know&lt;/a&gt;. I&amp;rsquo;d be happy to read it!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 097 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Roast my Site!</title>
+			<link>https://garrit.xyz/posts/2023-12-12-roast-my-site?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-12-12-roast-my-site</guid>
+			<pubDate>Tue, 12 Dec 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>meta</category>
+			<category>writing</category>
+			<category>web</category>
+			<category>random</category>
+			<description>&lt;p&gt;Let&amp;rsquo;s try something: &lt;code&gt;#RoastMySite&lt;/code&gt;!&lt;/p&gt;&#xA;&lt;p&gt;I want to hear your honest feedback about my website. (Not so) constructive criticism, funny bug reports and savage burns. 🔥&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;/contact&#34;&gt;Shoot me a mail&lt;/a&gt; with your roast and I&amp;rsquo;ll include it on this site!&lt;/p&gt;&#xA;&lt;p&gt;Got your own site? I&amp;rsquo;ll roast it! Just ping me via mail or &lt;a href=&#34;https://fosstodon.org/@garritfra&#34;&gt;on Mastodon&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 093 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>re: Writing code for both computers and humans</title>
+			<link>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-20-re--writing-code-for-both-computers-and-humans</guid>
+			<pubDate>Mon, 20 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>practices</category>
+			<category>opinion</category>
+			<category>web</category>
+			<category>javascript</category>
+			<category>tech</category>
+			<category>reply</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;This is a reply to Tony Mottaz&amp;rsquo; &lt;a href=&#34;https://www.tonymottaz.com/blog/code-for-computers-and-humans/&#34;&gt;blog post&lt;/a&gt; about code that&amp;rsquo;s easy to understand for humans.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;The understandability of a piece of code can be measured by how much time one needs to grasp its behavior. Less cognitive load usually means easier, and therefore faster, to understand.&lt;/p&gt;&#xA;&lt;p&gt;Tony argues that the verbose version of the code (&lt;code&gt;isNaN(defaultValue) ? NaN : defaultValue;&lt;/code&gt;) is better than the optimized version (&lt;code&gt;defaultValue;&lt;/code&gt;) because it proves that the author has thought of the possible sideeffect.&lt;/p&gt;&#xA;&lt;p&gt;However, I personally think this is in fact bad code. Although the code is &lt;strong&gt;trying&lt;/strong&gt; to make obvious what it&amp;rsquo;s doing, Tony had to pause and think about why it&amp;rsquo;s written this way. This probably interrupted their flow of work, which is highly undesired. A short comment should have the same effect while keeping the reader in their flow. This is a perfect example for the &amp;ldquo;&lt;a href=&#34;https://www.jackfranklin.co.uk/blog/code-comments-why-not-how/&#34;&gt;comment the why, now the how&lt;/a&gt;&amp;rdquo; mantra.&lt;/p&gt;&#xA;&lt;p&gt;I really enjoyed Tony&amp;rsquo;s post. It does a great job emphasizing that we should be curious about the code we read and write.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 086 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Single Page Applications on GitHub Pages</title>
+			<link>https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-06-01-single-page-applications-on-github-pages</guid>
+			<pubDate>Thu, 01 Jun 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>web</category>
+			<category>javascript</category>
+			<category>github</category>
+			<category>tech</category>
+			<description>&lt;p&gt;My latest project, &lt;a href=&#34;https://sendpasswords.net/&#34;&gt;sendpasswords.net&lt;/a&gt; is a &lt;a href=&#34;https://developer.mozilla.org/en-US/docs/Glossary/SPA&#34;&gt;Single Page Application&lt;/a&gt; deployed on GitHub Pages.&lt;/p&gt;&#xA;&lt;p&gt;GitHub Pages is configured in a way to host static HTML files without any bells and whistles. This means that if you try to fetch a document that&amp;rsquo;s &lt;em&gt;not&lt;/em&gt; the index, for example &lt;code&gt;/foo&lt;/code&gt;, the server will try to load the file with that name.&lt;/p&gt;&#xA;&lt;p&gt;By nature, SPAs only consist of a single HTML entry point (&lt;code&gt;index.html&lt;/code&gt; in most cases). It&amp;rsquo;s responsible for routing the user to the correct page if there are multiple paths. And here&amp;rsquo;s the crux: if the user tries to load &lt;code&gt;/foo&lt;/code&gt;, he will not land at the SPA entry point. Instead, he will see a &lt;code&gt;404&lt;/code&gt; error.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-solution&#34;&gt;The solution&lt;/h2&gt;&#xA;&lt;p&gt;A &lt;code&gt;404&lt;/code&gt; response will automatically return a file called &lt;code&gt;404.html&lt;/code&gt;, which we can use to our advantage. After building the application, simply copy the &lt;code&gt;index.html&lt;/code&gt; to &lt;code&gt;404.html&lt;/code&gt;, as demonstrated by &lt;a href=&#34;https://github.com/garritfra/sendpasswords.net/commit/66bdb68c229a3ac3386f7816a746155e658eb586&#34;&gt;this commit&lt;/a&gt;. This will use &lt;code&gt;index.html&lt;/code&gt; to serve the application on the root level, and &lt;code&gt;404.html&lt;/code&gt; to load &lt;em&gt;the same app&lt;/em&gt; if the page doesn&amp;rsquo;t exist as a file. Whether the &lt;code&gt;index.html&lt;/code&gt; is needed if there&amp;rsquo;s already a &lt;code&gt;404.html&lt;/code&gt; is up to you. I left it in to make clear that this is just a workaround.&lt;/p&gt;&#xA;&lt;p&gt;This is a &lt;a href=&#34;https://stackoverflow.com/a/69308662/9046809&#34;&gt;well known&lt;/a&gt; workaround, but I wanted to bring some extra awareness to it, since it&amp;rsquo;s a problem I ran into a couple of times so far. Happy SPAing!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 069 (nice) of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Instant dark theme</title>
+			<link>https://garrit.xyz/posts/2023-04-12-instant-dark-theme?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-12-instant-dark-theme</guid>
+			<pubDate>Wed, 12 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>web</category>
+			<category>css</category>
+			<category>til</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Thanks to &lt;a href=&#34;https://jacksonchen666.com/&#34;&gt;Jacksons&lt;/a&gt; &lt;a href=&#34;https://github.com/garritfra/darktheme.club/pull/79&#34;&gt;update to darktheme.club&lt;/a&gt;, I just came across a neat little &lt;a href=&#34;https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme&#34;&gt;CSS property&lt;/a&gt; that turns a mostly CSS-free document into a pleasantly dark site:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;:root {&#xD;&#xA;  color-scheme: light dark;&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will adjust all elements on the page to the color scheme preferred by the user - without any other custom styles! 🤯 It is also &lt;a href=&#34;https://caniuse.com/mdn-css_properties_color-scheme&#34;&gt;widely supported&lt;/a&gt; by browsers.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve always been quite dependent on CSS-frameworks for any project I&amp;rsquo;m starting. Going forward, I&amp;rsquo;d be interested to see how framework-less sites would feel using this property. If all else fails, there&amp;rsquo;s always the awesome &lt;a href=&#34;https://simplecss.org/&#34;&gt;simple.css&lt;/a&gt; library, which you can slap on top of a raw document to make it pretty (and dark, if preferred) without using custom classes.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 064 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Dockerignore troubles</title>
+			<link>https://garrit.xyz/posts/2023-02-22-dockerignore-troubles?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-02-22-dockerignore-troubles</guid>
+			<pubDate>Wed, 22 Feb 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>docker</category>
+			<category>web</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I commonly used to create a &lt;code&gt;.Dockerignore&lt;/code&gt; file next to my &lt;code&gt;Dockerfile&lt;/code&gt;. After countless hours of ignoring the problems in my setup, I found out that the uppercase &lt;code&gt;.Dockerignore&lt;/code&gt; doesn&amp;rsquo;t get picked up by Docker on MacOS. Only the lowercase &lt;code&gt;.dockerignore&lt;/code&gt; is valid.&lt;/p&gt;&#xA;&lt;p&gt;I didn&amp;rsquo;t find official documentation on this, but I think it&amp;rsquo;s because both MacOS and Linux are case-sensitive, while Windows isn&amp;rsquo;t. I don&amp;rsquo;t remember why I got used to the &lt;code&gt;.Dockerignore&lt;/code&gt; convention, but I swear I saw someone using it in the wild. Or it&amp;rsquo;s my (un)logical reasoning that, because &lt;code&gt;Dockerfile&lt;/code&gt; is uppercased, &lt;code&gt;.Dockerignore&lt;/code&gt; should be uppercased as well.&lt;/p&gt;&#xA;&lt;p&gt;Either way, stay away from &lt;code&gt;.Dockerfile&lt;/code&gt;s and stick to &lt;code&gt;.dockerfile&lt;/code&gt;s.&lt;/p&gt;&#xA;&lt;p&gt;This is post 050 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

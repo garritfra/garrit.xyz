@@ -1,107 +1,34 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Tue, 12 Mar 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Dive Log: Vietnam
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-03-12-dive-log-vietnam
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-03-12-dive-log-vietnam?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 12 Mar 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>So, after our <a href="/posts/2024-02-26-dive-log-phuket">adventures in Phuket</a>, we journeyed on to Nha Trang in Vietnam, where we also went diving.</p>
-
-<p>Unfortunately the visibility was average, and the wildlife in Nha Trang wasn&#39;t as diverse as in Phuket, but that only made the hermit crabs or the occasional lionfish feel just that much more special.</p>
-
-<p>In total, we did 4 dives in Nha Trang. Here&#39;s a full list, taken from my logbook:</p>
-
-<p>| Title       | Date       | Site       | Depth (m) | Time (min) | Highlights                   |
-| ----------- | ---------- | ---------- | --------- | ---------- | ---------------------------- |
-| Nha Trang 1 | 2024-02-25 | Dam Bay    | 12        | 45         | Cold water and sandy bottom  |
-| Nha Trang 2 | 2024-02-25 | Mot Island | 13.5      | 45         | Squids and lots of anemones  |
-| Nha Trang 3 | 2024-02-26 | Tam Island | 11.2      | 37         | Playing around with bouyancy |
-| Nha Trang 4 | 2024-02-26 | Tam Island | 10        | 46         | Hermit crabs                 |</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Dive Log: Phuket
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-02-26-dive-log-phuket
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-02-26-dive-log-phuket?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 26 Feb 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just became a certified diver! 🥳</p>
-
-<p>I got my license through the <a href="https://rumblefishadventure.com/">Rumblefish Adventure</a> divecenter in Kata Beach, as per a recommendation from a friend who happened to be around in the area when we were there.</p>
-
-<p>Kata Beach is a great dive spot. It has crazy wildlife, it&#39;s just a short swim away from the beach and the visibility is quite good if you haven&#39;t seen many reefs yet (like myself).</p>
-
-<p>After doing our PADI Open Water license, we went to Phi Phi Islands to do a fun dive. The experience swimming through the reefs there can simply not be put into words.</p>
-
-<p>In total, we did 7 dives in Thailand. Here&#39;s a full list, taken from my logbook:</p>
-
-<p>| Title                 | Date       | Site              | Depth (m) | Time (min) | Highlights                                         |
-|-----------------------|------------|-------------------|-----------|------------|----------------------------------------------------|
-| Open Water Training 1 | 2024-02-16 | Kata Beach        | 6.4       | 39         | First time seeing the reef!                        |
-| Open Water Training 2 | 2024-02-18 | Kata Beach        | 10.9      | 62         | Almost finished all mandatory training             |
-| Open Water Training 3 | 2024-02-18 | Ko Pu, Kata Beach | 16.3      | 44         | Artificial reefs with lots of interesting wildlife |
-| Open Water Training 4 | 2024-02-18 | Ko Pu, Kata Beach | 12.9      | 48         | Even more crazy wildlife                           |
-| Phi Phi Islands 1     | 2024-02-20 | Koh Bida Nok      | 20.5      | 51         | Sharks!                                            |
-| Phi Phi Islands 2     | 2024-02-20 | Turtle Rock       | 17.6      | 55         | Turtles, Sharks, Cave                              |
-| Phi Phi Islands 3     | 2024-02-20 | Shark Point       | 20.4      | 46         | Lots of verticality                                |</p>
-
-<h2>Photos</h2>
-
-<p><img alt="P2170670 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/1d00d17d-a889-417d-a4c9-8dd83eff58f9"/></p>
-
-<p><img alt="P2170752 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/d3b80e60-2155-481f-8232-a5a57b3898ab"/></p>
-
-<p><img alt="P2170727 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/25e75fb1-dec7-4ad2-89a9-d929144cd60a"/></p>
-
-<p><img alt="P2170759 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/1f9c2c0f-cc2e-440a-9bba-2a03c984f301"/></p>
-
-<p><img alt="P2180898.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/7f33d8a9-1d5f-4f94-87de-6078233be6a8"/></p>
-
-<p><img alt="P2180901.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/e1caf403-4ea2-4dce-a48c-1a0b5b5ce360"/></p>
-
-<p><img alt="P2180859.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/6fe5e666-0099-445f-bdcc-35bc0e5e9943"/></p>
-
-<p><img alt="P2170749 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/d6a239a8-fb98-478a-9e38-d15e3587a7b4"/></p>
-
-<p><img alt="P2180837 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/50fe5c89-f1cb-4a73-aac0-f1311a3116fc"/></p>
-
-<p><img alt="P2170733 - Kopie.JPG" src="https://github.com/garritfra/garrit.xyz/assets/32395585/d44f52a2-2228-4a3e-801d-930f0eddf975"/></p>
-
-<p>After Phuket, we went to Vietnam where we&#39;re currently also on a lot of fun diving trips. But I&#39;ll save that for another dive log post.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #diving</title>
+		<link>https://garrit.xyz/tags/diving</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Tue, 12 Mar 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/diving.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Dive Log: Vietnam</title>
+			<link>https://garrit.xyz/posts/2024-03-12-dive-log-vietnam?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-03-12-dive-log-vietnam</guid>
+			<pubDate>Tue, 12 Mar 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<category>diving</category>
+			<category>divelog</category>
+			<description>&lt;p&gt;So, after our &lt;a href=&#34;/posts/2024-02-26-dive-log-phuket&#34;&gt;adventures in Phuket&lt;/a&gt;, we journeyed on to Nha Trang in Vietnam, where we also went diving.&lt;/p&gt;&#xA;&lt;p&gt;Unfortunately the visibility was average, and the wildlife in Nha Trang wasn&amp;rsquo;t as diverse as in Phuket, but that only made the hermit crabs or the occasional lionfish feel just that much more special.&lt;/p&gt;&#xA;&lt;p&gt;In total, we did 4 dives in Nha Trang. Here&amp;rsquo;s a full list, taken from my logbook:&lt;/p&gt;&#xA;&lt;table&gt;&#xA;&#x9;&lt;thead&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Title&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Date&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Site&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Depth (m)&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Time (min)&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Highlights&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/thead&gt;&#xA;&#x9;&lt;tbody&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Nha Trang 1&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-25&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Dam Bay&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;12&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;45&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Cold water and sandy bottom&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Nha Trang 2&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-25&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Mot Island&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;13.5&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;45&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Squids and lots of anemones&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Nha Trang 3&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-26&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Tam Island&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;11.2&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;37&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Playing around with bouyancy&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Nha Trang 4&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-26&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Tam Island&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;10&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;46&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Hermit crabs&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Dive Log: Phuket</title>
+			<link>https://garrit.xyz/posts/2024-02-26-dive-log-phuket?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-02-26-dive-log-phuket</guid>
+			<pubDate>Mon, 26 Feb 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>life</category>
+			<category>diving</category>
+			<category>divelog</category>
+			<description>&lt;p&gt;I just became a certified diver! 🥳&lt;/p&gt;&#xA;&lt;p&gt;I got my license through the &lt;a href=&#34;https://rumblefishadventure.com/&#34;&gt;Rumblefish Adventure&lt;/a&gt; divecenter in Kata Beach, as per a recommendation from a friend who happened to be around in the area when we were there.&lt;/p&gt;&#xA;&lt;p&gt;Kata Beach is a great dive spot. It has crazy wildlife, it&amp;rsquo;s just a short swim away from the beach and the visibility is quite good if you haven&amp;rsquo;t seen many reefs yet (like myself).&lt;/p&gt;&#xA;&lt;p&gt;After doing our PADI Open Water license, we went to Phi Phi Islands to do a fun dive. The experience swimming through the reefs there can simply not be put into words.&lt;/p&gt;&#xA;&lt;p&gt;In total, we did 7 dives in Thailand. Here&amp;rsquo;s a full list, taken from my logbook:&lt;/p&gt;&#xA;&lt;table&gt;&#xA;&#x9;&lt;thead&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Title&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Date&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Site&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Depth (m)&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Time (min)&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Highlights&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/thead&gt;&#xA;&#x9;&lt;tbody&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Open Water Training 1&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-16&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Kata Beach&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;6.4&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;39&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;First time seeing the reef!&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Open Water Training 2&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-18&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Kata Beach&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;10.9&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;62&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Almost finished all mandatory training&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Open Water Training 3&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-18&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Ko Pu, Kata Beach&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;16.3&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;44&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Artificial reefs with lots of interesting wildlife&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Open Water Training 4&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-18&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Ko Pu, Kata Beach&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;12.9&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;48&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Even more crazy wildlife&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Phi Phi Islands 1&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-20&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Koh Bida Nok&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;20.5&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;51&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Sharks!&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Phi Phi Islands 2&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-20&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Turtle Rock&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;17.6&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;55&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Turtles, Sharks, Cave&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Phi Phi Islands 3&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;2024-02-20&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Shark Point&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;20.4&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;46&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Lots of verticality&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;h2 id=&#34;photos&#34;&gt;Photos&lt;/h2&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/1d00d17d-a889-417d-a4c9-8dd83eff58f9&#34; alt=&#34;P2170670 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/d3b80e60-2155-481f-8232-a5a57b3898ab&#34; alt=&#34;P2170752 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/25e75fb1-dec7-4ad2-89a9-d929144cd60a&#34; alt=&#34;P2170727 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/1f9c2c0f-cc2e-440a-9bba-2a03c984f301&#34; alt=&#34;P2170759 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/7f33d8a9-1d5f-4f94-87de-6078233be6a8&#34; alt=&#34;P2180898.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/e1caf403-4ea2-4dce-a48c-1a0b5b5ce360&#34; alt=&#34;P2180901.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/6fe5e666-0099-445f-bdcc-35bc0e5e9943&#34; alt=&#34;P2180859.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/d6a239a8-fb98-478a-9e38-d15e3587a7b4&#34; alt=&#34;P2170749 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/50fe5c89-f1cb-4a73-aac0-f1311a3116fc&#34; alt=&#34;P2180837 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://github.com/garritfra/garrit.xyz/assets/32395585/d44f52a2-2228-4a3e-801d-930f0eddf975&#34; alt=&#34;P2170733 - Kopie.JPG&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;After Phuket, we went to Vietnam where we&amp;rsquo;re currently also on a lot of fun diving trips. But I&amp;rsquo;ll save that for another dive log post.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

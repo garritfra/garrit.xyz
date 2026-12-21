@@ -1,173 +1,53 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Wed, 12 Apr 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Instant dark theme
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-12-instant-dark-theme
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-12-instant-dark-theme?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 12 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Thanks to <a href="https://jacksonchen666.com/">Jacksons</a> <a href="https://github.com/garritfra/darktheme.club/pull/79">update to darktheme.club</a>, I just came across a neat little <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme">CSS property</a> that turns a mostly CSS-free document into a pleasantly dark site:</p>
-
-<p><code>css
-:root {
-  color-scheme: light dark;
-}
-</code></p>
-
-<p>This will adjust all elements on the page to the color scheme preferred by the user - without any other custom styles! 🤯 It is also <a href="https://caniuse.com/mdn-css_properties_color-scheme">widely supported</a> by browsers.</p>
-
-<p>I&#39;ve always been quite dependent on CSS-frameworks for any project I&#39;m starting. Going forward, I&#39;d be interested to see how framework-less sites would feel using this property. If all else fails, there&#39;s always the awesome <a href="https://simplecss.org/">simple.css</a> library, which you can slap on top of a raw document to make it pretty (and dark, if preferred) without using custom classes.</p>
-
-<hr/>
-
-<p>This is post 064 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                TIL about CSS Insets
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-02-19-til-about-css-insets
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-02-19-til-about-css-insets?utm_source=rss
-            </link>
-            <pubDate>
-                Sun, 19 Feb 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Just a quick tip that I thought is worth sharing. Instead of declaring:</p>
-
-<p><code>css
-.foo { 
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-}
-</code></p>
-
-<p>you can just use:</p>
-
-<p><code>css
-.foo {
-  inset: 0;
-}
-</code></p>
-
-<p>It&#39;s supported everywhere computers are sold!</p>
-
-<p>MDN: https://developer.mozilla.org/en-US/docs/Web/CSS/inset</p>
-
-<p>Source: https://front-end.social/@estelle/109878532782943511</p>
-
-<p>This is post 047 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Notes about BEM (Block Element Modifier)
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2021-02-02-bem-methodology
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2021-02-02-bem-methodology?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 02 Feb 2021 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>In the coming weeks, months and years, I will be working on frontend-development as part of my dayjob. These are some personal notes I took during my research about the BEM methodology. If you want to read the official introduction, you should visit <a href="http://getbem.com/">their website</a>.</p>
-
-<h1>Overview - What is BEM?</h1>
-
-<p>BEM — Block Element Modifier is a methodology that helps you to create reusable components and code sharing in front-end development. It aims to group css-classes in a meaningful way, making it easier to understand</p>
-
-<ol><li>where this class is used</li><li>what it describes and</li><li>what state the element is in.</li></ol>
-
-<p>The BEM-notation is divided into three main parts: Blocks, Elements and Modifiers.</p>
-
-<h2>Blocks</h2>
-
-<p>A standalone entity that is meaningful on its own. Some examples might be <strong>headers, containers, menus, inputs, checkboxes</strong>, etc.</p>
-
-<h2>Elements</h2>
-
-<p>A part of a block that has no standalone meaning and is semantically tied to its block. This could be a <strong>menu item or an input placeholder</strong>.</p>
-
-<h2>Modifiers</h2>
-
-<p>A flag on a block or an element. Used to change appearance or behavior. This might be <strong>disabled, checked, fixed, big</strong>, etc.</p>
-
-<h1>Putting it together</h1>
-
-<p>A block itself is referenced though its name.</p>
-
-<p><code>css
-.button {
-}
-</code></p>
-
-<p>To reference elements inside of the block, you add it to the block element with two underscores (<code>__</code>):</p>
-
-<p><code>css
-.button {
-}
-.button__text {
-}
-</code></p>
-
-<p>If you want to add a modifier to a block or an element, you separate it with two dashes (<code>--</code>):</p>
-
-<p><code>css
-.button {
-}
-.button--disabled {
-}
-.button__text--inverted {
-}
-</code></p>
-
-<h1>Benefits of BEM</h1>
-
-<p><strong>Modularity</strong>: Block styles never depend on one another. They can easily be moved to other parts of the app.</p>
-
-<p><strong>Reusability</strong>: Composing styles in a meaningful way reduces the amount of code duplication.</p>
-
-<p><strong>Structure</strong>: BEM gives your code a solid structure that is both easy to understand and to expand.</p>
-
-<h1>References</h1>
-
-<ul><li>http://getbem.com/</li><li>https://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/</li></ul>
-
-<p>This is post 009 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #css</title>
+		<link>https://garrit.xyz/tags/css</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Wed, 12 Apr 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/css.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Instant dark theme</title>
+			<link>https://garrit.xyz/posts/2023-04-12-instant-dark-theme?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-12-instant-dark-theme</guid>
+			<pubDate>Wed, 12 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>web</category>
+			<category>css</category>
+			<category>til</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Thanks to &lt;a href=&#34;https://jacksonchen666.com/&#34;&gt;Jacksons&lt;/a&gt; &lt;a href=&#34;https://github.com/garritfra/darktheme.club/pull/79&#34;&gt;update to darktheme.club&lt;/a&gt;, I just came across a neat little &lt;a href=&#34;https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme&#34;&gt;CSS property&lt;/a&gt; that turns a mostly CSS-free document into a pleasantly dark site:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;:root {&#xD;&#xA;  color-scheme: light dark;&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This will adjust all elements on the page to the color scheme preferred by the user - without any other custom styles! 🤯 It is also &lt;a href=&#34;https://caniuse.com/mdn-css_properties_color-scheme&#34;&gt;widely supported&lt;/a&gt; by browsers.&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve always been quite dependent on CSS-frameworks for any project I&amp;rsquo;m starting. Going forward, I&amp;rsquo;d be interested to see how framework-less sites would feel using this property. If all else fails, there&amp;rsquo;s always the awesome &lt;a href=&#34;https://simplecss.org/&#34;&gt;simple.css&lt;/a&gt; library, which you can slap on top of a raw document to make it pretty (and dark, if preferred) without using custom classes.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 064 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>TIL about CSS Insets</title>
+			<link>https://garrit.xyz/posts/2023-02-19-til-about-css-insets?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-02-19-til-about-css-insets</guid>
+			<pubDate>Sun, 19 Feb 2023 00:00:00 &#43;0000</pubDate>
+			<category>web</category>
+			<category>note</category>
+			<category>til</category>
+			<category>quick-tip</category>
+			<category>css</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;Just a quick tip that I thought is worth sharing. Instead of declaring:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;.foo { &#xD;&#xA;  top: 0;&#xD;&#xA;  right: 0;&#xD;&#xA;  bottom: 0;&#xD;&#xA;  left: 0;&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;you can just use:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;.foo {&#xD;&#xA;  inset: 0;&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;It&amp;rsquo;s supported everywhere computers are sold!&lt;/p&gt;&#xA;&lt;p&gt;MDN: &lt;a href=&#34;https://developer.mozilla.org/en-US/docs/Web/CSS/inset&#34;&gt;https://developer.mozilla.org/en-US/docs/Web/CSS/inset&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;Source: &lt;a href=&#34;https://front-end.social/@estelle/109878532782943511&#34;&gt;https://front-end.social/@estelle/109878532782943511&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;This is post 047 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Notes about BEM (Block Element Modifier)</title>
+			<link>https://garrit.xyz/posts/2021-02-02-bem-methodology?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2021-02-02-bem-methodology</guid>
+			<pubDate>Tue, 02 Feb 2021 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>css</category>
+			<category>100DaysToOffload</category>
+			<category>programming</category>
+			<category>tech</category>
+			<description>&lt;p&gt;In the coming weeks, months and years, I will be working on frontend-development as part of my dayjob. These are some personal notes I took during my research about the BEM methodology. If you want to read the official introduction, you should visit &lt;a href=&#34;http://getbem.com/&#34;&gt;their website&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h1 id=&#34;overview---what-is-bem&#34;&gt;Overview - What is BEM?&lt;/h1&gt;&#xA;&lt;p&gt;BEM — Block Element Modifier is a methodology that helps you to create reusable components and code sharing in front-end development. It aims to group css-classes in a meaningful way, making it easier to understand&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;where this class is used&lt;/li&gt;&#xA;&lt;li&gt;what it describes and&lt;/li&gt;&#xA;&lt;li&gt;what state the element is in.&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;The BEM-notation is divided into three main parts: Blocks, Elements and Modifiers.&lt;/p&gt;&#xA;&lt;h2 id=&#34;blocks&#34;&gt;Blocks&lt;/h2&gt;&#xA;&lt;p&gt;A standalone entity that is meaningful on its own. Some examples might be &lt;strong&gt;headers, containers, menus, inputs, checkboxes&lt;/strong&gt;, etc.&lt;/p&gt;&#xA;&lt;h2 id=&#34;elements&#34;&gt;Elements&lt;/h2&gt;&#xA;&lt;p&gt;A part of a block that has no standalone meaning and is semantically tied to its block. This could be a &lt;strong&gt;menu item or an input placeholder&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;modifiers&#34;&gt;Modifiers&lt;/h2&gt;&#xA;&lt;p&gt;A flag on a block or an element. Used to change appearance or behavior. This might be &lt;strong&gt;disabled, checked, fixed, big&lt;/strong&gt;, etc.&lt;/p&gt;&#xA;&lt;h1 id=&#34;putting-it-together&#34;&gt;Putting it together&lt;/h1&gt;&#xA;&lt;p&gt;A block itself is referenced though its name.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;.button {&#xA;}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;To reference elements inside of the block, you add it to the block element with two underscores (&lt;code&gt;__&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;.button {&#xA;}&#xA;.button__text {&#xA;}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you want to add a modifier to a block or an element, you separate it with two dashes (&lt;code&gt;--&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-css&#34;&gt;.button {&#xA;}&#xA;.button--disabled {&#xA;}&#xA;.button__text--inverted {&#xA;}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h1 id=&#34;benefits-of-bem&#34;&gt;Benefits of BEM&lt;/h1&gt;&#xA;&lt;p&gt;&lt;strong&gt;Modularity&lt;/strong&gt;: Block styles never depend on one another. They can easily be moved to other parts of the app.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Reusability&lt;/strong&gt;: Composing styles in a meaningful way reduces the amount of code duplication.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Structure&lt;/strong&gt;: BEM gives your code a solid structure that is both easy to understand and to expand.&lt;/p&gt;&#xA;&lt;h1 id=&#34;references&#34;&gt;References&lt;/h1&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://getbem.com/&#34;&gt;http://getbem.com/&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/&#34;&gt;https://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;This is post 009 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

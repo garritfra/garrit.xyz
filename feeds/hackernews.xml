@@ -1,67 +1,24 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Fri, 24 Nov 2023 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                A Positive Hacker News RSS Feed
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-24-positive-hackernews
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-24-positive-hackernews?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 24 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>Tech news can often be overwhelmingly negative. Scrolling through <a href="https://news.ycombinator.com">HackerNews</a>, I often feel myself getting angrier at the state of the industry with each headline I read.</p>
-
-<p>I don&#39;t want to give up on the amazing content I&#39;m discovering every day on this platform, so I built an alternative RSS feed for HackerNews. It selectively presents stories that have a positive sentiment, making my news-reading experience more enjoyable and less stressful. Here&#39;s a link to the feed:</p>
-
-<p>https://garritfra.github.io/positive_hackernews/feed.xml</p>
-
-<p>It&#39;s not a pretty link, but who looks at the link of an RSS feed anyway? ;)</p>
-
-<h2>Comparison</h2>
-
-<p>Here&#39;s an example of the HackerNews feed provided by <a href="https://hnrss.github.io/">hnrss.github.io</a>:</p>
-
-<p><img alt="Before" src="/assets/posts/2023-11-24-positive-hackernews/before.png"/></p>
-
-<p>And here&#39;s the filtered, positive-only feed:</p>
-
-<p><img alt="After" src="/assets/posts/2023-11-24-positive-hackernews/after.png"/></p>
-
-<p>I don&#39;t want to urge anyone to stop reading HackerNews, but if you also struggle with seeing the bright side of tech, this could be a nice alternative.</p>
-
-<h2>Contributing</h2>
-
-<p>The source code behind this project can be found on <a href="https://github.com/garritfra/positive_hackernews">GitHub</a>. It&#39;s licensed as <a href="https://github.com/garritfra/positive_hackernews/blob/main/LICENSE">MIT</a>, so feel free to fork and build your own feed. Happy hacking!</p>
-
-<h2>Responses</h2>
-
-<ul><li><a href="https://cosmicqbit.dev/positive-hacker-news-feed/">cosmicqbit.dev</a></li></ul>
-
-<hr/>
-
-<p>This is post 087 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #hackernews</title>
+		<link>https://garrit.xyz/tags/hackernews</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Fri, 24 Nov 2023 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/hackernews.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>A Positive Hacker News RSS Feed</title>
+			<link>https://garrit.xyz/posts/2023-11-24-positive-hackernews?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-24-positive-hackernews</guid>
+			<pubDate>Fri, 24 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>tech</category>
+			<category>positivity</category>
+			<category>hackernews</category>
+			<description>&lt;p&gt;Tech news can often be overwhelmingly negative. Scrolling through &lt;a href=&#34;https://news.ycombinator.com&#34;&gt;HackerNews&lt;/a&gt;, I often feel myself getting angrier at the state of the industry with each headline I read.&lt;/p&gt;&#xA;&lt;p&gt;I don&amp;rsquo;t want to give up on the amazing content I&amp;rsquo;m discovering every day on this platform, so I built an alternative RSS feed for HackerNews. It selectively presents stories that have a positive sentiment, making my news-reading experience more enjoyable and less stressful. Here&amp;rsquo;s a link to the feed:&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://garritfra.github.io/positive_hackernews/feed.xml&#34;&gt;https://garritfra.github.io/positive_hackernews/feed.xml&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;It&amp;rsquo;s not a pretty link, but who looks at the link of an RSS feed anyway? ;)&lt;/p&gt;&#xA;&lt;h2 id=&#34;comparison&#34;&gt;Comparison&lt;/h2&gt;&#xA;&lt;p&gt;Here&amp;rsquo;s an example of the HackerNews feed provided by &lt;a href=&#34;https://hnrss.github.io/&#34;&gt;hnrss.github.io&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2023-11-24-positive-hackernews/before.png&#34; alt=&#34;Before&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;And here&amp;rsquo;s the filtered, positive-only feed:&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;/assets/posts/2023-11-24-positive-hackernews/after.png&#34; alt=&#34;After&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;I don&amp;rsquo;t want to urge anyone to stop reading HackerNews, but if you also struggle with seeing the bright side of tech, this could be a nice alternative.&lt;/p&gt;&#xA;&lt;h2 id=&#34;contributing&#34;&gt;Contributing&lt;/h2&gt;&#xA;&lt;p&gt;The source code behind this project can be found on &lt;a href=&#34;https://github.com/garritfra/positive_hackernews&#34;&gt;GitHub&lt;/a&gt;. It&amp;rsquo;s licensed as &lt;a href=&#34;https://github.com/garritfra/positive_hackernews/blob/main/LICENSE&#34;&gt;MIT&lt;/a&gt;, so feel free to fork and build your own feed. Happy hacking!&lt;/p&gt;&#xA;&lt;h2 id=&#34;responses&#34;&gt;Responses&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://cosmicqbit.dev/positive-hacker-news-feed/&#34;&gt;cosmicqbit.dev&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 087 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

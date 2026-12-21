@@ -1,299 +1,83 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Thu, 18 Jan 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Cost per Request
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 18 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>When monitoring infrastructure, we often use metrics like &quot;Requests per second&quot; or &quot;Time per request&quot;.</p>
-
-<p>Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.</p>
-
-<p>What if we made &quot;Cost per request&quot; a key metric in our observability strategy, alongside &quot;Requests per second&quot;?</p>
-
-<p>If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&#39;re overspending for our infrastructure compared to other companies or products.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Serverless Framework Retrospective
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 28 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>A current project requires the infrastructure to be highly scalable. It&#39;s expected that &gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&#39;t cut it. I decided to go all in on the <a href="https://www.serverless.com/">serverless</a> framework on AWS. Here&#39;s how it went.</p>
-
-<h3>Setup</h3>
-
-<p>Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.</p>
-
-<h3>The rest of the infrastructure</h3>
-
-<p>I decided to define the rest of the infrastructure (VPC, DB, cache, ...) in Terraform. But, since I wasn&#39;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.</p>
-
-<p>I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&#39;s deployed where, which leads to a lot of permission errors.</p>
-
-<p>In retrospect, I should&#39;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&#39;ll probably go that route instead.</p>
-
-<h3>Permissions</h3>
-
-<p>Serverless suggests to use admin permissions for deployments, and I see where they&#39;re coming from. Managing permissions in this framework is an absolute mess. Here&#39;s what the average deployment workflow looks like, if you want to use fine grained permissions:</p>
-
-<ol><li>Wait for CloudFormation to roll back changes (~2 minutes)</li><li>Update IAM role</li><li>Deploy Serverless App</li><li>If there&#39;s an error, go to 1</li></ol>
-
-<p>Thankfully, some people have already gone through the process of figuring this out. <a href="https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions">Here&#39;s</a> a great guide with a starting point of the needed permissions.</p>
-
-<h3>Conclusion</h3>
-
-<p>Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&#39;t &quot;just&quot; a dynamic website. The next time I&#39;m building a serverless application it&#39;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.</p>
-
-<hr/>
-
-<p>This is post 067 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Designing resilient cloud infrastructure
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 30 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>As mentioned in a <a href="/posts/2023-03-16-terraform-project-learnings">previous post</a>, I&#39;m currently finishing up building my first cloud infrastructure on AWS for a client at work. During the development, I learned a lot about designing components to be resilient and scalable. Here are some key takeaways.</p>
-
-<p>One of the most critical components of a resilient infrastructure is redundancy. On AWS, you place your components inside a &quot;region&quot;. This could be <code>eu-central-1</code> (Frankfurt) or <code>us-east-1</code> (North Virgina), etc. To further reduce the risk of an outage, each region is divided into multiple <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html">Availability Zones</a> (AZs). The AZs of a region are usually located some distance apart from each other. In case of a flood, a fire or a bomb detonating near one AZ, the other AZs should in most cases still be intact. You should have at least two, preferably three replicas of each component across multiple availability zones in a region. By having replicas of your components in different availability zones, you reduce the risk of downtime caused by an outage in a single availability zone.</p>
-
-<p>Another way to ensure scalability and resilience for your database is to use <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html">Aurora Serverless v2</a>. This database service is specifically designed for scalable, on-demand, and cost-effective performance. The database scales itself up or down based on the workload, which allows you to automatically and dynamically adjust the database capacity to meet the demand of your application, ensuring that your application is responsive and performs well without the need for manual intervention. Adding Serverless instances to an existing RDS cluster is also a seemless proccess.</p>
-
-<p>In addition to switching to Aurora Serverless v2, using read replicas for cache and database in a separate availability zone can act as a hot standby without extra configuration. Keep in mind that read replicas are only utilized by explicitly using the read-only endpoint of a cluster. But even if you&#39;re only using the &quot;main&quot; cluster endpoint (and therefore just the primary instance), a read replica can promote itself to the primary instance in case of a fail over, which drastically reduces downtime.</p>
-
-<p>When using Amazon Elastic Container Service (ECS), use Fargate as opposed to EC2 instances. Fargate is a serverless compute engine for containers that allows you to run containers without having to manage the underlying infrastructure. It smartly locates instances across availability zones, ensuring that your application is always available.</p>
-
-<p>In conclusion, you should always ensure that there are more than one instance of a component in your infrastructure. There are also services on AWS that abstract away the physical infrastructure (Fargate, S3, Lambda) and use a multi-AZ pattern by default.</p>
-
-<hr/>
-
-<p>This is post 061 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Terraform project learnings
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-16-terraform-project-learnings
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-16-terraform-project-learnings?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 16 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just finished my first ever infrastructure project for a client. My Terraform skills are good enough to be dangerous, but during the development of this project I learned a lot that I would do differently next time.</p>
-
-<h2>Project structure</h2>
-
-<p>Having worked with semi-professional Terraform code before, I applied what I knew to my new project. That was mainly that we have a shared base and an overlay directory for each environment. I went with a single Terraform module for the shared infrastructure, and variables for each environment. Naively, roughly every service had their own file.</p>
-
-<p><code>
-.
-├── modules
-│   └── infrastructure
-│       ├── alb.tf
-│       ├── cache.tf
-│       ├── database.tf
-│       ├── dns.tf
-│       ├── ecr.tf
-│       ├── ecs.tf
-│       ├── iam.tf
-│       ├── logs.tf
-│       ├── main.tf
-│       ├── network.tf
-│       ├── secrets.tf
-│       ├── security.tf
-│       ├── ssl.tf
-│       ├── state.tf
-│       └── variables.tf
-├── production
-│   ├── main.tf
-│   └── secrets.tf
-└── staging
-    ├── main.tf
-    └── secrets.tf
-</code></p>
-
-<p>This works very well, but I already started running into issues extending this setup. For my next project, I would probably find individual components and turn them into smaller reusable submodules. If I were to rewrite the project above, I would probably structure it like this (not a complete project, but I think you get the idea):</p>
-
-<p><code>
-.
-├── modules
-│   └── infrastructure
-│       ├── main.tf
-│       ├── modules
-│       │   ├── database
-│       │   │   ├── iam.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   ├── rds.tf
-│       │   │   └── variables.tf
-│       │   ├── loadbalancer
-│       │   │   ├── alb.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   └── variables.tf
-│       │   ├── network
-│       │   │   ├── dns.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   ├── ssl.tf
-│       │   │   ├── variables.tf
-│       │   │   └── vpc.tf
-│       │   ├── service
-│       │   │   ├── ecr.tf
-│       │   │   ├── ecs.tf
-│       │   │   ├── iam.tf
-│       │   │   ├── logs.tf
-│       │   │   ├── main.tf
-│       │   │   ├── outputs.tf
-│       │   │   └── variables.tf
-│       │   └── state
-│       │       ├── locks.tf
-│       │       ├── main.tf
-│       │       ├── outputs.tf
-│       │       ├── s3.tf
-│       │       └── variables.tf
-│       ├── main.tf
-│       ├── outputs.tf
-│       └── variables.tf
-├── production
-│   ├── main.tf
-│   └── secrets.tf
-└── staging
-    ├── main.tf
-    └── secrets.tf
-</code></p>
-
-<h2>Secrets</h2>
-
-<p>I decided to use <a href="https://github.com/AGWA/git-crypt">git-crypt</a> to manage secrets, but that was only before I learned about <a href="https://github.com/mozilla/sops">SOPS</a>. It&#39;s too late to migrate now, but if I could, I would choose SOPS for secrets any day of the week for upcoming projects. It even has a <a href="https://registry.terraform.io/providers/carlpett/sops/latest/docs">Terraform provider</a>, so there&#39;s no excuse not to use it. ;)</p>
-
-<h2>Conclusion</h2>
-
-<p>Overall I&#39;m pretty happy with how the project turned out, but there are some things that I learned during this project that will pay off later.</p>
-
-<hr/>
-
-<p>This is post 057 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Debugging ECS Tasks
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-10-debugging-ecs-tasks
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-10-debugging-ecs-tasks?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 10 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just had to debug an application on AWS ECS. The whole procedure is documented in more detail in the <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html">documentation</a>, but I think it&#39;s beneficial (both for my future self and hopefully to someone out there) to write down the proccess in my own words.</p>
-
-<p>First of all, you need access to the cluster via the <a href="https://aws.amazon.com/de/cli/">CLI</a>. In addition to the CLI, you need the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">AWS Session Manager plugin for the CLI</a>. If you&#39;re on MacOS, you can install that via <a href="https://formulae.brew.sh/cask/session-manager-plugin">Homebrew</a>:</p>
-
-<p><code>
-brew install --cask session-manager-plugin
-</code></p>
-
-<p>Next, you need to allow the task you want to debug to be able to execute commands. Since I&#39;m using Terraform, this was just a matter of adding the <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_service#enable_execute_command"><code>enable_execute_command</code></a> attribute to the service:</p>
-
-<p><code>tf
-resource &quot;aws_ecs_service&quot; &quot;my_service&quot; {
-  name            = &quot;my-service&quot;
-  cluster         = aws_ecs_cluster.my_cluster.id
-  task_definition = aws_ecs_task_definition.my_task_definition.id
-  desired_count   = var.app_count
-  launch_type     = &quot;FARGATE&quot;
-  enable_execute_command = true # TODO: Disable after debugging
-}
-</code></p>
-
-<p>You may also need specify an execution role in the task definition:</p>
-
-<p><code>tf
-resource &quot;aws_ecs_task_definition&quot; &quot;my_task_definition&quot; {
-  family              = &quot;my-task&quot;
-  task_role_arn       = aws_iam_role.ecs_task_execution_role.arn
-  execution_role_arn  = aws_iam_role.ecs_task_execution_role.arn  # &lt;-- Add this
-}
-</code></p>
-
-<p>Make sure that this role has the correct access rights. There&#39;s a nice <a href="https://aws.amazon.com/de/premiumsupport/knowledge-center/ecs-error-execute-command/">troubleshooting guide</a> going over the required permissions.</p>
-
-<p>If you had to do some modifications, make sure to roll out a new deployment with the fresh settings:</p>
-
-<p><code>
-aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment
-</code></p>
-
-<p>Now, you should be able to issue commands against any running container!</p>
-
-<p><code>
-aws ecs execute-command --cluster westfalen --task &lt;task-id-or-arn&gt; --container my-container --interactive --command=&quot;/bin/sh&quot;
-</code></p>
-
-<p>I hope this helps!</p>
-
-<hr/>
-
-<p>This is post 055 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #aws</title>
+		<link>https://garrit.xyz/tags/aws</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/aws.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Cost per Request</title>
+			<link>https://garrit.xyz/posts/2024-01-18-cost-per-request?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-18-cost-per-request</guid>
+			<pubDate>Thu, 18 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>opinion</category>
+			<category>devops</category>
+			<category>tech</category>
+			<description>&lt;p&gt;When monitoring infrastructure, we often use metrics like &amp;ldquo;Requests per second&amp;rdquo; or &amp;ldquo;Time per request&amp;rdquo;.&lt;/p&gt;&#xA;&lt;p&gt;Contrary to that, when monitoring the cost of our infrastructure, we often only review the cloud bill at the end of the month and tell ourselves that those costs are justified for our product.&lt;/p&gt;&#xA;&lt;p&gt;What if we made &amp;ldquo;Cost per request&amp;rdquo; a key metric in our observability strategy, alongside &amp;ldquo;Requests per second&amp;rdquo;?&lt;/p&gt;&#xA;&lt;p&gt;If we follow that path even further, we could derive a standard for how much a request should cost for x% of uptime, across the entire industry. This way, we should be able to identify how much we&amp;rsquo;re overspending for our infrastructure compared to other companies or products.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Serverless Framework Retrospective</title>
+			<link>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-28-serverless-framework-retrospective</guid>
+			<pubDate>Fri, 28 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>devops</category>
+			<category>serverless</category>
+			<category>tech</category>
+			<description>&lt;p&gt;A current project requires the infrastructure to be highly scalable. It&amp;rsquo;s expected that &amp;gt; 50k Users hit the platform within a five minute period. Regular ECS containers take about one minute to scale up. That just won&amp;rsquo;t cut it. I decided to go all in on the &lt;a href=&#34;https://www.serverless.com/&#34;&gt;serverless&lt;/a&gt; framework on AWS. Here&amp;rsquo;s how it went.&lt;/p&gt;&#xA;&lt;h3 id=&#34;setup&#34;&gt;Setup&lt;/h3&gt;&#xA;&lt;p&gt;Setting up a serverless application was a breeze. You create a config file and use their CLI to deploy the app.&lt;/p&gt;&#xA;&lt;h3 id=&#34;the-rest-of-the-infrastructure&#34;&gt;The rest of the infrastructure&lt;/h3&gt;&#xA;&lt;p&gt;I decided to define the rest of the infrastructure (VPC, DB, cache, &amp;hellip;) in Terraform. But, since I wasn&amp;rsquo;t familiar with how the Serverless Framework worked, I struggled to draw the line between what serverless should handle vs. what the rest of the infrastructure (Terraform) should provide. In a more traditional deployment workflow, you might let the CI deploy a container image to ECR and point the ECS service to that new image.&lt;/p&gt;&#xA;&lt;p&gt;I chose to let Serverless deploy the entire app through CI and build the rest of the infrastructure around it. The problem with this approach is that we lose fine-grained control over what&amp;rsquo;s deployed where, which leads to a lot of permission errors.&lt;/p&gt;&#xA;&lt;p&gt;In retrospect, I should&amp;rsquo;ve probably chosen the location of the S3 archive as the deployment target for the CI, and then point the lambda function to the location of the new artifact. This defeats the purpose of the framework, but it gives you a lot more control over your infrastructure. Once the next project comes along, I&amp;rsquo;ll probably go that route instead.&lt;/p&gt;&#xA;&lt;h3 id=&#34;permissions&#34;&gt;Permissions&lt;/h3&gt;&#xA;&lt;p&gt;Serverless suggests to use admin permissions for deployments, and I see where they&amp;rsquo;re coming from. Managing permissions in this framework is an absolute mess. Here&amp;rsquo;s what the average deployment workflow looks like, if you want to use fine grained permissions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Wait for CloudFormation to roll back changes (~2 minutes)&lt;/li&gt;&#xA;&lt;li&gt;Update IAM role&lt;/li&gt;&#xA;&lt;li&gt;Deploy Serverless App&lt;/li&gt;&#xA;&lt;li&gt;If there&amp;rsquo;s an error, go to 1&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Thankfully, some people have already gone through the process of figuring this out. &lt;a href=&#34;https://serverlessfirst.com/create-iam-deployer-roles-serverless-app/#determining-deploy-time-permissions&#34;&gt;Here&amp;rsquo;s&lt;/a&gt; a great guide with a starting point of the needed permissions.&lt;/p&gt;&#xA;&lt;h3 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h3&gt;&#xA;&lt;p&gt;Using the serverless framework is a solid choice if you just want to throw an app out there. Unfortunately the app I was deploying isn&amp;rsquo;t &amp;ldquo;just&amp;rdquo; a dynamic website. The next time I&amp;rsquo;m building a serverless application it&amp;rsquo;s probably not going to be with the Serverless Framework, though I learned a lot about serverless applications in general.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 067 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Designing resilient cloud infrastructure</title>
+			<link>https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-30-designing-resilient-cloud-infrastructure</guid>
+			<pubDate>Thu, 30 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>learnings</category>
+			<category>tech</category>
+			<description>&lt;p&gt;As mentioned in a &lt;a href=&#34;/posts/2023-03-16-terraform-project-learnings&#34;&gt;previous post&lt;/a&gt;, I&amp;rsquo;m currently finishing up building my first cloud infrastructure on AWS for a client at work. During the development, I learned a lot about designing components to be resilient and scalable. Here are some key takeaways.&lt;/p&gt;&#xA;&lt;p&gt;One of the most critical components of a resilient infrastructure is redundancy. On AWS, you place your components inside a &amp;ldquo;region&amp;rdquo;. This could be &lt;code&gt;eu-central-1&lt;/code&gt; (Frankfurt) or &lt;code&gt;us-east-1&lt;/code&gt; (North Virgina), etc. To further reduce the risk of an outage, each region is divided into multiple &lt;a href=&#34;https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html&#34;&gt;Availability Zones&lt;/a&gt; (AZs). The AZs of a region are usually located some distance apart from each other. In case of a flood, a fire or a bomb detonating near one AZ, the other AZs should in most cases still be intact. You should have at least two, preferably three replicas of each component across multiple availability zones in a region. By having replicas of your components in different availability zones, you reduce the risk of downtime caused by an outage in a single availability zone.&lt;/p&gt;&#xA;&lt;p&gt;Another way to ensure scalability and resilience for your database is to use &lt;a href=&#34;https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html&#34;&gt;Aurora Serverless v2&lt;/a&gt;. This database service is specifically designed for scalable, on-demand, and cost-effective performance. The database scales itself up or down based on the workload, which allows you to automatically and dynamically adjust the database capacity to meet the demand of your application, ensuring that your application is responsive and performs well without the need for manual intervention. Adding Serverless instances to an existing RDS cluster is also a seemless proccess.&lt;/p&gt;&#xA;&lt;p&gt;In addition to switching to Aurora Serverless v2, using read replicas for cache and database in a separate availability zone can act as a hot standby without extra configuration. Keep in mind that read replicas are only utilized by explicitly using the read-only endpoint of a cluster. But even if you&amp;rsquo;re only using the &amp;ldquo;main&amp;rdquo; cluster endpoint (and therefore just the primary instance), a read replica can promote itself to the primary instance in case of a fail over, which drastically reduces downtime.&lt;/p&gt;&#xA;&lt;p&gt;When using Amazon Elastic Container Service (ECS), use Fargate as opposed to EC2 instances. Fargate is a serverless compute engine for containers that allows you to run containers without having to manage the underlying infrastructure. It smartly locates instances across availability zones, ensuring that your application is always available.&lt;/p&gt;&#xA;&lt;p&gt;In conclusion, you should always ensure that there are more than one instance of a component in your infrastructure. There are also services on AWS that abstract away the physical infrastructure (Fargate, S3, Lambda) and use a multi-AZ pattern by default.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 061 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Terraform project learnings</title>
+			<link>https://garrit.xyz/posts/2023-03-16-terraform-project-learnings?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-16-terraform-project-learnings</guid>
+			<pubDate>Thu, 16 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>learnings</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just finished my first ever infrastructure project for a client. My Terraform skills are good enough to be dangerous, but during the development of this project I learned a lot that I would do differently next time.&lt;/p&gt;&#xA;&lt;h2 id=&#34;project-structure&#34;&gt;Project structure&lt;/h2&gt;&#xA;&lt;p&gt;Having worked with semi-professional Terraform code before, I applied what I knew to my new project. That was mainly that we have a shared base and an overlay directory for each environment. I went with a single Terraform module for the shared infrastructure, and variables for each environment. Naively, roughly every service had their own file.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;.&#xD;&#xA;├── modules&#xD;&#xA;│   └── infrastructure&#xD;&#xA;│       ├── alb.tf&#xD;&#xA;│       ├── cache.tf&#xD;&#xA;│       ├── database.tf&#xD;&#xA;│       ├── dns.tf&#xD;&#xA;│       ├── ecr.tf&#xD;&#xA;│       ├── ecs.tf&#xD;&#xA;│       ├── iam.tf&#xD;&#xA;│       ├── logs.tf&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── network.tf&#xD;&#xA;│       ├── secrets.tf&#xD;&#xA;│       ├── security.tf&#xD;&#xA;│       ├── ssl.tf&#xD;&#xA;│       ├── state.tf&#xD;&#xA;│       └── variables.tf&#xD;&#xA;├── production&#xD;&#xA;│   ├── main.tf&#xD;&#xA;│   └── secrets.tf&#xD;&#xA;└── staging&#xD;&#xA;    ├── main.tf&#xD;&#xA;    └── secrets.tf&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This works very well, but I already started running into issues extending this setup. For my next project, I would probably find individual components and turn them into smaller reusable submodules. If I were to rewrite the project above, I would probably structure it like this (not a complete project, but I think you get the idea):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;.&#xD;&#xA;├── modules&#xD;&#xA;│   └── infrastructure&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── modules&#xD;&#xA;│       │   ├── database&#xD;&#xA;│       │   │   ├── iam.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   ├── rds.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   ├── loadbalancer&#xD;&#xA;│       │   │   ├── alb.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   ├── network&#xD;&#xA;│       │   │   ├── dns.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   ├── ssl.tf&#xD;&#xA;│       │   │   ├── variables.tf&#xD;&#xA;│       │   │   └── vpc.tf&#xD;&#xA;│       │   ├── service&#xD;&#xA;│       │   │   ├── ecr.tf&#xD;&#xA;│       │   │   ├── ecs.tf&#xD;&#xA;│       │   │   ├── iam.tf&#xD;&#xA;│       │   │   ├── logs.tf&#xD;&#xA;│       │   │   ├── main.tf&#xD;&#xA;│       │   │   ├── outputs.tf&#xD;&#xA;│       │   │   └── variables.tf&#xD;&#xA;│       │   └── state&#xD;&#xA;│       │       ├── locks.tf&#xD;&#xA;│       │       ├── main.tf&#xD;&#xA;│       │       ├── outputs.tf&#xD;&#xA;│       │       ├── s3.tf&#xD;&#xA;│       │       └── variables.tf&#xD;&#xA;│       ├── main.tf&#xD;&#xA;│       ├── outputs.tf&#xD;&#xA;│       └── variables.tf&#xD;&#xA;├── production&#xD;&#xA;│   ├── main.tf&#xD;&#xA;│   └── secrets.tf&#xD;&#xA;└── staging&#xD;&#xA;    ├── main.tf&#xD;&#xA;    └── secrets.tf&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h2 id=&#34;secrets&#34;&gt;Secrets&lt;/h2&gt;&#xA;&lt;p&gt;I decided to use &lt;a href=&#34;https://github.com/AGWA/git-crypt&#34;&gt;git-crypt&lt;/a&gt; to manage secrets, but that was only before I learned about &lt;a href=&#34;https://github.com/mozilla/sops&#34;&gt;SOPS&lt;/a&gt;. It&amp;rsquo;s too late to migrate now, but if I could, I would choose SOPS for secrets any day of the week for upcoming projects. It even has a &lt;a href=&#34;https://registry.terraform.io/providers/carlpett/sops/latest/docs&#34;&gt;Terraform provider&lt;/a&gt;, so there&amp;rsquo;s no excuse not to use it. ;)&lt;/p&gt;&#xA;&lt;h2 id=&#34;conclusion&#34;&gt;Conclusion&lt;/h2&gt;&#xA;&lt;p&gt;Overall I&amp;rsquo;m pretty happy with how the project turned out, but there are some things that I learned during this project that will pay off later.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 057 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Debugging ECS Tasks</title>
+			<link>https://garrit.xyz/posts/2023-03-10-debugging-ecs-tasks?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-10-debugging-ecs-tasks</guid>
+			<pubDate>Fri, 10 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>infrastructure</category>
+			<category>aws</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>terraform</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just had to debug an application on AWS ECS. The whole procedure is documented in more detail in the &lt;a href=&#34;https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html&#34;&gt;documentation&lt;/a&gt;, but I think it&amp;rsquo;s beneficial (both for my future self and hopefully to someone out there) to write down the proccess in my own words.&lt;/p&gt;&#xA;&lt;p&gt;First of all, you need access to the cluster via the &lt;a href=&#34;https://aws.amazon.com/de/cli/&#34;&gt;CLI&lt;/a&gt;. In addition to the CLI, you need the &lt;a href=&#34;https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html&#34;&gt;AWS Session Manager plugin for the CLI&lt;/a&gt;. If you&amp;rsquo;re on MacOS, you can install that via &lt;a href=&#34;https://formulae.brew.sh/cask/session-manager-plugin&#34;&gt;Homebrew&lt;/a&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;brew install --cask session-manager-plugin&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Next, you need to allow the task you want to debug to be able to execute commands. Since I&amp;rsquo;m using Terraform, this was just a matter of adding the &lt;a href=&#34;https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_service#enable_execute_command&#34;&gt;&lt;code&gt;enable_execute_command&lt;/code&gt;&lt;/a&gt; attribute to the service:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-tf&#34;&gt;resource &amp;quot;aws_ecs_service&amp;quot; &amp;quot;my_service&amp;quot; {&#xD;&#xA;  name            = &amp;quot;my-service&amp;quot;&#xD;&#xA;  cluster         = aws_ecs_cluster.my_cluster.id&#xD;&#xA;  task_definition = aws_ecs_task_definition.my_task_definition.id&#xD;&#xA;  desired_count   = var.app_count&#xD;&#xA;  launch_type     = &amp;quot;FARGATE&amp;quot;&#xD;&#xA;  enable_execute_command = true # TODO: Disable after debugging&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You may also need specify an execution role in the task definition:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-tf&#34;&gt;resource &amp;quot;aws_ecs_task_definition&amp;quot; &amp;quot;my_task_definition&amp;quot; {&#xD;&#xA;  family              = &amp;quot;my-task&amp;quot;&#xD;&#xA;  task_role_arn       = aws_iam_role.ecs_task_execution_role.arn&#xD;&#xA;  execution_role_arn  = aws_iam_role.ecs_task_execution_role.arn  # &amp;lt;-- Add this&#xD;&#xA;}&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Make sure that this role has the correct access rights. There&amp;rsquo;s a nice &lt;a href=&#34;https://aws.amazon.com/de/premiumsupport/knowledge-center/ecs-error-execute-command/&#34;&gt;troubleshooting guide&lt;/a&gt; going over the required permissions.&lt;/p&gt;&#xA;&lt;p&gt;If you had to do some modifications, make sure to roll out a new deployment with the fresh settings:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Now, you should be able to issue commands against any running container!&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;aws ecs execute-command --cluster westfalen --task &amp;lt;task-id-or-arn&amp;gt; --container my-container --interactive --command=&amp;quot;/bin/sh&amp;quot;&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;I hope this helps!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 055 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

@@ -1,225 +1,52 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Fri, 29 May 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Fixing corrupted Home Assistant energy statistics
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 29 May 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p><strong>TL;DR:</strong> My meter dropped offline for ~13 days. Home Assistant&#39;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a <em>view</em>. The truth is in the <code>statistics</code> table. You fix it with one <code>SELECT</code> to find the damage and one <code>UPDATE</code> to undo it.</p></blockquote>
-
-<p>For a while now, my <a href="https://www.home-assistant.io/docs/energy/">energy dashboard in Home Assistant</a> reports that my house had produced <strong>negative 4,500 kWh</strong> in April. It was finally time to fix that.</p>
-
-<p>&lt;img width=&quot;1080&quot; height=&quot;1527&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&quot; /&gt;</p>
-
-<p>Each sensor stores two values per hour in the <code>statistics</code> table. <code>state</code> is the raw meter reading. <code>sum</code> is HA&#39;s cumulative total, computed from the deltas between readings. When a <code>total_increasing</code> sensor blinks out and back, <code>sum</code> gets corrupted — but <code>state</code> is almost always still fine. So you trust <code>state</code> and rebuild <code>sum</code> to match.</p>
-
-<p>Stop HA and back up the DB first — you&#39;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.</p>
-
-<h3>1. Find it</h3>
-
-<p>Get the <code>metadata_id</code>, then dump the rows around the glitch. Select <code>start_ts</code> too — those raw unix timestamps are what you&#39;ll paste into the fix:</p>
-
-<p><code></code>`sql
-SELECT id, statistic<em>id FROM statistics</em>meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;
--- -&gt; 142</p>
-
-<p>SELECT id, start<em>ts, datetime(start</em>ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum
-FROM statistics
-WHERE metadata<em>id = 142
-  AND start</em>ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)
-ORDER BY start_ts;
-<code></code>`</p>
-
-<p>You&#39;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.</p>
-
-<h3>Fix A — phantom spike (<code>state</code> flat, <code>sum</code> jumps)</h3>
-
-<p>The output:</p>
-
-<p><code>
-id        start_ts     t                     state     sum
-...
-2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &lt;- last sane row
-2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &lt;- sum leapt, state didn&#39;t
-</code></p>
-
-<p><code>state</code> is identical across both rows, so no energy was actually produced. The damage is the jump in <code>sum</code>:</p>
-
-<p><code>
-phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)
-from id = 2643402                          (first row carrying it)
-</code></p>
-
-<p><code>sum</code> is cumulative, so that 862.271 rides along in <em>every</em> later row too. Subtract it once, from the bad row onward:</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum - 862.271
-WHERE metadata_id = 142 AND id &gt;= 2643402;
-</code></p>
-
-<h3>Fix B — gap + reset (<code>state</code> advanced, <code>sum</code> restarted at 0)</h3>
-
-<p>Same <code>SELECT</code>, different sensor (155, the grid meter), around the outage:</p>
-
-<p><code>
-start_ts     t                     state      sum
-1775044800   2026-04-01 14:00:00   4922.912   4792.995   &lt;- last reading before the gap
-1776171600   2026-04-14 15:00:00   5127.167   0.382      &lt;- meter&#39;s back, sum reset to ~0
-</code></p>
-
-<p>Two things broke: <code>sum</code> fell off a cliff to 0.382, and the 13 days between are simply missing. But <code>state</code> kept counting through the outage, so it tells you the truth. Derive everything from those two rows:</p>
-
-<p><code>
-real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255
-where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250
-offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868
-</code></p>
-
-<p>Step one, lift every post-reset row back onto the real baseline (using the gap&#39;s <em>end</em> timestamp, <code>1776171600</code>):</p>
-
-<p><code>sql
-UPDATE statistics SET sum = sum + 4996.868
-WHERE metadata_id = 155 AND start_ts &gt;= 1776171600;
-</code></p>
-
-<p>Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (<code>t0=1775044800</code>, <code>s0=4792.995</code>) and the now-corrected end (<code>t1=1776171600</code>, <code>s1=4997.250</code>) — and fills an hourly row for each step between:</p>
-
-<p><code>sql
-WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),
-hours(ts) AS (SELECT t0+3600 FROM v
-  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &lt; v.t1)
-INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)
-SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)
-FROM hours h, v;
-</code></p>
-
-<p>Restart, re-run the <code>SELECT</code>, confirm the line is boring again.</p>
-
-<p>&lt;img width=&quot;3422&quot; height=&quot;1786&quot; alt=&quot;Image&quot; src=&quot;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&quot; /&gt;</p>
-
-<h3>UPDATE, some hours later</h3>
-
-<p>I told you it was one <code>UPDATE</code>. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.</p>
-
-<p>Nothing new had broken. My own fix had bounced back.</p>
-
-<p>Here&#39;s what I&#39;d missed. <code>statistics</code> isn&#39;t the only table. There&#39;s a second one — <code>statistics_short_term</code>, five-minute rows that HA rolls up into the hourly <code>statistics</code> table once an hour. And it still held the <em>old</em>, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&#39;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.</p>
-
-<p>Worse: HA was <em>running</em> the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in <code>vim</code> while another process truncates it. Whoever writes last wins, and it isn&#39;t you.</p>
-
-<p>So the boring line I buried up top — <em>stop HA first</em> — turned out to be the whole game. Not a footnote. The rule.</p>
-
-<p>Stop the core properly. On HAOS that&#39;s <code>ha core stop</code> — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix <em>both</em> tables:</p>
-
-<p><code>sql
-UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &gt;= 2643402;
-UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;
-</code></p>
-
-<p>Before you start HA back up, check the seam: the highest <code>sum</code> in short-term should land right where your latest <code>statistics</code> row sits, with no cliff between them.</p>
-
-<p><code>sql
-SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;
-</code></p>
-
-<p>One nuance that explains why the first pass <em>looked</em> fine: short-term only keeps the recent stuff, ~10 days. If the hour you&#39;re editing is older than that, it&#39;s already purged and <code>statistics</code> is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&#39;t — and that&#39;s exactly what came back to bite me.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Custom Entities in Home Assistant
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 11 Dec 2025 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid <a href="https://www.home-assistant.io/">Home Assistant</a> user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple <a href="https://n8n.io/">n8n</a> workflow that scrapes the data off the gym&#39;s site and dumps it into a custom entity.</p>
-
-<p>Because creating a custom entity was not quite so straight forward as I&#39;d hoped, I wanted to share how I did it.</p>
-
-<p>I ended up using the <code>input_number</code> integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:</p>
-
-<p><code></code>`yaml</p>
-
-<h1>configuration.yaml</h1>
-
-<p>input<em>number:
-  easyfitness</em>auslastung:
-    name: EasyFitness Auslastung
-    initial: 0
-    min: 0
-    max: 100
-    step: 1
-<code></code>`</p>
-
-<p>After reloading the configuration, the entity was ready to be written to.</p>
-
-<p>As mentioned, I&#39;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their <a href="https://n8n.io/integrations/home-assistant/">Home Assistant Integration</a>, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Migrating Homeassistant from SD to SSD
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd?utm_source=rss
-            </link>
-            <pubDate>
-                Thu, 27 Apr 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I finally got frustrated with the performance of my Raspberry Pi 4 running Homeassistant on a SD card, so I went ahead and got an SSD.</p>
-
-<p>The migration was <strong>very</strong> easy:</p>
-
-<ol><li>Create and download a full backup through the UI</li><li>Flash Homeassistant onto the SSD</li><li>Remove the SD card and plug the SSD into a USB 3.0 port of the Pi</li><li>Boot</li><li>Go through the onboarding procedure</li><li>Restore Backup</li><li>Profit</li></ol>
-
-<p>It worked like a charm! The speed has improved A LOT, and everything was set up as it should be. </p>
-
-<p>...Until we turned on the lights in the livingroom. My ZigBee-dongle, plugged into another USB port, wasn&#39;t able to communicate with the devices on the network.</p>
-
-<p>After some digging around, I came across several threads stating that an SSD over USB 3.0 apparently creates a lot of interference to surrounding hardware, including my ZigBee dongle. The fix was simple: either get an extension port for the dongle, or plug the SSD into a USB 2.0 port of the Pi. Since I didn&#39;t have an extension cord to get the dongle far away enough from the SSD, I went with the latter option for now. And that fixed it! The performance was much worse, but still better than the SD I used before. My next step will be to grab an extension cord from my parents. I&#39;m sure they won&#39;t mind.</p>
-
-<p>I hope this helps!</p>
-
-<hr/>
-
-<p>This is post 066 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #homeassistant</title>
+		<link>https://garrit.xyz/tags/homeassistant</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Fri, 29 May 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/homeassistant.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Fixing corrupted Home Assistant energy statistics</title>
+			<link>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics</guid>
+			<pubDate>Fri, 29 May 2026 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>sqlite</category>
+			<category>programming</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;strong&gt;TL;DR:&lt;/strong&gt; My meter dropped offline for ~13 days. Home Assistant&amp;rsquo;s long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a &lt;em&gt;view&lt;/em&gt;. The truth is in the &lt;code&gt;statistics&lt;/code&gt; table. You fix it with one &lt;code&gt;SELECT&lt;/code&gt; to find the damage and one &lt;code&gt;UPDATE&lt;/code&gt; to undo it.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;For a while now, my &lt;a href=&#34;https://www.home-assistant.io/docs/energy/&#34;&gt;energy dashboard in Home Assistant&lt;/a&gt; reports that my house had produced &lt;strong&gt;negative 4,500 kWh&lt;/strong&gt; in April. It was finally time to fix that.&lt;/p&gt;&#xA;&lt;img width=&#34;1080&#34; height=&#34;1527&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/01335840-93b5-4d80-ae45-1bb972650269&#34; /&gt;&#xA;&lt;p&gt;Each sensor stores two values per hour in the &lt;code&gt;statistics&lt;/code&gt; table. &lt;code&gt;state&lt;/code&gt; is the raw meter reading. &lt;code&gt;sum&lt;/code&gt; is HA&amp;rsquo;s cumulative total, computed from the deltas between readings. When a &lt;code&gt;total_increasing&lt;/code&gt; sensor blinks out and back, &lt;code&gt;sum&lt;/code&gt; gets corrupted — but &lt;code&gt;state&lt;/code&gt; is almost always still fine. So you trust &lt;code&gt;state&lt;/code&gt; and rebuild &lt;code&gt;sum&lt;/code&gt; to match.&lt;/p&gt;&#xA;&lt;p&gt;Stop HA and back up the DB first — you&amp;rsquo;re editing prod. Then: find the broken row, read its numbers, plug them into the fix.&lt;/p&gt;&#xA;&lt;h3 id=&#34;1-find-it&#34;&gt;1. Find it&lt;/h3&gt;&#xA;&lt;p&gt;Get the &lt;code&gt;metadata_id&lt;/code&gt;, then dump the rows around the glitch. Select &lt;code&gt;start_ts&lt;/code&gt; too — those raw unix timestamps are what you&amp;rsquo;ll paste into the fix:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT id, statistic_id FROM statistics_meta WHERE statistic_id LIKE &#39;%balkonkraftwerk%&#39;;&#xA;-- -&amp;gt; 142&#xA;&#xA;SELECT id, start_ts, datetime(start_ts,&#39;unixepoch&#39;,&#39;localtime&#39;) AS t, state, sum&#xA;FROM statistics&#xA;WHERE metadata_id = 142&#xA;  AND start_ts BETWEEN strftime(&#39;%s&#39;,&#39;2026-05-04&#39;) AND strftime(&#39;%s&#39;,&#39;2026-05-05&#39;)&#xA;ORDER BY start_ts;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You&amp;rsquo;re hunting for the row where the story breaks. There are two shapes it takes, and they want different fixes.&lt;/p&gt;&#xA;&lt;h3 id=&#34;fix-a--phantom-spike-state-flat-sum-jumps&#34;&gt;Fix A — phantom spike (&lt;code&gt;state&lt;/code&gt; flat, &lt;code&gt;sum&lt;/code&gt; jumps)&lt;/h3&gt;&#xA;&lt;p&gt;The output:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;id        start_ts     t                     state     sum&#xA;...&#xA;2643324   1777917600   2026-05-04 20:00:00   862.271   1031.552   &amp;lt;- last sane row&#xA;2643402   1777921200   2026-05-04 21:00:00   862.271   1893.823   &amp;lt;- sum leapt, state didn&#39;t&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;state&lt;/code&gt; is identical across both rows, so no energy was actually produced. The damage is the jump in &lt;code&gt;sum&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;phantom = 1893.823 - 1031.552 = 862.271   (the bad delta)&#xA;from id = 2643402                          (first row carrying it)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;&lt;code&gt;sum&lt;/code&gt; is cumulative, so that 862.271 rides along in &lt;em&gt;every&lt;/em&gt; later row too. Subtract it once, from the bad row onward:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum - 862.271&#xA;WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;h3 id=&#34;fix-b--gap--reset-state-advanced-sum-restarted-at-0&#34;&gt;Fix B — gap + reset (&lt;code&gt;state&lt;/code&gt; advanced, &lt;code&gt;sum&lt;/code&gt; restarted at 0)&lt;/h3&gt;&#xA;&lt;p&gt;Same &lt;code&gt;SELECT&lt;/code&gt;, different sensor (155, the grid meter), around the outage:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;start_ts     t                     state      sum&#xA;1775044800   2026-04-01 14:00:00   4922.912   4792.995   &amp;lt;- last reading before the gap&#xA;1776171600   2026-04-14 15:00:00   5127.167   0.382      &amp;lt;- meter&#39;s back, sum reset to ~0&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Two things broke: &lt;code&gt;sum&lt;/code&gt; fell off a cliff to 0.382, and the 13 days between are simply missing. But &lt;code&gt;state&lt;/code&gt; kept counting through the outage, so it tells you the truth. Derive everything from those two rows:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;real consumption during gap = state_after - state_before = 5127.167 - 4922.912 = 204.255&#xA;where sum SHOULD be at 14.04 = sum_before + that      = 4792.995 + 204.255 = 4997.250&#xA;offset to re-base later rows  = should_be - actual     = 4997.250 - 0.382  = 4996.868&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step one, lift every post-reset row back onto the real baseline (using the gap&amp;rsquo;s &lt;em&gt;end&lt;/em&gt; timestamp, &lt;code&gt;1776171600&lt;/code&gt;):&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics SET sum = sum + 4996.868&#xA;WHERE metadata_id = 155 AND start_ts &amp;gt;= 1776171600;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Step two, draw a straight line across the empty gap. The CTE just holds the two endpoints — start (&lt;code&gt;t0=1775044800&lt;/code&gt;, &lt;code&gt;s0=4792.995&lt;/code&gt;) and the now-corrected end (&lt;code&gt;t1=1776171600&lt;/code&gt;, &lt;code&gt;s1=4997.250&lt;/code&gt;) — and fills an hourly row for each step between:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;WITH RECURSIVE v(t0,t1,s0,s1) AS (SELECT 1775044800,1776171600,4792.995,4997.250),&#xA;hours(ts) AS (SELECT t0+3600 FROM v&#xA;  UNION ALL SELECT ts+3600 FROM hours,v WHERE ts+3600 &amp;lt; v.t1)&#xA;INSERT INTO statistics (metadata_id, created_ts, start_ts, sum)&#xA;SELECT 155, h.ts, h.ts, v.s0 + (v.s1-v.s0)*(h.ts-v.t0)*1.0/(v.t1-v.t0)&#xA;FROM hours h, v;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Restart, re-run the &lt;code&gt;SELECT&lt;/code&gt;, confirm the line is boring again.&lt;/p&gt;&#xA;&lt;img width=&#34;3422&#34; height=&#34;1786&#34; alt=&#34;Image&#34; src=&#34;https://github.com/user-attachments/assets/12775462-3ed8-4399-885c-f26e6ea24af8&#34; /&gt;&#xA;&lt;h3 id=&#34;update-some-hours-later&#34;&gt;UPDATE, some hours later&lt;/h3&gt;&#xA;&lt;p&gt;I told you it was one &lt;code&gt;UPDATE&lt;/code&gt;. I was wrong, and the next morning the dashboard told me so. The -4,500 bar was back. The 862 kWh spike was back. Same size, new date: today.&lt;/p&gt;&#xA;&lt;p&gt;Nothing new had broken. My own fix had bounced back.&lt;/p&gt;&#xA;&lt;p&gt;Here&amp;rsquo;s what I&amp;rsquo;d missed. &lt;code&gt;statistics&lt;/code&gt; isn&amp;rsquo;t the only table. There&amp;rsquo;s a second one — &lt;code&gt;statistics_short_term&lt;/code&gt;, five-minute rows that HA rolls up into the hourly &lt;code&gt;statistics&lt;/code&gt; table once an hour. And it still held the &lt;em&gt;old&lt;/em&gt;, pre-fix cumulative sums. So every hour, HA dutifully re-aggregated the garbage and clobbered my correction, dumping the difference straight into the current hour. I wasn&amp;rsquo;t fixing the data. I was fixing a cache while the source of truth quietly overwrote me.&lt;/p&gt;&#xA;&lt;p&gt;Worse: HA was &lt;em&gt;running&lt;/em&gt; the whole time. The recorder keeps short-term state in memory and flushes it on shutdown — so even my careful edits got stomped the moment it wrote back. Editing a database underneath a live application is like editing a file in &lt;code&gt;vim&lt;/code&gt; while another process truncates it. Whoever writes last wins, and it isn&amp;rsquo;t you.&lt;/p&gt;&#xA;&lt;p&gt;So the boring line I buried up top — &lt;em&gt;stop HA first&lt;/em&gt; — turned out to be the whole game. Not a footnote. The rule.&lt;/p&gt;&#xA;&lt;p&gt;Stop the core properly. On HAOS that&amp;rsquo;s &lt;code&gt;ha core stop&lt;/code&gt; — and do it over real SSH, not the browser terminal, which is served through the frontend, dies with it, and locks you out. (Ask me how I know.) Then fix &lt;em&gt;both&lt;/em&gt; tables:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;UPDATE statistics            SET sum = sum - 862.271 WHERE metadata_id = 142 AND id &amp;gt;= 2643402;&#xA;UPDATE statistics_short_term SET sum = sum - 862.271 WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Before you start HA back up, check the seam: the highest &lt;code&gt;sum&lt;/code&gt; in short-term should land right where your latest &lt;code&gt;statistics&lt;/code&gt; row sits, with no cliff between them.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-sql&#34;&gt;SELECT MIN(sum), MAX(sum) FROM statistics_short_term WHERE metadata_id = 142;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;One nuance that explains why the first pass &lt;em&gt;looked&lt;/em&gt; fine: short-term only keeps the recent stuff, ~10 days. If the hour you&amp;rsquo;re editing is older than that, it&amp;rsquo;s already purged and &lt;code&gt;statistics&lt;/code&gt; is all you need. My April gap was ancient enough to ignore it. The recent spikes weren&amp;rsquo;t — and that&amp;rsquo;s exactly what came back to bite me.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Custom Entities in Home Assistant</title>
+			<link>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2025-12-11-custom-entities-in-home-assistant</guid>
+			<pubDate>Thu, 11 Dec 2025 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<category>programming</category>
+			<description>&lt;p&gt;My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid &lt;a href=&#34;https://www.home-assistant.io/&#34;&gt;Home Assistant&lt;/a&gt; user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple &lt;a href=&#34;https://n8n.io/&#34;&gt;n8n&lt;/a&gt; workflow that scrapes the data off the gym&amp;rsquo;s site and dumps it into a custom entity.&lt;/p&gt;&#xA;&lt;p&gt;Because creating a custom entity was not quite so straight forward as I&amp;rsquo;d hoped, I wanted to share how I did it.&lt;/p&gt;&#xA;&lt;p&gt;I ended up using the &lt;code&gt;input_number&lt;/code&gt; integration (which seems to come with Home Assistant) and defined an entity that I could reference through the API:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-yaml&#34;&gt;# configuration.yaml&#xA;input_number:&#xA;  easyfitness_auslastung:&#xA;    name: EasyFitness Auslastung&#xA;    initial: 0&#xA;    min: 0&#xA;    max: 100&#xA;    step: 1&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;After reloading the configuration, the entity was ready to be written to.&lt;/p&gt;&#xA;&lt;p&gt;As mentioned, I&amp;rsquo;m using a self-hosted instance of n8n on a Raspberry Pi to automate this. Using their &lt;a href=&#34;https://n8n.io/integrations/home-assistant/&#34;&gt;Home Assistant Integration&lt;/a&gt;, you can simply address the new entity and update its state. And just like that, I was able to add a new Gauge to my dashboard!&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Migrating Homeassistant from SD to SSD</title>
+			<link>https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-04-27-migrating-homeassistant-from-sd-to-ssd</guid>
+			<pubDate>Thu, 27 Apr 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>guide</category>
+			<category>note</category>
+			<category>homeassistant</category>
+			<category>homelab</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I finally got frustrated with the performance of my Raspberry Pi 4 running Homeassistant on a SD card, so I went ahead and got an SSD.&lt;/p&gt;&#xA;&lt;p&gt;The migration was &lt;strong&gt;very&lt;/strong&gt; easy:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Create and download a full backup through the UI&lt;/li&gt;&#xA;&lt;li&gt;Flash Homeassistant onto the SSD&lt;/li&gt;&#xA;&lt;li&gt;Remove the SD card and plug the SSD into a USB 3.0 port of the Pi&lt;/li&gt;&#xA;&lt;li&gt;Boot&lt;/li&gt;&#xA;&lt;li&gt;Go through the onboarding procedure&lt;/li&gt;&#xA;&lt;li&gt;Restore Backup&lt;/li&gt;&#xA;&lt;li&gt;Profit&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;It worked like a charm! The speed has improved A LOT, and everything was set up as it should be.&lt;/p&gt;&#xA;&lt;p&gt;&amp;hellip;Until we turned on the lights in the livingroom. My ZigBee-dongle, plugged into another USB port, wasn&amp;rsquo;t able to communicate with the devices on the network.&lt;/p&gt;&#xA;&lt;p&gt;After some digging around, I came across several threads stating that an SSD over USB 3.0 apparently creates a lot of interference to surrounding hardware, including my ZigBee dongle. The fix was simple: either get an extension port for the dongle, or plug the SSD into a USB 2.0 port of the Pi. Since I didn&amp;rsquo;t have an extension cord to get the dongle far away enough from the SSD, I went with the latter option for now. And that fixed it! The performance was much worse, but still better than the SD I used before. My next step will be to grab an extension cord from my parents. I&amp;rsquo;m sure they won&amp;rsquo;t mind.&lt;/p&gt;&#xA;&lt;p&gt;I hope this helps!&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 066 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

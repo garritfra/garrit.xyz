@@ -1,175 +1,72 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" data-next-head=""/><meta charSet="utf-8" data-next-head=""/><title data-next-head="">OpenSSF Best Practices | Garrit&#x27;s Notes</title><meta name="Description" content="Generalist software developer writing about scalable infrastructure, fullstack development and DevOps practices." data-next-head=""/><link rel="icon" type="image/svg+xml" href="/favicon.svg" data-next-head=""/><link rel="manifest" href="/site.webmanifest" data-next-head=""/><link rel="webmention" href="https://webmention.io/garrit.xyz/webmention" data-next-head=""/><link rel="pingback" href="https://webmention.io/garrit.xyz/xmlrpc" data-next-head=""/><script defer="" data-domain="garrit.xyz" src="https://analytics.slashdev.space/js/plausible.js" data-next-head=""></script><link rel="preload" href="/_next/static/chunks/3s7-7_jb3u5fv.css" as="style"/><link rel="stylesheet" href="/_next/static/chunks/3s7-7_jb3u5fv.css" data-n-g=""/><noscript data-n-css=""></noscript><script>(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/34tjgijmwzlgx.js","static/chunks/34r1w3m_b0_id.js","static/chunks/2489wde7tb_tm.js","static/chunks/2qt0en5qt5vvt.js","static/chunks/3s7-7_jb3u5fv.css"],"runtimeModuleIds":[10783,68146]});
-(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0fo1i7qdc73g8.js","static/chunks/34r1w3m_b0_id.js","static/chunks/29koajt27pegr.js","static/chunks/2qt0en5qt5vvt.js","static/chunks/2489wde7tb_tm.js"],"runtimeModuleIds":[10783,73366]});</script><script src="/_next/static/chunks/34tjgijmwzlgx.js" defer=""></script><script src="/_next/static/chunks/34r1w3m_b0_id.js" defer=""></script><script src="/_next/static/chunks/2489wde7tb_tm.js" defer=""></script><script src="/_next/static/chunks/2qt0en5qt5vvt.js" defer=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" defer=""></script><script src="/_next/static/chunks/0fo1i7qdc73g8.js" defer=""></script><script src="/_next/static/chunks/29koajt27pegr.js" defer=""></script><script src="/_next/static/uxKsaA43sbXLzjNyIZcni/_buildManifest.js" defer=""></script><script src="/_next/static/uxKsaA43sbXLzjNyIZcni/_ssgManifest.js" defer=""></script><script src="/_next/static/uxKsaA43sbXLzjNyIZcni/_clientMiddlewareManifest.js" defer=""></script></head><body><div id="__next"><section class="layout"><header class="header"><nav class="nav" role="navigation" aria-label="main navigation"><div class="header__container"><a href="/" class="header__container__logo">Garrit&#x27;s Notes</a></div><ul class="header__links"><li><a href="/posts">Blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/links">More ...</a></li></ul></nav></header><div class="content"><article class="page h-entry"><div class="page__info"><h1 class="p-name">OpenSSF Best Practices</h1><time class="page__info__date">Feb 14 2023</time><p class="tag-list"><a href="/posts?tags=note">#<!-- -->note</a><a href="/posts?tags=100DaysToOffload">#<!-- -->100DaysToOffload</a><a href="/posts?tags=practices">#<!-- -->practices</a><a href="/posts?tags=tech">#<!-- -->tech</a></p></div><div class="page__body e-content"><p>The Open Source Security Foundation (OpenSSF) provides <a href="https://bestpractices.coreinfrastructure.org/en/criteria/0">a list of best
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OpenSSF Best Practices | Garrit's Notes</title><meta name=description content="The Open Source Security Foundation (OpenSSF) provides a list of best practices for open source projects. Although this list is tailored towards free and open …"><meta name=author content="Garrit Franke"><link rel=canonical href=https://garrit.xyz/posts/2023-02-14-openssf-best-practices><meta property="og:site_name" content="Garrit's Notes"><meta property="og:title" content="OpenSSF Best Practices"><meta property="og:description" content="The Open Source Security Foundation (OpenSSF) provides a list of best practices for open source projects. Although this list is tailored towards free and open …"><meta property="og:url" content="https://garrit.xyz/posts/2023-02-14-openssf-best-practices"><meta property="og:type" content="article"><meta property="article:published_time" content="2023-02-14T00:00:00Z"><meta property="article:tag" content="note"><meta property="article:tag" content="100DaysToOffload"><meta property="article:tag" content="practices"><meta property="article:tag" content="tech"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=alternate type=application/rss+xml href=/rss.xml title="Garrit Franke"><link rel=webmention href=https://webmention.io/garrit.xyz/webmention><link rel=pingback href=https://webmention.io/garrit.xyz/xmlrpc><link rel=stylesheet href=/css/main.33e953b8288ebbb6196739322cfcc99f64050ba5e15cf08d34a9927552df1ce5.css integrity="sha256-M+lTuCiOu7YZZzkyLPzJn2QFC6XhXPCNNKmSdVLfHOU=" crossorigin=anonymous><script src=/js/main.4332c01655b941ebea5d44f3ca3a9f466ed84aa6c61b27c6c611f357e14ef821.js integrity="sha256-QzLAFlW5QevqXUTzyjqfRm7YSqbGGyfGxhHzV+FO+CE=" crossorigin=anonymous defer></script><script defer data-domain=garrit.xyz src=https://analytics.slashdev.space/js/plausible.js></script><script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script></head><body data-edit-url=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/2023-02-14-openssf-best-practices.md><header class=header><nav class=header__nav aria-label="Main navigation"><a href=/ class=header__logo>Garrit's Notes</a><ul class=header__links><li><a href=/posts/ aria-current=page>Blog</a></li><li><a href=/contact>Contact</a></li><li><a href=/links>More ...</a></li></ul></nav></header><main id=content><article class="page h-entry"><header class=page__info><h1 class=p-name>OpenSSF Best Practices</h1><a class=u-url href=https://garrit.xyz/posts/2023-02-14-openssf-best-practices><time class="page__date dt-published" datetime=2023-02-14>Feb 14 2023</time></a><ul class=tag-list aria-label=Tags><li><a href=/tags/note rel=tag>#note</a></li><li><a href=/tags/100DaysToOffload rel=tag>#100DaysToOffload</a></li><li><a href=/tags/practices rel=tag>#practices</a></li><li><a href=/tags/tech rel=tag>#tech</a></li></ul></header><div class="page__body e-content"><p>The Open Source Security Foundation (OpenSSF) provides <a href=https://bestpractices.coreinfrastructure.org/en/criteria/0>a list of best
 practices</a> for open
 source projects. Although this list is tailored towards free and open source
 projects, I believe that this list is valuable for <em>all</em> software projects.
-Here&#x27;s a breakdown of all practices that I consider generic to all projects, no
-matter its license, alongside some personal notes.</p>
-<h2 id="basics">Basics</h2>
-<h3 id="basic-project-website-content">Basic project website content</h3>
-<p>The project website MUST succinctly describe what the software does (what problem does it solve?).</p>
-<blockquote>
-<p>A website might not always apply, but a README is a good place to put this information.</p>
-</blockquote>
-<p>The information on how to contribute MUST explain the contribution process (e.g., are pull requests used?)</p>
-<blockquote>
-<p>This information is also best placed in the README.</p>
-</blockquote>
-<p>The information on how to contribute SHOULD include the requirements for acceptable contributions (e.g., a reference to any required coding standard)</p>
-<blockquote>
-<p>-&gt; README.</p>
-</blockquote>
-<h3 id="documentation">Documentation</h3>
-<p>The project MUST provide basic documentation for the software produced by the
-project.</p>
-<p>The project MUST provide reference documentation that describes the external
-interface (both input and output) of the software produced by the project.</p>
-<blockquote>
-<p>I wouldn&#x27;t consider reference documentation a requirement, but it&#x27;s nice to
-have.</p>
-</blockquote>
-<h3 id="other">Other</h3>
-<p>The project sites (website, repository, and download URLs) MUST support HTTPS using TLS.</p>
-<h2 id="change-control">Change Control</h2>
-<h3 id="public-version-controlled-source-repository">Public version-controlled source repository</h3>
-<p>The project MUST have a version-controlled source repository <del>that is publicly readable and has a URL</del>.</p>
-<p>The project&#x27;s source repository MUST track what changes were made, who made
-the changes, and when the changes were made.</p>
-<p>To enable collaborative review, the project&#x27;s source repository MUST include interim versions for review between releases; it MUST NOT include only final releases.</p>
-<blockquote>
-<p>In some cases, code can&#x27;t or shouldn&#x27;t be versioned. For most website projects,
+Here&rsquo;s a breakdown of all practices that I consider generic to all projects, no
+matter its license, alongside some personal notes.</p><h2 id=basics>Basics</h2><h3 id=basic-project-website-content>Basic project website content</h3><p>The project website MUST succinctly describe what the software does (what problem does it solve?).</p><blockquote><p>A website might not always apply, but a README is a good place to put this information.</p></blockquote><p>The information on how to contribute MUST explain the contribution process (e.g., are pull requests used?)</p><blockquote><p>This information is also best placed in the README.</p></blockquote><p>The information on how to contribute SHOULD include the requirements for acceptable contributions (e.g., a reference to any required coding standard)</p><blockquote><p>-> README.</p></blockquote><h3 id=documentation>Documentation</h3><p>The project MUST provide basic documentation for the software produced by the
+project.</p><p>The project MUST provide reference documentation that describes the external
+interface (both input and output) of the software produced by the project.</p><blockquote><p>I wouldn&rsquo;t consider reference documentation a requirement, but it&rsquo;s nice to
+have.</p></blockquote><h3 id=other>Other</h3><p>The project sites (website, repository, and download URLs) MUST support HTTPS using TLS.</p><h2 id=change-control>Change Control</h2><h3 id=public-version-controlled-source-repository>Public version-controlled source repository</h3><p>The project MUST have a version-controlled source repository <del>that is publicly readable and has a URL</del>.</p><p>The project&rsquo;s source repository MUST track what changes were made, who made
+the changes, and when the changes were made.</p><p>To enable collaborative review, the project&rsquo;s source repository MUST include interim versions for review between releases; it MUST NOT include only final releases.</p><blockquote><p>In some cases, code can&rsquo;t or shouldn&rsquo;t be versioned. For most website projects,
 review environments in merge requests (Vercel, Netlify, GitLab) could be
-considered.</p>
-</blockquote>
-<p>It is SUGGESTED that common distributed version control software be used (e.g., git) for the project&#x27;s source repository.</p>
-<h3 id="unique-version-numbering">Unique version numbering</h3>
-<p>The project results MUST have a unique version identifier for each release
-intended to be used by users.</p>
-<blockquote>
-<p>Commit hashes can be used as unique version numbers in some cases.</p>
-</blockquote>
-<p>It is SUGGESTED that the Semantic Versioning (SemVer) or Calendar Versioning
+considered.</p></blockquote><p>It is SUGGESTED that common distributed version control software be used (e.g., git) for the project&rsquo;s source repository.</p><h3 id=unique-version-numbering>Unique version numbering</h3><p>The project results MUST have a unique version identifier for each release
+intended to be used by users.</p><blockquote><p>Commit hashes can be used as unique version numbers in some cases.</p></blockquote><p>It is SUGGESTED that the Semantic Versioning (SemVer) or Calendar Versioning
 (CalVer) version numbering format be used for releases. It is SUGGESTED that
-those who use CalVer include a micro level value.</p>
-<blockquote>
-<p>As mentioned above, projects that are constantly in motion (e.g.
-<a href="https://darktheme.club/">darktheme.club</a>) might want to consider using commit
-hashes for version numbers instead.</p>
-</blockquote>
-<p>It is SUGGESTED that projects identify each release within their version
+those who use CalVer include a micro level value.</p><blockquote><p>As mentioned above, projects that are constantly in motion (e.g.
+<a href=https://darktheme.club/>darktheme.club</a>) might want to consider using commit
+hashes for version numbers instead.</p></blockquote><p>It is SUGGESTED that projects identify each release within their version
 control system. For example, it is SUGGESTED that those using git identify each
-release using git tags.</p>
-<blockquote>
-<p>Git tags are often neglected during development, but can be very useful.</p>
-</blockquote>
-<h3 id="release-notes">Release notes</h3>
-<p>The project MUST provide, in each release, release notes that are a
+release using git tags.</p><blockquote><p>Git tags are often neglected during development, but can be very useful.</p></blockquote><h3 id=release-notes>Release notes</h3><p>The project MUST provide, in each release, release notes that are a
 human-readable summary of major changes in that release to help users determine
 if they should upgrade and what the upgrade impact will be. The release notes
-MUST NOT be the raw output of a version control log (e.g., the &quot;git log&quot; command
+MUST NOT be the raw output of a version control log (e.g., the &ldquo;git log&rdquo; command
 results are not release notes). Projects whose results are not intended for
 reuse in multiple locations (such as the software for a single website or
-service) AND employ continuous delivery MAY select &quot;N/A&quot;.</p>
-<blockquote>
-<p>I wrote <a href="/posts/2021-02-20-changelogs">a post</a> about changelogs a while back.</p>
-</blockquote>
-<p>The release notes MUST identify every publicly known run-time vulnerability
+service) AND employ continuous delivery MAY select &ldquo;N/A&rdquo;.</p><blockquote><p>I wrote <a href=/posts/2021-02-20-changelogs>a post</a> about changelogs a while back.</p></blockquote><p>The release notes MUST identify every publicly known run-time vulnerability
 fixed in this release that already had a CVE assignment or similar when the
 release was created. This criterion may be marked as not applicable (N/A) if
 users typically cannot practically update the software themselves (e.g., as
 is often true for kernel updates). This criterion applies only to the
 project results, not to its dependencies. If there are no release notes or
-there have been no publicly known vulnerabilities, choose N/A.</p>
-<h2 id="reporting">Reporting</h2>
-<h3 id="vulnerability-report-process">Vulnerability report process</h3>
-<p>If private vulnerability reports are supported, the project MUST include how
-to send the information in a way that is kept private.</p>
-<blockquote>
-<p>For proprietary projects, it&#x27;s often a good idea to have a public &quot;Report an issue&quot;
-feature.</p>
-</blockquote>
-<h2 id="quality">Quality</h2>
-<h3 id="working-build-system">Working build system</h3>
-<p>If the software produced by the project requires building for use, the
+there have been no publicly known vulnerabilities, choose N/A.</p><h2 id=reporting>Reporting</h2><h3 id=vulnerability-report-process>Vulnerability report process</h3><p>If private vulnerability reports are supported, the project MUST include how
+to send the information in a way that is kept private.</p><blockquote><p>For proprietary projects, it&rsquo;s often a good idea to have a public &ldquo;Report an issue&rdquo;
+feature.</p></blockquote><h2 id=quality>Quality</h2><h3 id=working-build-system>Working build system</h3><p>If the software produced by the project requires building for use, the
 project MUST provide a working build system that can automatically rebuild
-the software from source code.</p>
-<p>It is SUGGESTED that common tools be used for building the software.</p>
-<h3 id="automated-test-suite">Automated test suite</h3>
-<p>The project MUST use at least one automated test suite <del>that is publicly
+the software from source code.</p><p>It is SUGGESTED that common tools be used for building the software.</p><h3 id=automated-test-suite>Automated test suite</h3><p>The project MUST use at least one automated test suite <del>that is publicly
 released as FLOSS (this test suite may be maintained as a separate FLOSS
 project)</del>. The project MUST clearly show or document how to run the test
 suite(s) (e.g., via a continuous integration (CI) script or via documentation in
-files such as BUILD.md, README.md, or CONTRIBUTING.md).</p>
-<p>A test suite SHOULD be invocable in a standard way for that language.</p>
-<p>E.g. <code>npm run test</code>, <code>cargo test</code>, etc.</p>
-<p>It is SUGGESTED that the test suite cover most (or ideally all) the code
-branches, input fields, and functionality.</p>
-<blockquote>
-<p>Write tests if they are useful, not for the sake of having 100% test coverage.</p>
-</blockquote>
-<p>It is SUGGESTED that the project implement continuous integration (where new
+files such as BUILD.md, README.md, or CONTRIBUTING.md).</p><p>A test suite SHOULD be invocable in a standard way for that language.</p><p>E.g. <code>npm run test</code>, <code>cargo test</code>, etc.</p><p>It is SUGGESTED that the test suite cover most (or ideally all) the code
+branches, input fields, and functionality.</p><blockquote><p>Write tests if they are useful, not for the sake of having 100% test coverage.</p></blockquote><p>It is SUGGESTED that the project implement continuous integration (where new
 or changed code is frequently integrated into a central code repository and
-automated tests are run on the result).</p>
-<h3 id="new-functionality-testing">New functionality testing</h3>
-<p>The project MUST have a general policy (formal or not) that as major new
+automated tests are run on the result).</p><h3 id=new-functionality-testing>New functionality testing</h3><p>The project MUST have a general policy (formal or not) that as major new
 functionality is added to the software produced by the project, tests of that
-functionality should be added to an automated test suite.</p>
-<p>The project MUST have evidence that the test policy for adding tests has been
+functionality should be added to an automated test suite.</p><p>The project MUST have evidence that the test policy for adding tests has been
 adhered to in the most recent major changes to the software produced by the
-project.</p>
-<blockquote>
-<p>This is often covered if you have a CI pipeline.</p>
-</blockquote>
-<p>It is SUGGESTED that this policy on adding tests (see test_policy) be
-documented in the instructions for change proposals.</p>
-<blockquote>
-<p>Consider adding a checkbox to your merge request template. For reference, here&#x27;s
-a checklist that I often use in templates:</p>
-<pre><code># Checklist:
+project.</p><blockquote><p>This is often covered if you have a CI pipeline.</p></blockquote><p>It is SUGGESTED that this policy on adding tests (see test_policy) be
+documented in the instructions for change proposals.</p><blockquote><p>Consider adding a checkbox to your merge request template. For reference, here&rsquo;s
+a checklist that I often use in templates:</p><pre><code># Checklist:
 
 - [ ] documented in the changelog
 - [ ] sufficiently tested
 - [ ] sufficiently documented
-</code></pre>
-</blockquote>
-<h3 id="warning-flags">Warning flags</h3>
-<p>The project MUST enable one or more compiler warning flags, a &quot;safe&quot;
-language mode, or use a separate &quot;linter&quot; tool to look for code quality
+</code></pre></blockquote><h3 id=warning-flags>Warning flags</h3><p>The project MUST enable one or more compiler warning flags, a &ldquo;safe&rdquo;
+language mode, or use a separate &ldquo;linter&rdquo; tool to look for code quality
 errors or common simple mistakes, if there is at least one FLOSS tool that
-can implement this criterion in the selected language.</p>
-<p>The project MUST address warnings.</p>
-<blockquote>
-<p>Ensure this by disallowing warnings in your CI pipeline.</p>
-</blockquote>
-<p>It is SUGGESTED that projects be maximally strict with warnings in the
-software produced by the project, where practical.</p>
-<h2 id="security">Security</h2>
-<h3 id="secure-development-knowledge">Secure development knowledge</h3>
-<p>The project MUST have at least one primary developer who knows how to design
-secure software.</p>
-<p>At least one of the project&#x27;s primary developers MUST know of common kinds of
+can implement this criterion in the selected language.</p><p>The project MUST address warnings.</p><blockquote><p>Ensure this by disallowing warnings in your CI pipeline.</p></blockquote><p>It is SUGGESTED that projects be maximally strict with warnings in the
+software produced by the project, where practical.</p><h2 id=security>Security</h2><h3 id=secure-development-knowledge>Secure development knowledge</h3><p>The project MUST have at least one primary developer who knows how to design
+secure software.</p><p>At least one of the project&rsquo;s primary developers MUST know of common kinds of
 errors that lead to vulnerabilities in this kind of software, as well as at
-least one method to counter or mitigate each of them.</p>
-<blockquote>
-<p>Easier said than done, but be vocal if you&#x27;re hesitant towards a feature or
-implementation path.</p>
-</blockquote>
-<h3 id="use-basic-good-cryptographic-practices">Use basic good cryptographic practices</h3>
-<p>The software produced by the project MUST use, by default, only cryptographic
+least one method to counter or mitigate each of them.</p><blockquote><p>Easier said than done, but be vocal if you&rsquo;re hesitant towards a feature or
+implementation path.</p></blockquote><h3 id=use-basic-good-cryptographic-practices>Use basic good cryptographic practices</h3><p>The software produced by the project MUST use, by default, only cryptographic
 protocols and algorithms that are publicly published and reviewed by experts (if
-cryptographic protocols and algorithms are used).</p>
-<p>If the software produced by the project is an application or library, and its
+cryptographic protocols and algorithms are used).</p><p>If the software produced by the project is an application or library, and its
 primary purpose is not to implement cryptography, then it SHOULD only call on
 software specifically designed to implement cryptographic functions; it SHOULD
-NOT re-implement its own.</p>
-<blockquote>
-<p>Don&#x27;t reinvent the wheel. Not just for cryptography.</p>
-</blockquote>
-<p>The security mechanisms within the software produced by the project MUST use
+NOT re-implement its own.</p><blockquote><p>Don&rsquo;t reinvent the wheel. Not just for cryptography.</p></blockquote><p>The security mechanisms within the software produced by the project MUST use
 default keylengths that at least meet the NIST minimum requirements through the
 year 2030 (as stated in 2012). It MUST be possible to configure the software so
-that smaller keylengths are completely disabled.</p>
-<p>The default security mechanisms within the software produced by the project
+that smaller keylengths are completely disabled.</p><p>The default security mechanisms within the software produced by the project
 MUST NOT depend on broken cryptographic algorithms (e.g., MD4, MD5, single DES,
 RC4, Dual_EC_DRBG), or use cipher modes that are inappropriate to the context,
 unless they are necessary to implement an interoperable protocol (where the
@@ -178,72 +75,50 @@ supported by the network ecosystem, that ecosystem requires the use of such an
 algorithm or mode, and that ecosystem does not offer any more secure
 alternative). The documentation MUST describe any relevant security risks and
 any known mitigations if these broken algorithms or modes are necessary for an
-interoperable protocol.</p>
-<p>The default security mechanisms within the software produced by the project
+interoperable protocol.</p><p>The default security mechanisms within the software produced by the project
 SHOULD NOT depend on cryptographic algorithms or modes with known serious
 weaknesses (e.g., the SHA-1 cryptographic hash algorithm or the CBC mode in
-SSH).</p>
-<p>The security mechanisms within the software produced by the project SHOULD
+SSH).</p><p>The security mechanisms within the software produced by the project SHOULD
 implement perfect forward secrecy for key agreement protocols so a session key
 derived from a set of long-term keys cannot be compromised if one of the
-long-term keys is compromised in the future.</p>
-<p>If the software produced by the project causes the storing of passwords for
+long-term keys is compromised in the future.</p><p>If the software produced by the project causes the storing of passwords for
 authentication of external users, the passwords MUST be stored as iterated
 hashes with a per-user salt by using a key stretching (iterated) algorithm
 (e.g., Argon2id, Bcrypt, Scrypt, or PBKDF2). See also OWASP Password Storage
-Cheat Sheet).</p>
-<p>The security mechanisms within the software produced by the project MUST
+Cheat Sheet).</p><p>The security mechanisms within the software produced by the project MUST
 generate all cryptographic keys and nonces using a cryptographically secure
 random number generator, and MUST NOT do so using generators that are
-cryptographically insecure.</p>
-<h3 id="secured-delivery-against-man-in-the-middle-(mitm)-attacks">Secured delivery against man-in-the-middle (MITM) attacks</h3>
-<p>The project MUST use a delivery mechanism that counters MITM attacks. Using
-https or ssh+scp is acceptable.</p>
-<p>A cryptographic hash (e.g., a sha1sum) MUST NOT be retrieved over http and
-used without checking for a cryptographic signature.</p>
-<h3 id="publicly-known-vulnerabilities-fixed">Publicly known vulnerabilities fixed</h3>
-<p>There MUST be no unpatched vulnerabilities of medium or higher severity that
-have been publicly known for more than 60 days.</p>
-<blockquote>
-<p>This can be ensured using
-<a href="https://docs.github.com/en/code-security/dependabot/working-with-dependabot">Dependabot</a>
-or <a href="https://docs.renovatebot.com/">Renovate</a></p>
-</blockquote>
-<p>Projects SHOULD fix all critical vulnerabilities rapidly after they are reported.</p>
-<blockquote>
-<p>Again, use automatic dependency updating mechanisms for this.</p>
-</blockquote>
-<h3 id="other-security-issues">Other security issues</h3>
-<p>The public repositories MUST NOT leak a valid private credential (e.g., a
-working password or private key) that is intended to limit public access.</p>
-<h2 id="analysis">Analysis</h2>
-<h3 id="static-code-analysis">Static code analysis</h3>
-<p>At least one static code analysis tool (beyond compiler warnings and &quot;safe&quot;
+cryptographically insecure.</p><h3 id=secured-delivery-against-man-in-the-middle-mitm-attacks>Secured delivery against man-in-the-middle (MITM) attacks</h3><p>The project MUST use a delivery mechanism that counters MITM attacks. Using
+https or ssh+scp is acceptable.</p><p>A cryptographic hash (e.g., a sha1sum) MUST NOT be retrieved over http and
+used without checking for a cryptographic signature.</p><h3 id=publicly-known-vulnerabilities-fixed>Publicly known vulnerabilities fixed</h3><p>There MUST be no unpatched vulnerabilities of medium or higher severity that
+have been publicly known for more than 60 days.</p><blockquote><p>This can be ensured using
+<a href=https://docs.github.com/en/code-security/dependabot/working-with-dependabot>Dependabot</a>
+or <a href=https://docs.renovatebot.com/>Renovate</a></p></blockquote><p>Projects SHOULD fix all critical vulnerabilities rapidly after they are reported.</p><blockquote><p>Again, use automatic dependency updating mechanisms for this.</p></blockquote><h3 id=other-security-issues>Other security issues</h3><p>The public repositories MUST NOT leak a valid private credential (e.g., a
+working password or private key) that is intended to limit public access.</p><h2 id=analysis>Analysis</h2><h3 id=static-code-analysis>Static code analysis</h3><p>At least one static code analysis tool (beyond compiler warnings and &ldquo;safe&rdquo;
 language modes) MUST be applied to any proposed major production release of the
 software before its release, if there is at least one <del>FLOSS</del> tool that implements
-this criterion in the selected language.</p>
-<p>It is SUGGESTED that at least one of the static analysis tools used for the
+this criterion in the selected language.</p><p>It is SUGGESTED that at least one of the static analysis tools used for the
 static_analysis criterion include rules or approaches to look for common
-vulnerabilities in the analyzed language or environment.</p>
-<p>All medium and higher severity exploitable vulnerabilities discovered with
-static code analysis MUST be fixed in a timely way after they are confirmed.</p>
-<p>It is SUGGESTED that static source code analysis occur on every commit or at
-least daily.</p>
-<h3 id="dynamic-code-analysis">Dynamic code analysis</h3>
-<p>It is SUGGESTED that at least one dynamic analysis tool be applied to any
-proposed major production release of the software before its release.</p>
-<p>It is SUGGESTED that if the software produced by the project includes
+vulnerabilities in the analyzed language or environment.</p><p>All medium and higher severity exploitable vulnerabilities discovered with
+static code analysis MUST be fixed in a timely way after they are confirmed.</p><p>It is SUGGESTED that static source code analysis occur on every commit or at
+least daily.</p><h3 id=dynamic-code-analysis>Dynamic code analysis</h3><p>It is SUGGESTED that at least one dynamic analysis tool be applied to any
+proposed major production release of the software before its release.</p><p>It is SUGGESTED that if the software produced by the project includes
 software written using a memory-unsafe language (e.g., C or C++), then at
 least one dynamic tool (e.g., a fuzzer or web application scanner) be
 routinely used in combination with a mechanism to detect memory safety
-problems such as buffer overwrites.</p>
-<blockquote>
-<p>This is often overlooked.</p>
-</blockquote>
-<p>It is SUGGESTED that the project use a configuration for at least some dynamic
+problems such as buffer overwrites.</p><blockquote><p>This is often overlooked.</p></blockquote><p>It is SUGGESTED that the project use a configuration for at least some dynamic
 analysis (such as testing or fuzzing) which enables many assertions. In many
-cases these assertions should not be enabled in production builds.</p>
-<p>All medium and higher severity exploitable vulnerabilities discovered with
-dynamic code analysis MUST be fixed in a timely way after they are confirmed.</p>
-<hr/>
-<p>This is post 046 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p><p class="horizontal-list"><button>💌️ Reply via E-Mail</button><button>🔗 Share</button><button>✏️ Fix Typo</button></p><hr/><h2>Continue Reading</h2><div><div class="blog__list__post"><time class="blog__list__post__date">Nov 11 2026</time><br/><a href="/posts/2026-11-11-introducing-llmtee">llmtee: A lightweight LLM proxy</a></div><div class="blog__list__post"><time class="blog__list__post__date">Aug 10 2026</time><br/><a href="/posts/2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror">ASCII art of a dolphin looking into a mirror</a></div><div class="blog__list__post"><time class="blog__list__post__date">Jul 15 2026</time><br/><a href="/posts/2026-07-15-you-should-be-using-a-meta-harness-for-agents">You should be using a meta harness for agents</a></div><div class="blog__list__post"><time class="blog__list__post__date">Jun 13 2026</time><br/><a href="/posts/2026-06-13-pac-man-but-you-re-the-ghost">Pac-Man, but you&#x27;re the ghost</a></div><div class="blog__list__post"><time class="blog__list__post__date">May 29 2026</time><br/><a href="/posts/2026-05-29-fixing-corrupted-home-assistant-energy-statistics">Fixing corrupted Home Assistant energy statistics</a></div></div></div></article></div><footer class="footer"><div class="notice"><p>I invite you to read my new book<!-- --> <a target="_blank" href="https://www.buymeacoffee.com/garrit/e/233695">Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</a>. Becoming a member on<!-- --> <a target="_blank" href="https://www.buymeacoffee.com/garrit">Buy Me a Coffee</a> <!-- -->will grant you free access to the book!</p><a href="https://www.buymeacoffee.com/garrit/extras"><img src="/assets/five-years-of-blogging-cover-3d.png" alt="Cover of Five Years of Blogging" loading="lazy"/></a></div><div class="footer__content"><h3>Links of Interest</h3><a href="/rss.xml">RSS Feed</a><br/><a href="/todo">Todo List</a><br/><a href="https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D">PGP Key</a><br/><a href="/guestbook">Guestbook</a><br/><a href="/blogroll">Blogroll</a><br/><a href="/ctf">Capture the Flag</a><h3>Elsewhere</h3><a href="https://github.com/garritfra" rel="me">Github</a><br/><a href="https://www.linkedin.com/in/garritfranke/">LinkedIn</a><br/><a href="https://fosstodon.org/@garritfra">Mastodon (ActivityPub)</a><br/><a href="/contact">Contact</a></div><a href="https://www.buymeacoffee.com/garrit" target="_blank"><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a tea&amp;emoji=&amp;slug=garrit&amp;button_colour=FFB300&amp;font_colour=000000&amp;font_family=Cookie&amp;outline_colour=000000&amp;coffee_colour=ffffff"/></a><p>👻 Proud member of<!-- --> <a target="_blank" href="https://darktheme.club/">darktheme.club</a> <!-- -->👻</p><p>© 2018-<!-- -->2026<!-- --> Garrit Franke<br/><a href="/privacy">Privacy</a> |<!-- --> <a target="_blank" href="https://github.com/garritfra/garrit.xyz">Source Code</a></p></footer></section></div><script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"post":{"slug":"2023-02-14-openssf-best-practices","markdownBody":"\nThe Open Source Security Foundation (OpenSSF) provides [a list of best\npractices](https://bestpractices.coreinfrastructure.org/en/criteria/0) for open\nsource projects. Although this list is tailored towards free and open source\nprojects, I believe that this list is valuable for *all* software projects.\nHere's a breakdown of all practices that I consider generic to all projects, no\nmatter its license, alongside some personal notes.\n\n## Basics\n\n### Basic project website content\n\nThe project website MUST succinctly describe what the software does (what problem does it solve?).\n\n\u003e A website might not always apply, but a README is a good place to put this information.\n\nThe information on how to contribute MUST explain the contribution process (e.g., are pull requests used?)\n\n\u003e This information is also best placed in the README.\n\nThe information on how to contribute SHOULD include the requirements for acceptable contributions (e.g., a reference to any required coding standard)\n\n\u003e -\u003e README.\n\n### Documentation\n\nThe project MUST provide basic documentation for the software produced by the\nproject.\n\nThe project MUST provide reference documentation that describes the external\ninterface (both input and output) of the software produced by the project.\n\n\u003e I wouldn't consider reference documentation a requirement, but it's nice to\nhave.\n\n### Other\n\nThe project sites (website, repository, and download URLs) MUST support HTTPS using TLS.\n\n## Change Control\n\n### Public version-controlled source repository\n\nThe project MUST have a version-controlled source repository ~~that is publicly readable and has a URL~~.\n\nThe project's source repository MUST track what changes were made, who made\nthe changes, and when the changes were made.\n\nTo enable collaborative review, the project's source repository MUST include interim versions for review between releases; it MUST NOT include only final releases.\n\n\u003e In some cases, code can't or shouldn't be versioned. For most website projects,\nreview environments in merge requests (Vercel, Netlify, GitLab) could be\nconsidered.\n\nIt is SUGGESTED that common distributed version control software be used (e.g., git) for the project's source repository.\n\n### Unique version numbering\n\nThe project results MUST have a unique version identifier for each release\nintended to be used by users.\n\n\u003e Commit hashes can be used as unique version numbers in some cases.\n\nIt is SUGGESTED that the Semantic Versioning (SemVer) or Calendar Versioning\n(CalVer) version numbering format be used for releases. It is SUGGESTED that\nthose who use CalVer include a micro level value.\n\n\u003e As mentioned above, projects that are constantly in motion (e.g.\n[darktheme.club](https://darktheme.club/)) might want to consider using commit\nhashes for version numbers instead.\n\nIt is SUGGESTED that projects identify each release within their version\ncontrol system. For example, it is SUGGESTED that those using git identify each\nrelease using git tags.\n\n\u003e Git tags are often neglected during development, but can be very useful.\n\n### Release notes\n\nThe project MUST provide, in each release, release notes that are a\nhuman-readable summary of major changes in that release to help users determine\nif they should upgrade and what the upgrade impact will be. The release notes\nMUST NOT be the raw output of a version control log (e.g., the \"git log\" command\nresults are not release notes). Projects whose results are not intended for\nreuse in multiple locations (such as the software for a single website or\nservice) AND employ continuous delivery MAY select \"N/A\".\n\n\u003e I wrote [a post](/posts/2021-02-20-changelogs) about changelogs a while back.\n\n\nThe release notes MUST identify every publicly known run-time vulnerability\nfixed in this release that already had a CVE assignment or similar when the\nrelease was created. This criterion may be marked as not applicable (N/A) if\nusers typically cannot practically update the software themselves (e.g., as\nis often true for kernel updates). This criterion applies only to the\nproject results, not to its dependencies. If there are no release notes or\nthere have been no publicly known vulnerabilities, choose N/A.\n\n## Reporting\n\n### Vulnerability report process\n\nIf private vulnerability reports are supported, the project MUST include how\nto send the information in a way that is kept private.\n\n\u003e For proprietary projects, it's often a good idea to have a public \"Report an issue\"\nfeature.\n\n## Quality\n\n### Working build system\n\nIf the software produced by the project requires building for use, the\nproject MUST provide a working build system that can automatically rebuild\nthe software from source code.\n\nIt is SUGGESTED that common tools be used for building the software.\n\n### Automated test suite\n\nThe project MUST use at least one automated test suite ~~that is publicly\nreleased as FLOSS (this test suite may be maintained as a separate FLOSS\nproject)~~. The project MUST clearly show or document how to run the test\nsuite(s) (e.g., via a continuous integration (CI) script or via documentation in\nfiles such as BUILD.md, README.md, or CONTRIBUTING.md).\n\nA test suite SHOULD be invocable in a standard way for that language.\n\nE.g. `npm run test`, `cargo test`, etc.\n\nIt is SUGGESTED that the test suite cover most (or ideally all) the code\nbranches, input fields, and functionality.\n\n\u003e Write tests if they are useful, not for the sake of having 100% test coverage.\n\nIt is SUGGESTED that the project implement continuous integration (where new\nor changed code is frequently integrated into a central code repository and\nautomated tests are run on the result).\n\n### New functionality testing\n\nThe project MUST have a general policy (formal or not) that as major new\nfunctionality is added to the software produced by the project, tests of that\nfunctionality should be added to an automated test suite.\n\nThe project MUST have evidence that the test policy for adding tests has been\nadhered to in the most recent major changes to the software produced by the\nproject.\n\n\u003e This is often covered if you have a CI pipeline.\n\nIt is SUGGESTED that this policy on adding tests (see test_policy) be\ndocumented in the instructions for change proposals.\n\n\u003e Consider adding a checkbox to your merge request template. For reference, here's\na checklist that I often use in templates:\n\u003e\n\u003e ```\n\u003e # Checklist:\n\u003e\n\u003e - [ ] documented in the changelog\n\u003e - [ ] sufficiently tested\n\u003e - [ ] sufficiently documented\n\u003e ```\n\n### Warning flags\n\nThe project MUST enable one or more compiler warning flags, a \"safe\"\nlanguage mode, or use a separate \"linter\" tool to look for code quality\nerrors or common simple mistakes, if there is at least one FLOSS tool that\ncan implement this criterion in the selected language.\n\nThe project MUST address warnings.\n\n\u003e Ensure this by disallowing warnings in your CI pipeline.\n\nIt is SUGGESTED that projects be maximally strict with warnings in the\nsoftware produced by the project, where practical.\n\n## Security\n\n### Secure development knowledge\n\nThe project MUST have at least one primary developer who knows how to design\nsecure software.\n\nAt least one of the project's primary developers MUST know of common kinds of\nerrors that lead to vulnerabilities in this kind of software, as well as at\nleast one method to counter or mitigate each of them.\n\n\u003e Easier said than done, but be vocal if you're hesitant towards a feature or\nimplementation path.\n\n### Use basic good cryptographic practices\n\nThe software produced by the project MUST use, by default, only cryptographic\nprotocols and algorithms that are publicly published and reviewed by experts (if\ncryptographic protocols and algorithms are used).\n\nIf the software produced by the project is an application or library, and its\nprimary purpose is not to implement cryptography, then it SHOULD only call on\nsoftware specifically designed to implement cryptographic functions; it SHOULD\nNOT re-implement its own.\n\n\u003e Don't reinvent the wheel. Not just for cryptography.\n\nThe security mechanisms within the software produced by the project MUST use\ndefault keylengths that at least meet the NIST minimum requirements through the\nyear 2030 (as stated in 2012). It MUST be possible to configure the software so\nthat smaller keylengths are completely disabled.\n\nThe default security mechanisms within the software produced by the project\nMUST NOT depend on broken cryptographic algorithms (e.g., MD4, MD5, single DES,\nRC4, Dual_EC_DRBG), or use cipher modes that are inappropriate to the context,\nunless they are necessary to implement an interoperable protocol (where the\nprotocol implemented is the most recent version of that standard broadly\nsupported by the network ecosystem, that ecosystem requires the use of such an\nalgorithm or mode, and that ecosystem does not offer any more secure\nalternative). The documentation MUST describe any relevant security risks and\nany known mitigations if these broken algorithms or modes are necessary for an\ninteroperable protocol.\n\nThe default security mechanisms within the software produced by the project\nSHOULD NOT depend on cryptographic algorithms or modes with known serious\nweaknesses (e.g., the SHA-1 cryptographic hash algorithm or the CBC mode in\nSSH).\n\nThe security mechanisms within the software produced by the project SHOULD\nimplement perfect forward secrecy for key agreement protocols so a session key\nderived from a set of long-term keys cannot be compromised if one of the\nlong-term keys is compromised in the future.\n\nIf the software produced by the project causes the storing of passwords for\nauthentication of external users, the passwords MUST be stored as iterated\nhashes with a per-user salt by using a key stretching (iterated) algorithm\n(e.g., Argon2id, Bcrypt, Scrypt, or PBKDF2). See also OWASP Password Storage\nCheat Sheet).\n\nThe security mechanisms within the software produced by the project MUST\ngenerate all cryptographic keys and nonces using a cryptographically secure\nrandom number generator, and MUST NOT do so using generators that are\ncryptographically insecure.\n\n### Secured delivery against man-in-the-middle (MITM) attacks\n\nThe project MUST use a delivery mechanism that counters MITM attacks. Using\nhttps or ssh+scp is acceptable.\n\nA cryptographic hash (e.g., a sha1sum) MUST NOT be retrieved over http and\nused without checking for a cryptographic signature.\n\n### Publicly known vulnerabilities fixed\n\nThere MUST be no unpatched vulnerabilities of medium or higher severity that\nhave been publicly known for more than 60 days.\n\n\u003e This can be ensured using\n[Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot)\nor [Renovate](https://docs.renovatebot.com/)\n\nProjects SHOULD fix all critical vulnerabilities rapidly after they are reported.\n\n\u003e Again, use automatic dependency updating mechanisms for this.\n\n### Other security issues\n\nThe public repositories MUST NOT leak a valid private credential (e.g., a\nworking password or private key) that is intended to limit public access.\n\n## Analysis\n\n### Static code analysis\n\nAt least one static code analysis tool (beyond compiler warnings and \"safe\"\nlanguage modes) MUST be applied to any proposed major production release of the\nsoftware before its release, if there is at least one ~~FLOSS~~ tool that implements\nthis criterion in the selected language.\n\nIt is SUGGESTED that at least one of the static analysis tools used for the\nstatic_analysis criterion include rules or approaches to look for common\nvulnerabilities in the analyzed language or environment.\n\nAll medium and higher severity exploitable vulnerabilities discovered with\nstatic code analysis MUST be fixed in a timely way after they are confirmed.\n\nIt is SUGGESTED that static source code analysis occur on every commit or at\nleast daily.\n\n### Dynamic code analysis\n\nIt is SUGGESTED that at least one dynamic analysis tool be applied to any\nproposed major production release of the software before its release.\n\nIt is SUGGESTED that if the software produced by the project includes\nsoftware written using a memory-unsafe language (e.g., C or C++), then at\nleast one dynamic tool (e.g., a fuzzer or web application scanner) be\nroutinely used in combination with a mechanism to detect memory safety\nproblems such as buffer overwrites.\n\n\u003e This is often overlooked.\n\nIt is SUGGESTED that the project use a configuration for at least some dynamic\nanalysis (such as testing or fuzzing) which enables many assertions. In many\ncases these assertions should not be enabled in production builds.\n\nAll medium and higher severity exploitable vulnerabilities discovered with\ndynamic code analysis MUST be fixed in a timely way after they are confirmed.\n\n---\n\nThis is post 046 of [#100DaysToOffload](https://100daystooffload.com/).\n","frontmatter":{"title":"OpenSSF Best Practices","date":"2023-02-14","tags":"note, 100DaysToOffload, practices, tech"},"tags":["note","100DaysToOffload","practices","tech"]},"recommendedPosts":[{"slug":"2026-11-11-introducing-llmtee","frontmatter":{"title":"llmtee: A lightweight LLM proxy","date":"2026-11-11","tags":"note, tech, programming, ai, llm, homelab, infrastructure"},"tags":["note","tech","programming","ai","llm","homelab","infrastructure"]},{"slug":"2026-08-10-ascii-art-of-a-dolphin-looking-into-a-mirror","frontmatter":{"title":"ASCII art of a dolphin looking into a mirror","date":"2026-08-10","tags":"note, tech, llm, ai"},"tags":["note","tech","llm","ai"]},{"slug":"2026-07-15-you-should-be-using-a-meta-harness-for-agents","frontmatter":{"title":"You should be using a meta harness for agents","date":"2026-07-15","tags":"note, opinion, editors, tech, programming, llm, ai"},"tags":["note","opinion","editors","tech","programming","llm","ai"]},{"slug":"2026-06-13-pac-man-but-you-re-the-ghost","frontmatter":{"title":"Pac-Man, but you're the ghost","date":"2026-06-13","tags":"guide, note, random, tech"},"tags":["guide","note","random","tech"]},{"slug":"2026-05-29-fixing-corrupted-home-assistant-energy-statistics","frontmatter":{"title":"Fixing corrupted Home Assistant energy statistics","date":"2026-05-29","tags":"guide, note, homeassistant, homelab, tech, sqlite, programming"},"tags":["guide","note","homeassistant","homelab","tech","sqlite","programming"]}]},"__N_SSG":true},"page":"/posts/[post]","query":{"post":"2023-02-14-openssf-best-practices"},"buildId":"uxKsaA43sbXLzjNyIZcni","isFallback":false,"gsp":true,"scriptLoader":[]}</script></body></html>
+cases these assertions should not be enabled in production builds.</p><p>All medium and higher severity exploitable vulnerabilities discovered with
+dynamic code analysis MUST be fixed in a timely way after they are confirmed.</p><hr><p>This is post 046 of <a href=https://100daystooffload.com/>#100DaysToOffload</a>.</p></div><ul class=horizontal-list><li><a class=button href="mailto:garrit@slashdev.space?subject=Re%3A%20OpenSSF%20Best%20Practices">💌️ Reply via E-Mail</a></li><li><button type=button data-share data-title="OpenSSF Best Practices" data-url=https://garrit.xyz/posts/2023-02-14-openssf-best-practices hidden>🔗 Share</button></li><li><a class=button href=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/2023-02-14-openssf-best-practices.md>✏️ Fix Typo</a></li></ul><hr><h2>Continue Reading</h2><ul class=post-list><li class=post-list__item><time class=post-list__date datetime=2023-11-20>Nov 20 2023</time>
+<a href=/posts/2023-11-20-re--writing-code-for-both-computers-and-humans>re: Writing code for both computers and humans</a></li><li class=post-list__item><time class=post-list__date datetime=2023-07-12>Jul 12 2023</time>
+<a href=/posts/2023-07-12-principles-of-devops--flow>Principles of DevOps: Flow</a></li><li class=post-list__item><time class=post-list__date datetime=2023-07-11>Jul 11 2023</time>
+<a href=/posts/2023-07-11-principles-of-devops-introduction>Principles of DevOps: Introduction</a></li><li class=post-list__item><time class=post-list__date datetime=2023-05-19>May 19 2023</time>
+<a href=/posts/2023-05-19-work-batch-sizing>Optimizing work batch size</a></li><li class=post-list__item><time class=post-list__date datetime=2023-04-22>Apr 22 2023</time>
+<a href=/posts/2023-04-22-the-role-of-a-devops-engineer>The role of a DevOps Engineer</a></li></ul></article></main><footer class=footer><div class=notice><p>I invite you to read my new book
+<a href=https://www.buymeacoffee.com/garrit/e/233695 target=_blank rel=noopener>Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</a>.
+Becoming a member on
+<a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener>Buy Me a Coffee</a>
+will grant you free access to the book!</p><a href=https://www.buymeacoffee.com/garrit/extras><img src=/images/five-years-of-blogging-cover-3d_hu_95cf351cf4e2cb40.webp width=600 height=460 alt="Cover of Five Years of Blogging" loading=lazy decoding=async></a></div><div class=footer__links><h3>Links of Interest</h3><ul><li><a href=/rss.xml>RSS Feed</a></li><li><a href=/todo>Todo List</a></li><li><a href=https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D>PGP Key</a></li><li><a href=/guestbook>Guestbook</a></li><li><a href=/blogroll>Blogroll</a></li><li><a href=/ctf>Capture the Flag</a></li></ul><h3>Elsewhere</h3><ul><li><a href=https://github.com/garritfra rel=me>Github</a></li><li><a href=https://www.linkedin.com/in/garritfranke/>LinkedIn</a></li><li><a href=https://fosstodon.org/@garritfra rel=me>Mastodon (ActivityPub)</a></li><li><a href=/contact>Contact</a></li></ul></div><a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a tea&emoji=&slug=garrit&button_colour=FFB300&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a tea" loading=lazy></a><p>👻 Proud member of
+<a href=https://darktheme.club/ target=_blank rel=noopener>darktheme.club</a>
+👻</p><p>© 2018-2026 Garrit Franke<br><a href=/privacy>Privacy</a> |
+<a href=https://github.com/garritfra/garrit.xyz target=_blank rel=noopener>Source Code</a></p></footer></body></html>

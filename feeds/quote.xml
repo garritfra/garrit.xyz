@@ -1,196 +1,82 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Mon, 02 Feb 2026 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                The Cult of Done Manifesto
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss
-            </link>
-            <pubDate>
-                Mon, 02 Feb 2026 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p><a href="https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13">The Cult of Done Manifesto</a> is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first <a href="https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks">pocket notebook</a> and stumble upon them from time to time.</p>
-
-<blockquote><ol><li>There are three states of being. Not knowing, action and completion.</li><li>Accept that everything is a draft. It helps to get it done.</li><li>There is no editing stage.</li><li>Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.</li><li>Banish procrastination. If you wait more than a week to get an idea done, abandon it.</li><li>The point of being done is not to finish but to get other things done.</li><li>Once you’re done you can throw it away.</li><li>Laugh at perfection. It’s boring and keeps you from being done.</li><li>People without dirty hands are wrong. Doing something makes you right.</li><li>Failure counts as done. So do mistakes.</li><li>Destruction is a variant of done.</li><li>If you have an idea and publish it on the internet, that counts as a ghost of done.</li><li>Done is the engine of more.</li></ol></blockquote>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Cosmic Horror: The Festival
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 10 Feb 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<blockquote><p>&quot;The nethermost caverns are not for the fathoming of eyes that see; for their marvels are strange and terrific. Cursed the ground where dead thoughts live new and oddly bodied, and evil the mind that is held by no head.&quot;</p><p>— H.P. Lovecraft</p></blockquote>
-
-<p>I loved reading <a href="https://www.hplovecraft.com/writings/texts/fiction/f.aspx">The Festival</a> by H.P. Lovecraft, especially this quote by &quot;the mad Arab&quot; at the end of the story. The Festival is one of Lovecrafts first short stories in the <a href="https://en.m.wikipedia.org/wiki/Cthulhu_Mythos">Cthulhu Mythos</a>. The quote excellently shows the unique style of Lovecrafts short stories. Each story is a grotesque depiction of horrors that are beyond our imagination. I recently tried to replicate this style of writing in  &quot;<a href="/posts/2023-09-10-short-story-haunted-memories">Haunted Memories</a>&quot;, a short story about digital media. I&#39;m just getting started with reading Lovecrafts stories, but the ones I read so far absolutely blew me away.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                To prove something is true, try disproving it first
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 30 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>We&#39;ve been taught that, to prove that a thing is true, we should point out what&#39;s true about it.</p>
-
-<p>However, we can learn much more about why something is true by trying to <strong>disprove</strong> it first. If you think something is true, try as hard as you can to prove that it&#39;s false.</p>
-
-<p>Disproving a theory is core to the <a href="https://en.wikipedia.org/wiki/Scientific_method">scientific method</a>. Only when we validate that something cannot be false, we come closer to proving that it&#39;s true.</p>
-
-<h2>Source</h2>
-
-<p>&lt;iframe src=&quot;https://www.youtube.com/embed/vKA4w2O61Xo?si=2dtApWo8JmHOwqff&quot; title=&quot;YouTube video player&quot; frameborder=&quot;0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&quot; allowfullscreen&gt;&lt;/iframe&gt;</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Temporal vs. fundamental content
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-01-02-temporal-vs-fundamental-content
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-01-02-temporal-vs-fundamental-content?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 02 Jan 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just read <a href="https://news.ycombinator.com/item?id=38829907">this comment</a> on a thread on HackerNews which resonated with me:</p>
-
-<blockquote><p>I&#39;m trying to read less temporal (things that matter now) and more fundamental (stuff that mattered 1+ year ago and will still matter in 1+ year, with even wider intervals for non-tech content).
-This does result in missing ~important things occasionally (e.g. I still don&#39;t know what happened with SamA at OpenAI, and yes, I am curious), but that&#39;s a small price to pay for greater intellectual sanctity and an increased attention budget to distribute across important tasks or funnel into something hyper focussed.</p></blockquote>
-
-<p>Is this news important <em>now</em> or do I benefit from it in the long term? Our time is the most precious resource we have, and we should be careful how we spend it.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Real vs. Fake Trends
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends?utm_source=rss
-            </link>
-            <pubDate>
-                Wed, 29 Nov 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>The most important indicator to figure out if an emerging trend will be successful is to ask yourself if people tell their friends about it.</p>
-
-<p>To figure out if a product/market will live through the hype-cycle and succeed in the long run, see if the people are actually <strong>using it</strong> obsessively.</p>
-
-<p>When the iPhone first came out, it barely sold any units compared to the big players at the time. But it succeeded because people who owned an iPhone used it for hours every day.</p>
-
-<p>VR on the other hand gained a lot of traction in the press, but despite telling their friends about it, hardly anyone owning a VR headset actually uses it (I use mine about once a month).</p>
-
-<p><strong>Source</strong>: <a href="https://youtu.be/0lJKucu6HJc?si=HwIpCJ3g0uqwmtQf">Sam Altman - How to Succeed with a Startup</a></p>
-
-<hr/>
-
-<p>This is post 089 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                A software requirements checklist
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-11-a-software-requirements-checklist
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-11-a-software-requirements-checklist?utm_source=rss
-            </link>
-            <pubDate>
-                Sat, 11 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just found a <a href="https://www.etsy.com/codeascraft/a-checklist-manifetsy">great post</a> on the Etsy Engineering blog suggesting a possible checklist for new product requirements. In reality, this checklist is very hard to fulfill, but it&#39;s a nice reminder of what a well thought out requirement could look like.</p>
-
-<h3>Scope</h3>
-
-<ul><li>Is the feature meant to be very polished and finished or are we just trying to get user feedback as an MVP?</li><li>If we are running a MVP, is the current feature a true MVP? How can we simplify or cut scope?</li></ul>
-
-<h3>Eligibility</h3>
-
-<ul><li>What populations should be included or excluded from the experiment? When should users see this feature? (Which pages, signed in/signed out, mobile, desktop, etc.)
-Where/when should bucketing occur?</li><li>Will the experiment conflict with any other experiments? Do the experiments need to run exclusively?</li><li>What countries should the experiment run in (can impact translations)?</li></ul>
-
-<h3>A11Y</h3>
-
-<ul><li>Is there any special accessibility work this feature will require? If extra work is anticipated, check in early with our a11y team.</li><li>When testing and developing we should keep two users in mind - a keyboard user and a voice over user, do we need to add other code for these users?</li></ul>
-
-<h3>Translations</h3>
-
-<ul><li>Are there any strings to be translated that should be submitted ASAP?</li><li>Do we need to translate any labels for a11y?</li></ul>
-
-<h3>Observability</h3>
-
-<ul><li>How will we know that the feature is working? Are there existing graphs we can use or do we need new ones?</li><li>Should any of these metrics have a threshold or alerting?</li><li>Are we missing any key events to obtain user feedback?</li><li>How will we compare our control and variant?</li></ul>
-
-<h3>Performance</h3>
-
-<ul><li>Is there anything in my experiment that could degrade performance of the site?</li><li>Do I need an operational experiment to verify that I’m not impacting performance?</li></ul>
-
-<h3>Error States</h3>
-
-<ul><li>Do we have designs for loading states?</li><li>Do we have designs for unsuccessful requests and error handling?</li><li>Do we have informative logging when there are errors?</li></ul>
-
-<h3>QA</h3>
-
-<ul><li>What set of browsers and devices should we test our new feature against?</li><li>Which user perspectives do we need to test?</li></ul>
-
-<h3>Ramping</h3>
-
-<ul><li>What will our ramping strategy be?</li></ul>
-
-<hr/>
-
-<p>Check out the <a href="https://www.etsy.com/codeascraft/a-checklist-manifetsy">original post</a> for a full writeup and the intentions behind this checklist.</p>
-
-<hr/>
-
-<p>This is post 056 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #quote</title>
+		<link>https://garrit.xyz/tags/quote</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Mon, 02 Feb 2026 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/quote.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>The Cult of Done Manifesto</title>
+			<link>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2026-02-02-the-cult-of-done-manifesto</guid>
+			<pubDate>Mon, 02 Feb 2026 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>practices</category>
+			<category>writing</category>
+			<category>life</category>
+			<category>quote</category>
+			<description>&lt;p&gt;&lt;a href=&#34;https://medium.com/@bre/the-cult-of-done-manifesto-724ca1c2ff13&#34;&gt;The Cult of Done Manifesto&lt;/a&gt; is a fascinating way of embracing a chaotic mind. I copied the 13 golden rules into my very first &lt;a href=&#34;https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks&#34;&gt;pocket notebook&lt;/a&gt; and stumble upon them from time to time.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;There are three states of being. Not knowing, action and completion.&lt;/li&gt;&#xA;&lt;li&gt;Accept that everything is a draft. It helps to get it done.&lt;/li&gt;&#xA;&lt;li&gt;There is no editing stage.&lt;/li&gt;&#xA;&lt;li&gt;Pretending you know what you’re doing is almost the same as knowing what you are doing, so just accept that you know what you’re doing even if you don’t and do it.&lt;/li&gt;&#xA;&lt;li&gt;Banish procrastination. If you wait more than a week to get an idea done, abandon it.&lt;/li&gt;&#xA;&lt;li&gt;The point of being done is not to finish but to get other things done.&lt;/li&gt;&#xA;&lt;li&gt;Once you’re done you can throw it away.&lt;/li&gt;&#xA;&lt;li&gt;Laugh at perfection. It’s boring and keeps you from being done.&lt;/li&gt;&#xA;&lt;li&gt;People without dirty hands are wrong. Doing something makes you right.&lt;/li&gt;&#xA;&lt;li&gt;Failure counts as done. So do mistakes.&lt;/li&gt;&#xA;&lt;li&gt;Destruction is a variant of done.&lt;/li&gt;&#xA;&lt;li&gt;If you have an idea and publish it on the internet, that counts as a ghost of done.&lt;/li&gt;&#xA;&lt;li&gt;Done is the engine of more.&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/blockquote&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Cosmic Horror: The Festival</title>
+			<link>https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-02-10-cosmic-horror-the-festival</guid>
+			<pubDate>Sat, 10 Feb 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>quote</category>
+			<category>writing</category>
+			<category>review</category>
+			<category>horror</category>
+			<description>&lt;blockquote&gt;&#xA;&lt;p&gt;&amp;ldquo;The nethermost caverns are not for the fathoming of eyes that see; for their marvels are strange and terrific. Cursed the ground where dead thoughts live new and oddly bodied, and evil the mind that is held by no head.&amp;rdquo;&lt;/p&gt;&#xA;&lt;p&gt;— H.P. Lovecraft&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;I loved reading &lt;a href=&#34;https://www.hplovecraft.com/writings/texts/fiction/f.aspx&#34;&gt;The Festival&lt;/a&gt; by H.P. Lovecraft, especially this quote by &amp;ldquo;the mad Arab&amp;rdquo; at the end of the story. The Festival is one of Lovecrafts first short stories in the &lt;a href=&#34;https://en.m.wikipedia.org/wiki/Cthulhu_Mythos&#34;&gt;Cthulhu Mythos&lt;/a&gt;. The quote excellently shows the unique style of Lovecrafts short stories. Each story is a grotesque depiction of horrors that are beyond our imagination. I recently tried to replicate this style of writing in  &amp;ldquo;&lt;a href=&#34;/posts/2023-09-10-short-story-haunted-memories&#34;&gt;Haunted Memories&lt;/a&gt;&amp;rdquo;, a short story about digital media. I&amp;rsquo;m just getting started with reading Lovecrafts stories, but the ones I read so far absolutely blew me away.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>To prove something is true, try disproving it first</title>
+			<link>https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-30-to-prove-something-is-true-try-disproving-it-first</guid>
+			<pubDate>Tue, 30 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>quote</category>
+			<category>practices</category>
+			<category>til</category>
+			<category>science</category>
+			<description>&lt;p&gt;We&amp;rsquo;ve been taught that, to prove that a thing is true, we should point out what&amp;rsquo;s true about it.&lt;/p&gt;&#xA;&lt;p&gt;However, we can learn much more about why something is true by trying to &lt;strong&gt;disprove&lt;/strong&gt; it first. If you think something is true, try as hard as you can to prove that it&amp;rsquo;s false.&lt;/p&gt;&#xA;&lt;p&gt;Disproving a theory is core to the &lt;a href=&#34;https://en.wikipedia.org/wiki/Scientific_method&#34;&gt;scientific method&lt;/a&gt;. Only when we validate that something cannot be false, we come closer to proving that it&amp;rsquo;s true.&lt;/p&gt;&#xA;&lt;h2 id=&#34;source&#34;&gt;Source&lt;/h2&gt;&#xA;&lt;iframe src=&#34;https://www.youtube.com/embed/vKA4w2O61Xo?si=2dtApWo8JmHOwqff&#34; title=&#34;YouTube video player&#34; frameborder=&#34;0&#34; allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&#34; allowfullscreen&gt;&lt;/iframe&gt;&#xD;&#xA;</description>
+		</item>
+		<item>
+			<title>Temporal vs. fundamental content</title>
+			<link>https://garrit.xyz/posts/2024-01-02-temporal-vs-fundamental-content?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-01-02-temporal-vs-fundamental-content</guid>
+			<pubDate>Tue, 02 Jan 2024 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>quote</category>
+			<category>life</category>
+			<description>&lt;p&gt;I just read &lt;a href=&#34;https://news.ycombinator.com/item?id=38829907&#34;&gt;this comment&lt;/a&gt; on a thread on HackerNews which resonated with me:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;I&amp;rsquo;m trying to read less temporal (things that matter now) and more fundamental (stuff that mattered 1+ year ago and will still matter in 1+ year, with even wider intervals for non-tech content).&#xA;This does result in missing ~important things occasionally (e.g. I still don&amp;rsquo;t know what happened with SamA at OpenAI, and yes, I am curious), but that&amp;rsquo;s a small price to pay for greater intellectual sanctity and an increased attention budget to distribute across important tasks or funnel into something hyper focussed.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;Is this news important &lt;em&gt;now&lt;/em&gt; or do I benefit from it in the long term? Our time is the most precious resource we have, and we should be careful how we spend it.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Real vs. Fake Trends</title>
+			<link>https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-11-29-real-vs.-fake-trends</guid>
+			<pubDate>Wed, 29 Nov 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>quote</category>
+			<category>opinion</category>
+			<category>tech</category>
+			<description>&lt;p&gt;The most important indicator to figure out if an emerging trend will be successful is to ask yourself if people tell their friends about it.&lt;/p&gt;&#xA;&lt;p&gt;To figure out if a product/market will live through the hype-cycle and succeed in the long run, see if the people are actually &lt;strong&gt;using it&lt;/strong&gt; obsessively.&lt;/p&gt;&#xA;&lt;p&gt;When the iPhone first came out, it barely sold any units compared to the big players at the time. But it succeeded because people who owned an iPhone used it for hours every day.&lt;/p&gt;&#xA;&lt;p&gt;VR on the other hand gained a lot of traction in the press, but despite telling their friends about it, hardly anyone owning a VR headset actually uses it (I use mine about once a month).&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Source&lt;/strong&gt;: &lt;a href=&#34;https://youtu.be/0lJKucu6HJc?si=HwIpCJ3g0uqwmtQf&#34;&gt;Sam Altman - How to Succeed with a Startup&lt;/a&gt;&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 089 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>A software requirements checklist</title>
+			<link>https://garrit.xyz/posts/2023-03-11-a-software-requirements-checklist?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-11-a-software-requirements-checklist</guid>
+			<pubDate>Sat, 11 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>100DaysToOffload</category>
+			<category>note</category>
+			<category>quote</category>
+			<category>practices</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I just found a &lt;a href=&#34;https://www.etsy.com/codeascraft/a-checklist-manifetsy&#34;&gt;great post&lt;/a&gt; on the Etsy Engineering blog suggesting a possible checklist for new product requirements. In reality, this checklist is very hard to fulfill, but it&amp;rsquo;s a nice reminder of what a well thought out requirement could look like.&lt;/p&gt;&#xA;&lt;h3 id=&#34;scope&#34;&gt;Scope&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Is the feature meant to be very polished and finished or are we just trying to get user feedback as an MVP?&lt;/li&gt;&#xA;&lt;li&gt;If we are running a MVP, is the current feature a true MVP? How can we simplify or cut scope?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;eligibility&#34;&gt;Eligibility&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;What populations should be included or excluded from the experiment? When should users see this feature? (Which pages, signed in/signed out, mobile, desktop, etc.)&#xA;Where/when should bucketing occur?&lt;/li&gt;&#xA;&lt;li&gt;Will the experiment conflict with any other experiments? Do the experiments need to run exclusively?&lt;/li&gt;&#xA;&lt;li&gt;What countries should the experiment run in (can impact translations)?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;a11y&#34;&gt;A11Y&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Is there any special accessibility work this feature will require? If extra work is anticipated, check in early with our a11y team.&lt;/li&gt;&#xA;&lt;li&gt;When testing and developing we should keep two users in mind - a keyboard user and a voice over user, do we need to add other code for these users?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;translations&#34;&gt;Translations&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Are there any strings to be translated that should be submitted ASAP?&lt;/li&gt;&#xA;&lt;li&gt;Do we need to translate any labels for a11y?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;observability&#34;&gt;Observability&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;How will we know that the feature is working? Are there existing graphs we can use or do we need new ones?&lt;/li&gt;&#xA;&lt;li&gt;Should any of these metrics have a threshold or alerting?&lt;/li&gt;&#xA;&lt;li&gt;Are we missing any key events to obtain user feedback?&lt;/li&gt;&#xA;&lt;li&gt;How will we compare our control and variant?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;performance&#34;&gt;Performance&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Is there anything in my experiment that could degrade performance of the site?&lt;/li&gt;&#xA;&lt;li&gt;Do I need an operational experiment to verify that I’m not impacting performance?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;error-states&#34;&gt;Error States&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Do we have designs for loading states?&lt;/li&gt;&#xA;&lt;li&gt;Do we have designs for unsuccessful requests and error handling?&lt;/li&gt;&#xA;&lt;li&gt;Do we have informative logging when there are errors?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;qa&#34;&gt;QA&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;What set of browsers and devices should we test our new feature against?&lt;/li&gt;&#xA;&lt;li&gt;Which user perspectives do we need to test?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;ramping&#34;&gt;Ramping&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;What will our ramping strategy be?&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;Check out the &lt;a href=&#34;https://www.etsy.com/codeascraft/a-checklist-manifetsy&#34;&gt;original post&lt;/a&gt; for a full writeup and the intentions behind this checklist.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 056 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>

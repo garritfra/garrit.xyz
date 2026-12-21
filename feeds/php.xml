@@ -1,207 +1,38 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>
-            garrit.xyz
-        </title>
-        <link>
-            https://garrit.xyz
-        </link>
-        <description>
-            Garrit Franke
-        </description>
-        <language>
-            en
-        </language>
-        <lastBuildDate>
-            Tue, 24 Sep 2024 00:00:00 +0000
-        </lastBuildDate>
-        <item>
-            <title>
-                Installing MSSQL Client Drivers for a PHP Application
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss
-            </link>
-            <pubDate>
-                Tue, 24 Sep 2024 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I just had the pleasure (<em>cough</em>) to connect an <a href="https://de.wikipedia.org/wiki/Microsoft_SQL_Server">MSSQL</a> database to a <a href="https://laravel.com/">Laravel</a> application at work. Because the process was <em>super</em> tedious, I wanted to quickly jot this down so I will never have to go through this again.</p>
-
-<h2>Our setup</h2>
-
-<p>We&#39;re building a Laravel application with <a href="https://ddev.com/">DDEV</a>. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.</p>
-
-<h2>The process</h2>
-
-<p>Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use <code>sqlsrv</code>:</p>
-
-<p><code>php
-    &#39;connections&#39; =&gt; [
-        &#39;sqlsrv&#39; =&gt; [
-            &#39;driver&#39; =&gt; &#39;sqlsrv&#39;,
-            &#39;url&#39; =&gt; env(&#39;DB_URL&#39;),
-            &#39;host&#39; =&gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),
-            &#39;port&#39; =&gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),
-            &#39;database&#39; =&gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),
-            &#39;username&#39; =&gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),
-            &#39;password&#39; =&gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),
-            &#39;unix_socket&#39; =&gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),
-            &#39;charset&#39; =&gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),
-            &#39;prefix&#39; =&gt; &#39;&#39;,
-            &#39;prefix_indexes&#39; =&gt; true,
-            // &#39;encrypt&#39; =&gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),
-            // &#39;trust_server_certificate&#39; =&gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),
-        ],
-    ],
-</code></p>
-
-<p>You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through <a href="https://getcomposer.org/">Composer</a> (a widely adopted package manager for PHP), you have to install the ODBC drivers <strong>through the system package manager</strong>, because Microsoft doesn&#39;t maintain a PHP package. Furthermore, you also have to install the driver repository because <strong>Microsoft doesn&#39;t even maintain packages for the major Linux distributions</strong>. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at <code>.ddev/web-build/Dockerfile</code> and add the following contents:</p>
-
-<p><code></code>`dockerfile</p>
-
-<h1>https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage</h1>
-
-<h1>https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer</h1>
-
-<p>ARG BASE<em>IMAGE
-FROM $BASE</em>IMAGE</p>
-
-<p>RUN npm install --global forever
-RUN echo &quot;Built on $(date)&quot; &gt; /build-date.txt</p>
-
-<h1>RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -</h1>
-
-<h1>RUN curl https://packages.microsoft.com/config/debian/11/prod.list &gt; /etc/apt/sources.list.d/mssql-release.list</h1>
-
-<p>RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list</p>
-
-<p>RUN apt-get update
-RUN apt-get --allow-downgrades -y install libssl-dev
-RUN apt-get -y update &amp;&amp; yes | ACCEPT<em>EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop
-RUN ACCEPT</em>EULA=Y apt-get -y install msodbcsql18 mssql-tools18
-RUN sudo pecl channel-update pecl.php.net
-RUN sudo pecl install sqlsrv
-RUN sudo pecl install pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN sudo printf &quot;; priority=20\nextension=sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/sqlsrv.ini
-RUN sudo printf &quot;; priority=30\nextension=pdo<em>sqlsrv.so\n&quot; &gt; /etc/php/8.3/mods-available/pdo</em>sqlsrv.ini
-RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo<em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo</em>sqlsrv
-RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv</p>
-
-<p>RUN echo &#39;export PATH=&quot;$PATH:/opt/mssql-tools/bin&quot;&#39; &gt;&gt; ~/.bash_profile
-<code></code>`</p>
-
-<p>If you&#39;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new <a href="https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18">installation instructions from their documentation</a>. It took me a while to realize that I couldn&#39;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.</p>
-
-<p>I hope that you&#39;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.</p>]]>
-            </description>
-        </item>
-        <item>
-            <title>
-                Notes on containerizing PHP applications
-            </title>
-            <guid>
-                https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications
-            </guid>
-            <link>
-                https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications?utm_source=rss
-            </link>
-            <pubDate>
-                Fri, 03 Mar 2023 00:00:00 +0000
-            </pubDate>
-            <description>
-                <![CDATA[<p>I was recently tasked with building a rudimentary infrastructure for a PHP application. Coming from a Node.js-driven world where every human and their grandmother has a blog post about containerizing your application, it was very interesting to see where PHP differs to other applications.</p>
-
-<p>One major gotcha for me was that PHP code is executed on <strong>request-time</strong>, meaning a new process is spawned for each incoming request. Most other languages have dedicated runtimes that handle incoming requests. This unique approach is very flexible and scalable, but it comes with the implication that there is a <strong>separate webserver</strong> that calls into the PHP interpreter when it needs to.</p>
-
-<p>In Node.js (and most other languages), you can &quot;just run the app&quot;, as demonstrated by this Dockerfile:</p>
-
-<p><code></code>`dockerfile
-FROM node:18.14.2-alpine3.17 AS build</p>
-
-<p>WORKDIR /usr/src/app</p>
-
-<p>COPY package*.json ./</p>
-
-<p>RUN npm ci</p>
-
-<p>COPY . .</p>
-
-<p>EXPOSE 3000</p>
-
-<p>CMD [ &quot;node&quot;, &quot;server.js&quot; ]
-<code></code>`</p>
-
-<p>PHP on the other side is rarely used on its own. Most of the time, it needs a webserver alongside it:</p>
-
-<p><code></code>`dockerfile
-FROM php:8.1-apache-bullseye</p>
-
-<h1>&lt;snip&gt;</h1>
-
-<p>COPY . /var/www/html
-WORKDIR /var/www/html</p>
-
-<h1>&lt;snip&gt;</h1>
-
-<p><code></code>`</p>
-
-<p>As you can see, I&#39;m using the official PHP docker image. The PHP maintainers know that adding a webserver alongside PHP is a very common pattern, so most of the variants of the image ship with a webserver. In this example I&#39;m using Apache, but we might as well use NGINX or some other webserver. There&#39;s also the option to use <a href="https://www.php.net/manual/de/install.fpm.php">FPM</a> as a FastCGI implementation and a webserver in a <strong>separate</strong> container.</p>
-
-<p>Grasping this took me some time, but after it clicked it made many things a lot clearer.</p>
-
-<h2>More complete Dockerfile example</h2>
-
-<p>The Dockerfile above is meant to demonstrate how PHP applications differ from other languages. The following is a more complete example you can use to containerize your PHP application. In this case it’s a Laravel app, so your mileage may vary.</p>
-
-<p><code></code>`dockerfile
-FROM php:8.1-apache-bullseye</p>
-
-<p>RUN apt-get clean &amp;&amp; \
-    apt-get update &amp;&amp; \
-    apt-get install --fix-missing -y \
-        zip &amp;&amp; \
-    docker-php-ext-install \
-        pdo \
-        pdo_mysql \
-        bcmath</p>
-
-<p>COPY --from=composer:2 /usr/bin/composer /usr/bin/composer</p>
-
-<p>COPY . /var/www/html
-WORKDIR /var/www/html</p>
-
-<p>ENV APACHE<em>DOCUMENT</em>ROOT /var/www/html/public</p>
-
-<p>RUN composer install --no-dev --optimize-autoloader --no-interaction &amp;&amp; \
-    sed -ri -e &#39;s!/var/www/html!${APACHE<em>DOCUMENT</em>ROOT}!g&#39; /etc/apache2/sites-available/*.conf &amp;&amp; \
-    sed -ri -e &#39;s!/var/www/!${APACHE<em>DOCUMENT</em>ROOT}!g&#39; /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf &amp;&amp; \
-    php artisan config:cache &amp;&amp; \
-    php artisan view:cache &amp;&amp; \
-    php artisan route:cache &amp;&amp; \
-    php artisan storage:link &amp;&amp; \
-    chmod 777 -R /var/www/html/storage/ &amp;&amp; \
-    chown -R www-data:www-data /var/www/ &amp;&amp; \
-    a2enmod rewrite
-<code></code>`</p>
-
-<hr/>
-
-<p>This is post 052 of <a href="https://100daystooffload.com/">#100DaysToOffload</a>.</p>]]>
-            </description>
-        </item>
-    </channel>
+	<channel>
+		<title>garrit.xyz – #php</title>
+		<link>https://garrit.xyz/tags/php</link>
+		<description>Garrit Franke</description>
+		<language>en</language>
+		<generator>Hugo</generator>
+		<lastBuildDate>Tue, 24 Sep 2024 00:00:00 &#43;0000</lastBuildDate>
+		<atom:link href="https://garrit.xyz/feeds/php.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Installing MSSQL Client Drivers for a PHP Application</title>
+			<link>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application</guid>
+			<pubDate>Tue, 24 Sep 2024 00:00:00 &#43;0000</pubDate>
+			<category>guide</category>
+			<category>note</category>
+			<category>web</category>
+			<category>tech</category>
+			<category>programming</category>
+			<category>php</category>
+			<description>&lt;p&gt;I just had the pleasure (&lt;em&gt;cough&lt;/em&gt;) to connect an &lt;a href=&#34;https://de.wikipedia.org/wiki/Microsoft_SQL_Server&#34;&gt;MSSQL&lt;/a&gt; database to a &lt;a href=&#34;https://laravel.com/&#34;&gt;Laravel&lt;/a&gt; application at work. Because the process was &lt;em&gt;super&lt;/em&gt; tedious, I wanted to quickly jot this down so I will never have to go through this again.&lt;/p&gt;&#xA;&lt;h2 id=&#34;our-setup&#34;&gt;Our setup&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;re building a Laravel application with &lt;a href=&#34;https://ddev.com/&#34;&gt;DDEV&lt;/a&gt;. DDEV essentially moves all development tools into Docker containers and adds some nice features like local database management.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-process&#34;&gt;The process&lt;/h2&gt;&#xA;&lt;p&gt;Laravel comes with the boilerplate to use MSSQL out of the box. In your app, just set the database config to use &lt;code&gt;sqlsrv&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-php&#34;&gt;    &#39;connections&#39; =&amp;gt; [&#xD;&#xA;        &#39;sqlsrv&#39; =&amp;gt; [&#xD;&#xA;            &#39;driver&#39; =&amp;gt; &#39;sqlsrv&#39;,&#xD;&#xA;            &#39;url&#39; =&amp;gt; env(&#39;DB_URL&#39;),&#xD;&#xA;            &#39;host&#39; =&amp;gt; env(&#39;DB_HOST&#39;, &#39;127.0.0.1&#39;),&#xD;&#xA;            &#39;port&#39; =&amp;gt; env(&#39;DB_PORT&#39;, &#39;1433&#39;),&#xD;&#xA;            &#39;database&#39; =&amp;gt; env(&#39;DB_DATABASE&#39;, &#39;laravel&#39;),&#xD;&#xA;            &#39;username&#39; =&amp;gt; env(&#39;DB_USERNAME&#39;, &#39;root&#39;),&#xD;&#xA;            &#39;password&#39; =&amp;gt; env(&#39;DB_PASSWORD&#39;, &#39;&#39;),&#xD;&#xA;            &#39;unix_socket&#39; =&amp;gt; env(&#39;DB_SOCKET&#39;, &#39;&#39;),&#xD;&#xA;            &#39;charset&#39; =&amp;gt; env(&#39;DB_CHARSET&#39;, &#39;utf8&#39;),&#xD;&#xA;            &#39;prefix&#39; =&amp;gt; &#39;&#39;,&#xD;&#xA;            &#39;prefix_indexes&#39; =&amp;gt; true,&#xD;&#xA;            // &#39;encrypt&#39; =&amp;gt; env(&#39;DB_ENCRYPT&#39;, &#39;yes&#39;),&#xD;&#xA;            // &#39;trust_server_certificate&#39; =&amp;gt; env(&#39;DB_TRUST_SERVER_CERTIFICATE&#39;, &#39;false&#39;),&#xD;&#xA;        ],&#xD;&#xA;    ],&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;You will see errors when starting your app, because you need to install the corresponding drivers first. Instead of adding them through &lt;a href=&#34;https://getcomposer.org/&#34;&gt;Composer&lt;/a&gt; (a widely adopted package manager for PHP), you have to install the ODBC drivers &lt;strong&gt;through the system package manager&lt;/strong&gt;, because Microsoft doesn&amp;rsquo;t maintain a PHP package. Furthermore, you also have to install the driver repository because &lt;strong&gt;Microsoft doesn&amp;rsquo;t even maintain packages for the major Linux distributions&lt;/strong&gt;. In our setup with DDEV, this has to be done by amending the Dockerfile used for the application container. Create a file at &lt;code&gt;.ddev/web-build/Dockerfile&lt;/code&gt; and add the following contents:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;# https://ddev.readthedocs.io/en/stable/users/extend/customizing-images/#adding-extra-dockerfiles-for-webimage-and-dbimage&#xD;&#xA;# https://stackoverflow.com/questions/58086933/how-to-install-the-sql-server-php-drivers-in-ddev-local#new-answer&#xD;&#xA;ARG BASE_IMAGE&#xD;&#xA;FROM $BASE_IMAGE&#xD;&#xA;&#xD;&#xA;RUN npm install --global forever&#xD;&#xA;RUN echo &amp;quot;Built on $(date)&amp;quot; &amp;gt; /build-date.txt&#xD;&#xA;&#xD;&#xA;# RUN curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -&#xD;&#xA;# RUN curl https://packages.microsoft.com/config/debian/11/prod.list &amp;gt; /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&#xD;&#xA;RUN curl https://packages.microsoft.com/config/debian/12/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list&#xD;&#xA;&#xD;&#xA;RUN apt-get update&#xD;&#xA;RUN apt-get --allow-downgrades -y install libssl-dev&#xD;&#xA;RUN apt-get -y update &amp;amp;&amp;amp; yes | ACCEPT_EULA=Y apt-get -y install php8.3-dev php-pear unixodbc-dev htop&#xD;&#xA;RUN ACCEPT_EULA=Y apt-get -y install msodbcsql18 mssql-tools18&#xD;&#xA;RUN sudo pecl channel-update pecl.php.net&#xD;&#xA;RUN sudo pecl install sqlsrv&#xD;&#xA;RUN sudo pecl install pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN sudo printf &amp;quot;; priority=20\nextension=sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/sqlsrv.ini&#xD;&#xA;RUN sudo printf &amp;quot;; priority=30\nextension=pdo_sqlsrv.so\n&amp;quot; &amp;gt; /etc/php/8.3/mods-available/pdo_sqlsrv.ini&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s cli sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s fpm sqlsrv pdo_sqlsrv&#xD;&#xA;RUN sudo phpenmod -v 8.3 -s apache2 sqlsrv pdo_sqlsrv&#xD;&#xA;&#xD;&#xA;RUN echo &#39;export PATH=&amp;quot;$PATH:/opt/mssql-tools/bin&amp;quot;&#39; &amp;gt;&amp;gt; ~/.bash_profile&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re reading this in the future and Microsoft may have released a new version of the ODBC drivers, you may have to follow the new &lt;a href=&#34;https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&amp;amp;tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline#18&#34;&gt;installation instructions from their documentation&lt;/a&gt;. It took me a while to realize that I couldn&amp;rsquo;t install version 17 of the driver because I was using the installation instructions for version 18. They are apparently incompatible with each other.&lt;/p&gt;&#xA;&lt;p&gt;I hope that you&amp;rsquo;ll never have to touch the shithole that is MSSQL, but if you do, I hope that this guide will be of value to you.&lt;/p&gt;&#xA;</description>
+		</item>
+		<item>
+			<title>Notes on containerizing PHP applications</title>
+			<link>https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications?utm_source=rss</link>
+			<guid>https://garrit.xyz/posts/2023-03-03-notes-on-containerizing-php-applications</guid>
+			<pubDate>Fri, 03 Mar 2023 00:00:00 &#43;0000</pubDate>
+			<category>note</category>
+			<category>infrastructure</category>
+			<category>docker</category>
+			<category>php</category>
+			<category>100DaysToOffload</category>
+			<category>tech</category>
+			<description>&lt;p&gt;I was recently tasked with building a rudimentary infrastructure for a PHP application. Coming from a Node.js-driven world where every human and their grandmother has a blog post about containerizing your application, it was very interesting to see where PHP differs to other applications.&lt;/p&gt;&#xA;&lt;p&gt;One major gotcha for me was that PHP code is executed on &lt;strong&gt;request-time&lt;/strong&gt;, meaning a new process is spawned for each incoming request. Most other languages have dedicated runtimes that handle incoming requests. This unique approach is very flexible and scalable, but it comes with the implication that there is a &lt;strong&gt;separate webserver&lt;/strong&gt; that calls into the PHP interpreter when it needs to.&lt;/p&gt;&#xA;&lt;p&gt;In Node.js (and most other languages), you can &amp;ldquo;just run the app&amp;rdquo;, as demonstrated by this Dockerfile:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM node:18.14.2-alpine3.17 AS build&#xD;&#xA;&#xD;&#xA;WORKDIR /usr/src/app&#xD;&#xA;&#xD;&#xA;COPY package*.json ./&#xD;&#xA;&#xD;&#xA;RUN npm ci&#xD;&#xA;&#xD;&#xA;COPY . .&#xD;&#xA;&#xD;&#xA;EXPOSE 3000&#xD;&#xA;&#xD;&#xA;CMD [ &amp;quot;node&amp;quot;, &amp;quot;server.js&amp;quot; ]&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;PHP on the other side is rarely used on its own. Most of the time, it needs a webserver alongside it:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM php:8.1-apache-bullseye&#xD;&#xA;&#xD;&#xA;# &amp;lt;snip&amp;gt;&#xD;&#xA;&#xD;&#xA;COPY . /var/www/html&#xD;&#xA;WORKDIR /var/www/html&#xD;&#xA;&#xD;&#xA;# &amp;lt;snip&amp;gt;&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;As you can see, I&amp;rsquo;m using the official PHP docker image. The PHP maintainers know that adding a webserver alongside PHP is a very common pattern, so most of the variants of the image ship with a webserver. In this example I&amp;rsquo;m using Apache, but we might as well use NGINX or some other webserver. There&amp;rsquo;s also the option to use &lt;a href=&#34;https://www.php.net/manual/de/install.fpm.php&#34;&gt;FPM&lt;/a&gt; as a FastCGI implementation and a webserver in a &lt;strong&gt;separate&lt;/strong&gt; container.&lt;/p&gt;&#xA;&lt;p&gt;Grasping this took me some time, but after it clicked it made many things a lot clearer.&lt;/p&gt;&#xA;&lt;h2 id=&#34;more-complete-dockerfile-example&#34;&gt;More complete Dockerfile example&lt;/h2&gt;&#xA;&lt;p&gt;The Dockerfile above is meant to demonstrate how PHP applications differ from other languages. The following is a more complete example you can use to containerize your PHP application. In this case it’s a Laravel app, so your mileage may vary.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-dockerfile&#34;&gt;FROM php:8.1-apache-bullseye&#xD;&#xA;&#xD;&#xA;RUN apt-get clean &amp;amp;&amp;amp; \&#xD;&#xA;    apt-get update &amp;amp;&amp;amp; \&#xD;&#xA;    apt-get install --fix-missing -y \&#xD;&#xA;        zip &amp;amp;&amp;amp; \&#xD;&#xA;    docker-php-ext-install \&#xD;&#xA;        pdo \&#xD;&#xA;        pdo_mysql \&#xD;&#xA;        bcmath&#xD;&#xA;&#xD;&#xA;COPY --from=composer:2 /usr/bin/composer /usr/bin/composer&#xD;&#xA;&#xD;&#xA;COPY . /var/www/html&#xD;&#xA;WORKDIR /var/www/html&#xD;&#xA;&#xD;&#xA;ENV APACHE_DOCUMENT_ROOT /var/www/html/public&#xD;&#xA;&#xD;&#xA;RUN composer install --no-dev --optimize-autoloader --no-interaction &amp;amp;&amp;amp; \&#xD;&#xA;    sed -ri -e &#39;s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g&#39; /etc/apache2/sites-available/*.conf &amp;amp;&amp;amp; \&#xD;&#xA;    sed -ri -e &#39;s!/var/www/!${APACHE_DOCUMENT_ROOT}!g&#39; /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan config:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan view:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan route:cache &amp;amp;&amp;amp; \&#xD;&#xA;    php artisan storage:link &amp;amp;&amp;amp; \&#xD;&#xA;    chmod 777 -R /var/www/html/storage/ &amp;amp;&amp;amp; \&#xD;&#xA;    chown -R www-data:www-data /var/www/ &amp;amp;&amp;amp; \&#xD;&#xA;    a2enmod rewrite&#xD;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;This is post 052 of &lt;a href=&#34;https://100daystooffload.com/&#34;&gt;#100DaysToOffload&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+		</item>
+	</channel>
 </rss>
