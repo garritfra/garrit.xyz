@@ -1,0 +1,15 @@
+{{- /*
+Returns the clean URL of a page, without "index.html" or ".html".
+
+Pages are published as "<path>.html" (see uglyURLs in hugo.toml), and GitHub
+Pages serves them without the extension. The previous site linked them that
+way, and RSS readers use these URLs to identify posts, so they must not change.
+
+Context: dict with
+	page      the page
+	absolute  whether to return an absolute URL (default: false)
+*/ -}}
+{{- $url := cond (default false .absolute) .page.Permalink .page.RelPermalink }}
+{{- $url = replaceRE `index\.html$` "" $url }}
+{{- $url = strings.TrimSuffix ".html" $url }}
+{{- return $url }}

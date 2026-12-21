@@ -1,7 +1,7 @@
 ---
 title: "How embedding models encode semantic meaning"
 date: "2024-08-03"
-tags: "note, tech, math, llm, ai"
+tags: ["note", "tech", "math", "llm", "ai"]
 ---
 
 Embedding models have long been a daunting concept for me. But what are they? And why are they so useful? Let's break it down in simple terms.

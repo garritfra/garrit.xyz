@@ -1,0 +1,6 @@
+{{- /* Returns the clean URL of a menu entry. See url.html. */ -}}
+{{- $url := .URL }}
+{{- with .Page }}
+	{{- $url = partial "url.html" (dict "page" .) }}
+{{- end }}
+{{- return $url }}

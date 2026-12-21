@@ -1,7 +1,7 @@
 ---
 title: "Did you try turning it off?"
 date: "2023-10-10"
-tags: "100DaysToOffload, note, opinion, life"
+tags: ["100DaysToOffload", "note", "opinion", "life"]
 ---
 
 Planning our week, checking the time, suming up two numbers, reading a book. Often, digital devices are our default answer to a problem at hand. We've become so used to being around a computer that we neglect that certain tasks could also be accomplished without it.

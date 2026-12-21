@@ -1,7 +1,7 @@
 ---
 title: Docker in plain english
 date: "2022-05-02"
-tags: "guide, docker, infrastructure, 100DaysToOffload"
+tags: ["guide", "docker", "infrastructure", "100DaysToOffload"]
 ---
 
 Recently I saw some fellow Mastodon-users discussing resources and guides to get

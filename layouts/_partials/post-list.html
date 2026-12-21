@@ -1,0 +1,10 @@
+{{- with . }}
+<ul class="post-list">
+	{{- range . }}
+	<li class="post-list__item">
+		<time class="post-list__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+		<a href="{{ partial "url.html" (dict "page" .) }}">{{ .LinkTitle }}</a>
+	</li>
+	{{- end }}
+</ul>
+{{- end }}

@@ -1,7 +1,7 @@
 ---
 title: "You should be using a meta harness for agents"
 date: "2026-07-15"
-tags: "note, opinion, editors, tech, programming, llm, ai"
+tags: ["note", "opinion", "editors", "tech", "programming", "llm", "ai"]
 ---
 
 So you've been using an agent harness like [Claude Code](https://code.claude.com/docs/de/overview), [Codex](https://openai.com/de-DE/codex/), [Pi](https://pi.dev/) or one of the many others on the market. This is great! It's incredible how quickly these projects are evolving.

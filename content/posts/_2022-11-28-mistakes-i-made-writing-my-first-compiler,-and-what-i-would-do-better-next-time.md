@@ -1,7 +1,8 @@
 ---
+url: "/posts/_2022-11-28-mistakes-i-made-writing-my-first-compiler,-and-what-i-would-do-better-next-time.html"
 title: Mistakes I made writing my first compiler, and what I would do better next time
 date: "2022-11-28"
-tags: "note, 100DaysToOffload"
+tags: ["note", "100DaysToOffload"]
 ---
 
 My most ambitious side project so far has been the [Antimony Programming

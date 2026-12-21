@@ -1,7 +1,7 @@
 ---
 title: "About my 'smart' G-Shock"
 date: "2024-05-10"
-tags: "note, life, review, watches"
+tags: ["note", "life", "review", "watches"]
 ---
 
 About two weeks ago, I got myself my very first G-Shock. My entry ticket to the [#CasioCult](https://mastodon.social/tags/CasioCult)! Since I didn't want to miss out on any fitness features, I went with the [G-Shock GW-H5600](https://www.casio.com/de/watches/gshock/product.DW-H5600-1/), which comes with heart rate monitoring, step tracking and some other nice to have features.

@@ -5,11 +5,15 @@
 
 version: 2
 updates:
-  - package-ecosystem: "npm" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
-  - package-ecosystem: "github-actions" # See documentation for possible values
-    directory: "/" # Location of package manifests
+
+  # Bumps the Hugo version in .github/hugo/Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/.github/hugo"
     schedule:
       interval: "weekly"

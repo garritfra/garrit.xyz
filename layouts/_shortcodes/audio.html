@@ -1,0 +1,10 @@
+{{- /*
+Renders an audio player with a download link.
+
+Usage: {{< audio src="/beats/001-hello/hello.mp3" >}}
+*/ -}}
+{{- $src := .Get "src" }}
+<audio controls preload="none" src="{{ $src }}">
+	Your browser does not support the audio element.
+</audio>
+<p><a href="{{ $src }}" download>Download</a></p>

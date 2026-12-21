@@ -1,7 +1,7 @@
 ---
 title: "A Positive Hacker News RSS Feed"
 date: "2023-11-24"
-tags: "100DaysToOffload, note, tech, positivity, hackernews"
+tags: ["100DaysToOffload", "note", "tech", "positivity", "hackernews"]
 ---
 
 Tech news can often be overwhelmingly negative. Scrolling through [HackerNews](https://news.ycombinator.com), I often feel myself getting angrier at the state of the industry with each headline I read.

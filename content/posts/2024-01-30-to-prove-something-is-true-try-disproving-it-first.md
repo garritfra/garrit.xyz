@@ -1,7 +1,7 @@
 ---
 title: "To prove something is true, try disproving it first"
 date: "2024-01-30"
-tags: "note, quote, practices, til, science"
+tags: ["note", "quote", "practices", "til", "science"]
 ---
 
 We've been taught that, to prove that a thing is true, we should point out what's true about it.

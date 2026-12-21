@@ -1,0 +1,23 @@
+{{ define "main" }}
+<article class="page h-entry">
+	<header class="page__info">
+		<h1 class="p-name">{{ .Title }}</h1>
+		<a class="u-url" href="{{ partial "url.html" (dict "page" . "absolute" true) }}">
+			<time class="page__date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+		</a>
+		{{ partial "tag-list.html" . }}
+	</header>
+
+	<div class="page__body e-content">
+		{{ .Content }}
+	</div>
+
+	{{ partial "post-actions.html" . }}
+
+	{{- with partial "related-posts.html" . }}
+	<hr>
+	<h2>Continue Reading</h2>
+	{{ partial "post-list.html" . }}
+	{{- end }}
+</article>
+{{ end }}

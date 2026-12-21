@@ -1,7 +1,7 @@
 ---
 title: "Custom Entities in Home Assistant"
 date: "2025-12-11"
-tags: "guide, note, homeassistant, homelab, tech, programming"
+tags: ["guide", "note", "homeassistant", "homelab", "tech", "programming"]
 ---
 
 My local gym has a gauge on their website that shows an approximation of how many people are currently there. Being an avid [Home Assistant](https://www.home-assistant.io/) user, of course I had to pipe that data into my dashboard somehow. For that, I created a simple [n8n](https://n8n.io/) workflow that scrapes the data off the gym's site and dumps it into a custom entity.

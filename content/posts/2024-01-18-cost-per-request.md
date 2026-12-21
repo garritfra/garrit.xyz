@@ -1,7 +1,7 @@
 ---
 title: "Cost per Request"
 date: "2024-01-18"
-tags: "infrastructure, aws, note, opinion, devops, tech"
+tags: ["infrastructure", "aws", "note", "opinion", "devops", "tech"]
 ---
 
 When monitoring infrastructure, we often use metrics like "Requests per second" or "Time per request".

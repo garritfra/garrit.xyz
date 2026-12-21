@@ -1,7 +1,7 @@
 ---
 title: "Beware of base64 encoded strings"
 date: "2024-04-15"
-tags: "guide, note, learnings, web, til, tech, programming"
+tags: ["guide", "note", "learnings", "web", "til", "tech", "programming"]
 ---
 
 I just encountered a fun little bug that I thought is worth sharing.

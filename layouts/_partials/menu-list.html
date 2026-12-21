@@ -1,0 +1,5 @@
+<ul>
+	{{- range . }}
+	<li><a href="{{ partial "menu-url.html" . }}" {{- with .Params.rel }} rel="{{ . }}"{{ end }}>{{ .Name }}</a></li>
+	{{- end }}
+</ul>

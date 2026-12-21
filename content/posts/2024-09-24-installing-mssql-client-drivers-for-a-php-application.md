@@ -1,7 +1,7 @@
 ---
 title: "Installing MSSQL Client Drivers for a PHP Application"
 date: "2024-09-24"
-tags: "guide, note, web, tech, programming, php"
+tags: ["guide", "note", "web", "tech", "programming", "php"]
 ---
 
 I just had the pleasure (*cough*) to connect an [MSSQL](https://de.wikipedia.org/wiki/Microsoft_SQL_Server) database to a [Laravel](https://laravel.com/) application at work. Because the process was *super* tedious, I wanted to quickly jot this down so I will never have to go through this again.

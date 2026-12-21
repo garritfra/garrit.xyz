@@ -1,7 +1,7 @@
 ---
 title: "Formula E is essentially Mario Kart"
 date: "2023-12-11"
-tags: "100DaysToOffload, note, til, random"
+tags: ["100DaysToOffload", "note", "til", "random"]
 ---
 
 I never actively watched a Formula E race, let alone Formula 1. Racing just isn't on my radar. However, I just came across [this](https://www.youtube.com/watch?v=En-__5ewnAk) video about the driving style in Formula E races, and I was instantly hooked. Formula E is basically Mario Kart.

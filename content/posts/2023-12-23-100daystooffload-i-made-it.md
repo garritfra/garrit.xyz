@@ -1,7 +1,7 @@
 ---
 title: "#100DaysToOffload: I made it!"
 date: "2023-12-23"
-tags: "100DaysToOffload, note, learnings, meta, writing"
+tags: ["100DaysToOffload", "note", "learnings", "meta", "writing"]
 ---
 
 This marks post 100 of [#100DaysToOffload](https://100daystooffload.com). These last couple of days, I've been sprinting towards the finish line with one post every day to finish the challenge until the end of the year. And I finally made it!

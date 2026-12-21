@@ -1,7 +1,7 @@
 ---
 title: "I just cleaned up 40 GB of Brew caches"
 date: "2024-06-03"
-tags: "guide, note, tech"
+tags: ["guide", "note", "tech"]
 ---
 
 > **EDIT**: This trick will probably not be as effective on your system as it was on my system. After writing this post I realized that I had the `HOMEBREW_NO_INSTALL_CLEANUP=1` flag enabled on my system.

@@ -1,7 +1,7 @@
 ---
 title: "Make a List"
 date: "2023-06-25"
-tags: "100DaysToOffload, note, life"
+tags: ["100DaysToOffload", "note", "life"]
 ---
 
 My dad taught me this important lesson. 

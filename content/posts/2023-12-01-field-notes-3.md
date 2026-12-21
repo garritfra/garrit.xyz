@@ -1,7 +1,7 @@
 ---
 title: "Field Notes #3"
 date: "2023-12-01"
-tags: "100DaysToOffload, note, life, notebooks"
+tags: ["100DaysToOffload", "note", "life", "notebooks"]
 ---
 
 Hooray! I just finished my third pocket notebook. If you have no idea what I mean, check out my [About My Pocket Notebook](/posts/2023-09-09-everyday-carry-notebooks) post.
@@ -10,7 +10,7 @@ This notebook lasted from 2023-10-09 to 2023-12-01, which is a bit longer than m
 
 ![Field Notes #3](/assets/posts/2023-12-01-field-notes-3/field_notes_3.jpeg)
 
-It aged quite well for a white notebook. You can clearly tell that I got some brand new pairs of jeans, looking at the color [before I used it](/posts/2023-10-09-field-notes-2#what's-next?) vs. now. Just like last time, I used this notebook for all sorts of things. Todo lists, bill calculations, random thoughts and sketches for blog posts.
+It aged quite well for a white notebook. You can clearly tell that I got some brand new pairs of jeans, looking at the color [before I used it](/posts/2023-10-09-field-notes-2#whats-next) vs. now. Just like last time, I used this notebook for all sorts of things. Todo lists, bill calculations, random thoughts and sketches for blog posts.
 
 What's different this time is that I started the book off with some "meta pages". The first two pages serve as an index for the book. I ripped this idea stright from the [Bullet Journal](https://bulletjournal.com/) movement, but that's about the only thing I stole from BuJos.
 

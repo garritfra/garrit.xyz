@@ -1,7 +1,7 @@
 ---
 title: "🔗 Linkdump: LLMs"
 date: "2024-07-02"
-tags: "note, tech, linkdump, llm, ai"
+tags: ["note", "tech", "linkdump", "llm", "ai"]
 ---
 
 The more I'm getting into large language models (LLMs), the more I'm fascinated about what you can do with them. To "digest" my reading list of cool articles and projects regarding LLMs, I assembled the following list. If you're also interested but haven't started your journey into this neverending rabbit hole, these may contain some good pointers:

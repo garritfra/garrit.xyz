@@ -1,7 +1,7 @@
 ---
 title: "The Scientific Method"
 date: "2026-02-03"
-tags: "note, practices, life, science"
+tags: ["note", "practices", "life", "science"]
 ---
 
 [The Scientific Method](https://en.wikipedia.org/wiki/Scientific_method) is widely accepted among researchers and academics to be the de facto standard of establishing truth.

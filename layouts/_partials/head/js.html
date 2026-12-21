@@ -1,0 +1,21 @@
+{{- with resources.Get "js/main.js" }}
+	{{- $params := dict
+		"ctfEndpoint" site.Params.ctf.endpoint
+		"editBaseUrl" site.Params.editURL
+	}}
+	{{- $opts := dict
+		"minify" hugo.IsProduction
+		"sourceMap" (cond hugo.IsProduction "" "inline")
+		"targetPath" "js/main.js"
+		"params" $params
+	}}
+	{{- with . | js.Build $opts }}
+		{{- if hugo.IsProduction }}
+			{{- with . | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
+			{{- end }}
+		{{- else }}
+<script src="{{ .RelPermalink }}" defer></script>
+		{{- end }}
+	{{- end }}
+{{- end }}

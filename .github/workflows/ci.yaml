@@ -1,24 +1,13 @@
 on: [push, pull_request]
 
 name: Continuous integration
+
 jobs:
   test-build:
     name: test build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
-        name: Checkout
-      - name: Cache Node Modules
-        id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: Install Dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm install
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-hugo
       - name: Build
-        env:
-          GH_API_TOKEN: ${{ github.token }}
-        run: |
-          npm run build
+        run: hugo build --gc --minify --panicOnWarning --printPathWarnings

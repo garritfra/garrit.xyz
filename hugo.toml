@@ -1,0 +1,190 @@
+baseURL = 'https://garrit.xyz/'
+locale = 'en'
+title = 'Garrit Franke'
+copyright = 'Garrit Franke'
+
+# Keep the URL scheme of the previous site: /posts/<slug>.html, served as
+# /posts/<slug> by GitHub Pages. Paths keep their original casing.
+uglyURLs = true
+disablePathToLower = true
+capitalizeListTitles = false
+pluralizeListTitles = false
+
+enableRobotsTXT = false
+enableGitInfo = false
+
+[taxonomies]
+tag = 'tags'
+
+[permalinks.page]
+posts = '/posts/:contentbasename'
+
+[outputs]
+home = ['html', 'rss']
+section = ['html']
+taxonomy = ['html']
+term = ['html']
+page = ['html']
+
+[outputFormats.rss]
+baseName = 'rss'
+
+[services.rss]
+limit = 10
+
+[markup.goldmark.renderer]
+# Content is authored by the site owner and embeds audio, iframes and forms.
+unsafe = true
+
+[markup.highlight]
+codeFences = false
+
+[related]
+includeNewer = true
+threshold = 0
+toLower = true
+[[related.indices]]
+name = 'tags'
+weight = 1
+
+[sitemap]
+changeFreq = ''
+priority = -1
+
+[minify]
+minifyOutput = true
+
+# Unpublished notes, kept in the repository only.
+[[cascade]]
+[cascade.build]
+render = 'never'
+list = 'never'
+[cascade.target]
+path = '{/ideas,/ideas/**}'
+
+# Posts starting with an underscore are unlisted: reachable by URL, but not
+# shown in lists, feeds or the sitemap.
+[[cascade]]
+[cascade.build]
+list = 'never'
+[cascade.sitemap]
+disable = true
+[cascade.target]
+path = '/posts/_*'
+
+[[cascade]]
+[cascade.params]
+siteTitle = "Garrit's Notes"
+[cascade.target]
+path = '{/posts,/posts/**,/tags,/tags/**}'
+
+[params]
+description = 'Generalist software developer writing about scalable infrastructure, fullstack development and DevOps practices.'
+defaultSiteTitle = "Garrit's Site"
+email = 'garrit@slashdev.space'
+repo = 'https://github.com/garritfra/garrit.xyz'
+editURL = 'https://github.com/garritfra/garrit.xyz/edit/main/content/'
+since = 2018
+
+# Tags that say nothing about the topic of a post. They are ignored when
+# looking for related posts.
+nonTopicTags = ['note', '100DaysToOffload']
+
+[params.webmention]
+endpoint = 'https://webmention.io/garrit.xyz/webmention'
+pingback = 'https://webmention.io/garrit.xyz/xmlrpc'
+
+[params.analytics]
+domain = 'garrit.xyz'
+script = 'https://analytics.slashdev.space/js/plausible.js'
+
+[params.ctf]
+endpoint = 'https://jurassic.garrit.xyz'
+
+[params.book]
+title = 'Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024'
+url = 'https://www.buymeacoffee.com/garrit/e/233695'
+extrasURL = 'https://www.buymeacoffee.com/garrit/extras'
+membershipURL = 'https://www.buymeacoffee.com/garrit'
+cover = 'images/five-years-of-blogging-cover-3d.png'
+
+[menus]
+[[menus.main]]
+name = 'Blog'
+pageRef = '/posts'
+weight = 10
+[[menus.main]]
+name = 'Contact'
+pageRef = '/contact'
+weight = 20
+[[menus.main]]
+name = 'More ...'
+pageRef = '/links'
+weight = 30
+
+[[menus.links]]
+name = 'RSS Feed'
+url = '/rss.xml'
+weight = 10
+[[menus.links]]
+name = 'Todo List'
+pageRef = '/todo'
+weight = 20
+[[menus.links]]
+name = 'PGP Key'
+url = 'https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D'
+weight = 30
+[[menus.links]]
+name = 'Guestbook'
+pageRef = '/guestbook'
+weight = 40
+[[menus.links]]
+name = 'Blogroll'
+pageRef = '/blogroll'
+weight = 50
+[[menus.links]]
+name = 'Capture the Flag'
+pageRef = '/ctf'
+weight = 60
+
+[[menus.elsewhere]]
+name = 'Github'
+url = 'https://github.com/garritfra'
+weight = 10
+[menus.elsewhere.params]
+rel = 'me'
+[[menus.elsewhere]]
+name = 'LinkedIn'
+url = 'https://www.linkedin.com/in/garritfranke/'
+weight = 20
+[[menus.elsewhere]]
+name = 'Mastodon (ActivityPub)'
+url = 'https://fosstodon.org/@garritfra'
+weight = 30
+[menus.elsewhere.params]
+rel = 'me'
+[[menus.elsewhere]]
+name = 'Contact'
+pageRef = '/contact'
+weight = 40
+
+# The book cover lives in static/ because posts link to it. Mount it into
+# assets/ as well, so templates can resize it.
+[[module.mounts]]
+source = 'assets'
+target = 'assets'
+[[module.mounts]]
+source = 'static'
+target = 'static'
+[[module.mounts]]
+source = 'static/assets/five-years-of-blogging-cover-3d.png'
+target = 'assets/images/five-years-of-blogging-cover-3d.png'
+
+# Let the development server resolve /posts/foo to /posts/foo.html, like
+# GitHub Pages does in production. Only applies when no file exists at the
+# requested path, so static files are served as usual. Slugs may contain dots.
+[[server.redirects]]
+fromRe = '^(/.*[^/])$'
+to = '$1.html'
+status = 200
+force = false

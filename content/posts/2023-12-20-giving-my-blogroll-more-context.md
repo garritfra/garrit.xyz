@@ -1,7 +1,7 @@
 ---
 title: "re: Giving context to a blogroll"
 date: "2023-12-20"
-tags: "100DaysToOffload, note, web, meta, reply"
+tags: ["100DaysToOffload", "note", "web", "meta", "reply"]
 ---
 
 > This is a reply to Simone Silvestroni's [blog post](https://minutestomidnight.co.uk/blog/giving-context-to-a-blogroll/) about blogrolls, which itself is a reply to a [call for feedback](https://garrit.xyz/posts/2023-12-12-roast-my-site) for my site.

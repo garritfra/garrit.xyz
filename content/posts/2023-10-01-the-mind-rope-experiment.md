@@ -1,7 +1,7 @@
 ---
 title: "The Mind Rope Experiment"
 date: "2023-10-01"
-tags: "100DaysToOffload, note, life"
+tags: ["100DaysToOffload", "note", "life"]
 ---
 
 Close your eyes. Picture yourself standing at a ledge with a rope tied to another ledge that's 10 steps away. Now, step by step, slowly walk across this rope until you're at the other side.

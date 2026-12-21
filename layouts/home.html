@@ -1,0 +1,12 @@
+{{ define "body-attrs" }} data-snow{{ end }}
+
+{{ define "main" }}
+<article class="page h-card">
+	<div class="page__body">
+		{{ .Content }}
+	</div>
+
+	<h2>Recent posts</h2>
+	{{ partial "post-list.html" (partial "posts.html" . | first 5) }}
+</article>
+{{ end }}

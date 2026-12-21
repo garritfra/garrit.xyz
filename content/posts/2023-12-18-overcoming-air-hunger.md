@@ -1,7 +1,7 @@
 ---
 title: 'Overcoming "air hunger"'
 date: "2023-12-18"
-tags: "100DaysToOffload, guide, note, life, til"
+tags: ["100DaysToOffload", "guide", "note", "life", "til"]
 ---
 
 For as long as I can remember, I often had the feeling of not being able to get a full breath. I'm taking deep breaths and sometimes forcing a yawn to overcome this feeling, sometimes successful, sometimes failing and trying again. This feeling gets worse the more I focus on my breath.

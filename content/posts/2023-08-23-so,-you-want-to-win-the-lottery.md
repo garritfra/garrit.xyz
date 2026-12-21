@@ -1,7 +1,8 @@
 ---
+url: "/posts/2023-08-23-so,-you-want-to-win-the-lottery.html"
 title: "So, you want to win the lottery"
 date: "2023-08-23"
-tags: "100DaysToOffload, note, life, til, random"
+tags: ["100DaysToOffload", "note", "life", "til", "random"]
 ---
 
 The lottery is often used as a comparison for something that's far out of reach. But how far out of reach exactly is the lottery?

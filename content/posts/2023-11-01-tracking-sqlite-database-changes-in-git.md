@@ -1,7 +1,7 @@
 ---
 title: "Tracking SQLite Database Changes in Git"
 date: "2023-11-01"
-tags: "100DaysToOffload, guide, note, til, git, tech, sqlite"
+tags: ["100DaysToOffload", "guide", "note", "til", "git", "tech", "sqlite"]
 ---
 
 > **Note**: This post stirred up some interesting discussions on [HackerNews](https://news.ycombinator.com/item?id=38110286) and [Lobste.rs](https://lobste.rs/s/gnv9ho/tracking_sqlite_database_changes_git).

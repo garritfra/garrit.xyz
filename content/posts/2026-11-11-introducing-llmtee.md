@@ -1,7 +1,7 @@
 ---
 title: "llmtee: A lightweight LLM proxy"
 date: "2026-11-11"
-tags: "note, tech, programming, ai, llm, homelab, infrastructure"
+tags: ["note", "tech", "programming", "ai", "llm", "homelab", "infrastructure"]
 ---
 
 > **TL;DR:** [llmtee](https://github.com/garritfra/llmtee) is a self-hosted proxy for the OpenAI and Anthropic APIs, plus any OpenAI-compatible provider. Change one base URL, and every request gets logged with tokens, cost, latency and time to first token. It's a single Go binary with a SQLite file.

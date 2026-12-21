@@ -1,7 +1,7 @@
 ---
 title: "About My Pocket Notebook"
 date: "2023-09-09"
-tags: "100DaysToOffload, note, life, notebooks"
+tags: ["100DaysToOffload", "note", "life", "notebooks"]
 ---
 
 Since about a month ago, I've been carrying a tiny pocket notebook with me wherever

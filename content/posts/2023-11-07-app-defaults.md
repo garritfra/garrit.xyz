@@ -1,7 +1,7 @@
 ---
 title: "My App Defaults (Late 2023)"
 date: "2023-11-07"
-tags: "100DaysToOffload, note, fun, life, random"
+tags: ["100DaysToOffload", "note", "fun", "life", "random"]
 ---
 
 Apparently there's currently a thing where people share their preferred apps. If you like this format, check out Robb Knight's [list of App Defaults blog posts](https://defaults.rknight.me/).

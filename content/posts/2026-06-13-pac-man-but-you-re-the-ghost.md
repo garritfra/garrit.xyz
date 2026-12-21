@@ -1,7 +1,7 @@
 ---
 title: "Pac-Man, but you're the ghost"
 date: "2026-06-13"
-tags: "guide, note, random, tech"
+tags: ["guide", "note", "random", "tech"]
 ---
 
 I always felt a little bad for the ghosts in Pac-Man. They patrol the maze, they corner the guy, and then he eats a glowing pellet and suddenly they're the ones running for their lives. So I built a small game where you finally get to play the other side.

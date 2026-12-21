@@ -1,0 +1,22 @@
+{{- /*
+Returns up to five posts that share a topic with the given post. Tags like
+"note" say nothing about the topic and are ignored.
+*/ -}}
+{{- $nonTopic := apply site.Params.nonTopicTags "lower" "." }}
+{{- $topics := slice }}
+{{- range .Params.tags }}
+	{{- if not (in $nonTopic (lower .)) }}
+		{{- $topics = $topics | append . }}
+	{{- end }}
+{{- end }}
+
+{{- $related := slice }}
+{{- with $topics }}
+	{{- $opts := dict
+		"document" $
+		"indices" (slice "tags")
+		"namedSlices" (slice (keyVals "tags" $topics))
+	}}
+	{{- $related = (partial "posts.html" .).Related $opts | first 5 }}
+{{- end }}
+{{- return $related }}
