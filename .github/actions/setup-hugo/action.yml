@@ -1,0 +1,20 @@
+name: Setup Hugo
+description: Installs the Hugo version pinned in .github/hugo/Dockerfile
+
+runs:
+  using: composite
+  steps:
+    - name: Read Hugo version
+      id: version
+      shell: bash
+      run: |
+        version=$(sed -n 's/^FROM .*:v\(.*\)$/\1/p' .github/hugo/Dockerfile)
+        if [ -z "$version" ]; then
+          echo "::error file=.github/hugo/Dockerfile::Could not read the Hugo version"
+          exit 1
+        fi
+        echo "hugo=$version" >> "$GITHUB_OUTPUT"
+
+    - uses: peaceiris/actions-hugo@v3
+      with:
+        hugo-version: ${{ steps.version.outputs.hugo }}

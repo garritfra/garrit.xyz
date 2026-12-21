@@ -6,7 +6,8 @@ https://garrit.xyz
 
 ## Development
 
-Install Hugo (the version is pinned in `.github/workflows/ci.yaml`) and run:
+Install Hugo (the version used in CI is pinned in `.github/hugo/Dockerfile`,
+and Dependabot opens a pull request for each new release) and run:
 
 ```
 make serve    # dev server on http://localhost:1313
