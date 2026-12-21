@@ -1,4 +1,4 @@
 "ignoredFiles": [
-    "public/assets/white_flag.png",
-    "public/favicon.svg"
+    "static/assets/white_flag.png",
+    "static/favicon.svg"
 ]

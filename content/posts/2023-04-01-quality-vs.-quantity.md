@@ -1,7 +1,7 @@
 ---
 title: "Quality vs. Quantity"
 date: "2023-04-01"
-tags: "100DaysToOffload, note, opinion, meta, writing, life"
+tags: ["100DaysToOffload", "note", "opinion", "meta", "writing", "life"]
 ---
 
 The amount and quality of the posts on this blog strongly depends on my mood. Some times I want to write about every thought that crosses my mind, leading to 4+ average- to low-quality posts a week. I think I'm in one of these phases right now.

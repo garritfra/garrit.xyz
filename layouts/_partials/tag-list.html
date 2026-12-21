@@ -1,0 +1,7 @@
+{{- with .GetTerms "tags" }}
+<ul class="tag-list" aria-label="Tags">
+	{{- range . }}
+	<li><a href="{{ partial "url.html" (dict "page" .) }}" rel="tag">#{{ .LinkTitle }}</a></li>
+	{{- end }}
+</ul>
+{{- end }}

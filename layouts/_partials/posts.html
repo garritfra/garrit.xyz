@@ -1,0 +1,2 @@
+{{- /* Returns all listed blog posts, newest first. */ -}}
+{{- return (where site.RegularPages "Section" "posts").ByDate.Reverse }}

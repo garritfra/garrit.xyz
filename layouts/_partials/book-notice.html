@@ -1,0 +1,23 @@
+{{- with site.Params.book }}
+<div class="notice">
+	<p>
+		I invite you to read my new book
+		<a href="{{ .url }}" target="_blank" rel="noopener">{{ .title }}</a>.
+		Becoming a member on
+		<a href="{{ .membershipURL }}" target="_blank" rel="noopener">Buy Me a Coffee</a>
+		will grant you free access to the book!
+	</p>
+	{{- with resources.Get .cover }}
+		{{- $image := .Resize "600x webp" }}
+	<a href="{{ site.Params.book.extrasURL }}">
+		<img
+			src="{{ $image.RelPermalink }}"
+			width="{{ $image.Width }}"
+			height="{{ $image.Height }}"
+			alt="Cover of Five Years of Blogging"
+			loading="lazy"
+			decoding="async">
+	</a>
+	{{- end }}
+</div>
+{{- end }}

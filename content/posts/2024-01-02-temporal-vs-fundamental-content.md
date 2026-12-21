@@ -1,7 +1,7 @@
 ---
 title: "Temporal vs. fundamental content"
 date: "2024-01-02"
-tags: "note, quote, life"
+tags: ["note", "quote", "life"]
 ---
 
 I just read [this comment](https://news.ycombinator.com/item?id=38829907) on a thread on HackerNews which resonated with me:

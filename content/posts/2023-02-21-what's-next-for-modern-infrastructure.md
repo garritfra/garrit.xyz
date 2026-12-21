@@ -1,7 +1,8 @@
 ---
+url: "/posts/2023-02-21-what's-next-for-modern-infrastructure.html"
 title: "What's next for modern infrastructure?"
 date: "2023-02-21"
-tags: "note, infrastructure, kubernetes, 100DaysToOffload, tech"
+tags: ["note", "infrastructure", "kubernetes", "100DaysToOffload", "tech"]
 ---
 
 Modern infrastructure is incredibly complex. I identified 4 main "levels" of infrastructure abstraction:

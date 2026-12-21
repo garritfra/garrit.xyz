@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{- $posts := partial "posts.html" . }}
+<p>
+	<a href="{{ partial "url.html" (dict "page" (index (shuffle $posts) 0)) }}" data-random-post>✨ Random Post ✨</a>
+	·
+	<a href="{{ partial "url.html" (dict "page" (site.GetPage "/tags")) }}">Filter by tag</a>
+</p>
+<hr>
+{{ partial "post-list.html" $posts }}
+
+{{- /* Lets /posts?tags=<tag>, used by the previous site, forward to the tag page. */}}
+{{- $tags := slice }}
+{{- range site.Taxonomies.tags }}
+	{{- $slug := path.Base (partial "url.html" (dict "page" .Page)) }}
+	{{- $tags = $tags | append (dict "name" .Page.Title "slug" $slug) }}
+{{- end }}
+<script type="application/json" id="tag-index">{{ $tags | jsonify | safeJS }}</script>
+{{ end }}

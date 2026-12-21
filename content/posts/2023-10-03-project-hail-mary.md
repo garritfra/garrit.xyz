@@ -1,7 +1,7 @@
 ---
 title: "Project Hail Mary"
 date: "2023-10-03"
-tags: "100DaysToOffload, note, books, review"
+tags: ["100DaysToOffload", "note", "books", "review"]
 ---
 
 I just finished the book [Project Hail Mary](https://wikipedia.org/wiki/Project_Hail_Mary) by Andy Weir. Rating: ⭐⭐⭐⭐⭐

@@ -1,7 +1,7 @@
 ---
 title: "I sold my car"
 date: "2024-05-08"
-tags: "note, life"
+tags: ["note", "life"]
 ---
 
 I grew up in the countryside, where busses only came once an hour, but only until 7 PM. And on the weekend, you **really** had to plan ahead. Living without a car was almost unthinkable.

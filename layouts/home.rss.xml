@@ -1,0 +1,17 @@
+{{- partial "rss.xml" (dict
+	"title" "garrit.xyz"
+	"link" (partial "url.html" (dict "page" site.Home "absolute" true))
+	"self" (.OutputFormats.Get "rss").Permalink
+	"pages" (partial "posts.html" .)
+) }}
+{{- /* Hugo can't name term feeds freely, so publish one feed per tag from here. */}}
+{{- range site.Taxonomies.tags }}
+	{{- $self := printf "feeds/%s.xml" .Page.Title }}
+	{{- $feed := partial "rss.xml" (dict
+		"title" (printf "garrit.xyz – #%s" .Page.Title)
+		"link" (partial "url.html" (dict "page" .Page "absolute" true))
+		"self" ($self | absURL)
+		"pages" .Pages.ByDate.Reverse
+	) }}
+	{{- $_ := resources.FromString $self $feed | resources.Publish }}
+{{- end }}

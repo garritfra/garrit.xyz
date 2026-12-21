@@ -1,7 +1,7 @@
 ---
 title: "Host your own LLM"
 date: "2024-06-17"
-tags: "infrastructure, guide, note, homelab, tech, llm, ai"
+tags: ["infrastructure", "guide", "note", "homelab", "tech", "llm", "ai"]
 ---
 
 I'm currently dipping my toes into Large Language Models (LLMs, or "AI") and what you can do with them. It's a fascinating topic, so expect some more posts on this in the coming days and weeks.

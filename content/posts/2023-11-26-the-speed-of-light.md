@@ -1,7 +1,7 @@
 ---
 title: "The speed of light"
 date: "2023-11-26"
-tags: "100DaysToOffload, note, random, space"
+tags: ["100DaysToOffload", "note", "random", "space"]
 ---
 
 If you could bend light, it could orbit the earth 7.5 times in one second.

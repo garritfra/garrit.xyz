@@ -1,7 +1,7 @@
 ---
 title: "About my ADHD"
 date: "2022-12-07"
-tags: "note, 100DaysToOffload, life"
+tags: ["note", "100DaysToOffload", "life"]
 ---
 
 I was that kid who would would throw pencils at classmates, hit a random guy in

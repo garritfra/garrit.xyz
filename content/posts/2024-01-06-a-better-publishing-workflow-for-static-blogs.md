@@ -1,7 +1,7 @@
 ---
 title: "A better publishing workflow for static blogs"
 date: "2024-01-06"
-tags: "guide, note, meta, writing, web, github, tech"
+tags: ["guide", "note", "meta", "writing", "web", "github", "tech"]
 ---
 
 In my [post](/posts/2023-12-23-100daystooffload-i-made-it) celebrating the completion of my `#100DaysToOffload` challenge, I teased that "I built myself a handy script that turns the contents of a GitHub issue into a pull request, ready to be merged as a blog post". I didn't believe this was such a big deal, but a couple of readers actually reached out to me to ask about this.

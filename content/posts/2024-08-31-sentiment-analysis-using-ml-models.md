@@ -1,7 +1,7 @@
 ---
 title: "Sentiment analysis using ML models"
 date: "2024-08-31"
-tags: "note, tech, ai"
+tags: ["note", "tech", "ai"]
 ---
 
 I just rewrote parts of my [Positive Hacker News RSS Feed](https://github.com/garritfra/positive_hackernews) project to use an ML model to filter out any negative news from the Hacker News timeline. This method is far more reliable than the previous method of using a [rule-based sentiment analyzer](https://www.nltk.org/api/nltk.sentiment.vader.html) through NLTK.

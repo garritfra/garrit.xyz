@@ -1,7 +1,7 @@
 ---
 title: "PSA: RSS feed changes"
 date: "2023-07-06"
-tags: "100DaysToOffload, note, meta, rss"
+tags: ["100DaysToOffload", "note", "meta", "rss"]
 ---
 
 If you're subscribed to this blog via [RSS](/rss.xml), you will soon likely see

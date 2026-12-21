@@ -1,0 +1,37 @@
+{{- /*
+Renders an RSS 2.0 feed with the full content of each post.
+
+Context: dict with
+	title     the channel title
+	link      the channel link
+	self      the absolute URL of the feed
+	pages     the posts to include
+*/ -}}
+{{- $pages := .pages | first site.Config.Services.RSS.Limit -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>{{ .title }}</title>
+		<link>{{ .link }}</link>
+		<description>{{ site.Copyright }}</description>
+		<language>{{ site.Language.Locale }}</language>
+		<generator>Hugo</generator>
+		{{- with $pages }}
+		<lastBuildDate>{{ (index . 0).Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+		{{- end }}
+		<atom:link href="{{ .self }}" rel="self" type="application/rss+xml" />
+		{{- range $pages }}
+		{{- $url := partial "url.html" (dict "page" . "absolute" true) }}
+		<item>
+			<title>{{ .Title }}</title>
+			<link>{{ $url }}?utm_source=rss</link>
+			<guid>{{ $url }}</guid>
+			<pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+			{{- range .Params.tags }}
+			<category>{{ . }}</category>
+			{{- end }}
+			<description>{{ .Content | transform.XMLEscape | safeHTML }}</description>
+		</item>
+		{{- end }}
+	</channel>
+</rss>

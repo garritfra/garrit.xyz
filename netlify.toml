@@ -1,0 +1,17 @@
+# Netlify builds deploy previews for pull requests. Production is served from
+# GitHub Pages (see .github/workflows/deploy.yml).
+#
+# Hugo is installed from the version pinned in .github/hugo/Dockerfile, so CI,
+# deploys and previews always use the same version.
+#
+# baseURL is not overridden, so canonical links and feeds keep pointing to
+# garrit.xyz. All other links are root-relative and work on any domain.
+
+[build]
+publish = "public"
+command = '''
+  set -e
+  version=$(sed -n 's/^FROM .*:v\(.*\)$/\1/p' .github/hugo/Dockerfile)
+  curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-amd64.tar.gz" | tar -xz -C /tmp hugo
+  /tmp/hugo build --gc --minify
+'''

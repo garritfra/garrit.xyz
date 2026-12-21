@@ -1,0 +1,13 @@
+{{- $siteTitle := cond .IsHome site.Title (.Params.siteTitle | default site.Params.defaultSiteTitle) }}
+<header class="header">
+	<nav class="header__nav" aria-label="Main navigation">
+		<a href="{{ partial "url.html" (dict "page" site.Home) }}" class="header__logo">{{ $siteTitle }}</a>
+		<ul class="header__links">
+			{{- range site.Menus.main }}
+			<li>
+				<a href="{{ partial "menu-url.html" . }}" {{- if or ($.IsMenuCurrent .Menu .) ($.HasMenuCurrent .Menu .) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+			</li>
+			{{- end }}
+		</ul>
+	</nav>
+</header>

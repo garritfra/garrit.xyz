@@ -1,7 +1,7 @@
 ---
 title: "Pandoc: Convert links to footnotes (the easy way)"
 date: "2024-04-04"
-tags: "guide, note, writing, til, tech, programming, pandoc"
+tags: ["guide", "note", "writing", "til", "tech", "programming", "pandoc"]
 ---
 
 Pandoc has [a feature](https://pandoc.org/MANUAL.html#links) to covert links to footnotes. Unfortunately, this only applies to LaTeX documents. Since I want to stay away from LaTeX for reasons of bloat, I was looking for a more universal approach.

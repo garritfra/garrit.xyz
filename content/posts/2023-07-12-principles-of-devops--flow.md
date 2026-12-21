@@ -1,10 +1,10 @@
 ---
 title: "Principles of DevOps: Flow"
 date: "2023-07-12"
-tags: "100DaysToOffload, note, practices, devops, PrinciplesOfDevOps, tech"
+tags: ["100DaysToOffload", "note", "practices", "devops", "PrinciplesOfDevOps", "tech"]
 ---
 
-> This post is part of a series called [Principles of DevOps](/posts?tags=PrinciplesOfDevOps).
+> This post is part of a series called [Principles of DevOps](/tags/PrinciplesOfDevOps).
 
 "Flow" refers to the performance of a system, as opposed to the performance of a specific silo or department.
 

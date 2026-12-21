@@ -1,7 +1,7 @@
 ---
 title: "No matter what you do, always leave a breadcrumb"
 date: "2025-05-20"
-tags: "note, practices, writing, life, tech"
+tags: ["note", "practices", "writing", "life", "tech"]
 ---
 
 This applies to work tasks just as much as it applies to hobbies. No matter what you do, always create some sort of breadcrumb that you or someone else can pick up down the line.

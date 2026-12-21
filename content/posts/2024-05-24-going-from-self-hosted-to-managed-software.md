@@ -1,7 +1,7 @@
 ---
 title: "Going from self hosted to managed software"
 date: "2024-05-24"
-tags: "infrastructure, note, learnings, opinion, homelab, tech"
+tags: ["infrastructure", "note", "learnings", "opinion", "homelab", "tech"]
 ---
 
 Some time ago I was heavily into [self hosting my own software](https://garrit.xyz/posts/2022-09-26-self-hosted-software-im-thankful-for). Over time though, it became apparent that maintaining these services is a huge burden. I either abandoned most of the services or found a replacement that suits my needs and saves me time that's better spent on other things in life.

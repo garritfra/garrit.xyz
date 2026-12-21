@@ -1,7 +1,7 @@
 ---
 title: Notes on pruning chinese elms
 date: "2021-12-24"
-tags: "bonsai, note, guide, 100DaysToOffload"
+tags: ["bonsai", "note", "guide", "100DaysToOffload"]
 ---
 
 I recently bought a chinese elm bonsai. To keep it alive and healthy, I devoted

@@ -1,0 +1,7 @@
+{{- /* Plausible Analytics. Cookie-free, see /privacy. Only loaded in production builds. */ -}}
+{{- if hugo.IsProduction }}
+	{{- with site.Params.analytics }}
+<script defer data-domain="{{ .domain }}" src="{{ .script }}"></script>
+<script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+	{{- end }}
+{{- end }}

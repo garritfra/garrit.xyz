@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+	<head>
+		{{ partial "head/meta.html" . }}
+		{{ partial "head/css.html" . }}
+		{{ partial "head/js.html" . }}
+		{{ partial "head/analytics.html" . }}
+	</head>
+	<body
+		{{- with .File }} data-edit-url="{{ site.Params.editURL }}{{ .Path }}"{{ end }}
+		{{- block "body-attrs" . }}{{ end }}>
+		{{ partial "header.html" . }}
+		<main id="content">
+			{{ block "main" . }}{{ end }}
+		</main>
+		{{ partial "footer.html" . }}
+	</body>
+</html>

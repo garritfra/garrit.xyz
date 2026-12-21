@@ -1,0 +1,23 @@
+.footer {
+	margin-top: 4rem;
+	padding: 2rem 1rem 1.5rem;
+	color: var(--text-light);
+	font-size: 0.9rem;
+	text-align: center;
+	border-top: 1px solid var(--border);
+}
+
+.footer a {
+	text-decoration: underline;
+}
+
+.footer__links {
+	text-align: left;
+	margin-bottom: 3rem;
+}
+
+.footer__links ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}

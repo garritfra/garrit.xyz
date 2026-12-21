@@ -1,7 +1,7 @@
 ---
 title: "Testing SMTP connections"
 date: "2024-06-27"
-tags: "infrastructure, guide, note, learnings, tech"
+tags: ["infrastructure", "guide", "note", "learnings", "tech"]
 ---
 
 Just a quick note to my future self on how to test a SMTP connection with nothing but a tiny busybox container.

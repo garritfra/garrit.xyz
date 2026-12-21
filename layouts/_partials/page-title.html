@@ -1,0 +1,14 @@
+{{- /*
+Returns the title of a page. Pages without a title in their front matter use
+their first top-level heading instead.
+*/ -}}
+{{- $title := "" }}
+{{- if not .IsHome }}
+	{{- $title = .Title }}
+	{{- if not $title }}
+		{{- with index .Fragments.Headings 0 }}
+			{{- if eq .Level 1 }}{{ $title = .Title | plainify }}{{ end }}
+		{{- end }}
+	{{- end }}
+{{- end }}
+{{- return $title }}

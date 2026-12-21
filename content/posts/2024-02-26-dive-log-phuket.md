@@ -1,7 +1,7 @@
 ---
 title: "Dive Log: Phuket"
 date: "2024-02-26"
-tags: "note, life, diving, divelog"
+tags: ["note", "life", "diving", "divelog"]
 ---
 
 I just became a certified diver! 🥳

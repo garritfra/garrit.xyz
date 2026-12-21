@@ -1,7 +1,7 @@
 ---
 title: "🔗 Linkdump: Software Development"
 date: "2023-09-11"
-tags: "note, 100DaysToOffload, linkdump, programming, tech"
+tags: ["note", "100DaysToOffload", "linkdump", "programming", "tech"]
 ---
 
 Today, my feed is full of super interesting links. Here's a bunch of them, in no particular order. Some of them might be a bit older, but just as interesting:

@@ -1,7 +1,7 @@
 ---
 title: "Fixing corrupted Home Assistant energy statistics"
 date: "2026-05-29"
-tags: "guide, note, homeassistant, homelab, tech, sqlite, programming"
+tags: ["guide", "note", "homeassistant", "homelab", "tech", "sqlite", "programming"]
 ---
 
 > **TL;DR:** My meter dropped offline for ~13 days. Home Assistant's long-term stats came back wrong — a -4,500 kWh bar, a phantom 862 kWh solar spike. The dashboard is a *view*. The truth is in the `statistics` table. You fix it with one `SELECT` to find the damage and one `UPDATE` to undo it.

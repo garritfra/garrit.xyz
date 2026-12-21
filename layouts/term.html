@@ -1,0 +1,13 @@
+{{ define "main" }}
+<article class="page">
+	<header class="page__info">
+		<h1>#{{ .Title }}</h1>
+		<p>
+			<a href="{{ partial "feed-url.html" . }}">RSS feed</a>
+			·
+			<a href="{{ partial "url.html" (dict "page" .Parent) }}">All tags</a>
+		</p>
+	</header>
+	{{ partial "post-list.html" .Pages.ByDate.Reverse }}
+</article>
+{{ end }}

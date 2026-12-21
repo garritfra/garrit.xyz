@@ -1,14 +1,14 @@
 ---
 title: "Principles of DevOps: Introduction"
 date: "2023-07-11"
-tags: "note, practices, devops, PrinciplesOfDevOps, 100DaysToOffload, tech"
+tags: ["note", "practices", "devops", "PrinciplesOfDevOps", "100DaysToOffload", "tech"]
 ---
 
 I recently changed roles in my company, and I can officially call myself a "DevOps Engineer" now. But what does that really mean?
 
 In an attempt to write down my thoughts about this topic, I'm starting a series of blog posts called "Principles of DevOps". I'm usually very bad at sticking to things, so I'm curious to see if this series will lead anywhere.
 
-To collect the posts of this series, I created a tag called [#PrinciplesOfDevOps](/posts?tags=PrinciplesOfDevOps). If you're reading this in the future, be sure to check out this tag to see all installments.
+To collect the posts of this series, I created a tag called [#PrinciplesOfDevOps](/tags/PrinciplesOfDevOps). If you're reading this in the future, be sure to check out this tag to see all installments.
 
 ## What is DevOps?
 
