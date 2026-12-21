@@ -141,6 +141,7 @@
 }
 
 .project-list li {
+	position: relative;
 	margin: 0;
 	padding: 1rem 1.125rem;
 	border: 1px solid var(--border);
@@ -148,11 +149,14 @@
 	color: var(--text-muted);
 	font-size: 0.9375rem;
 	line-height: 1.55;
-	transition: border-color 0.15s ease;
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease;
 }
 
 .project-list li:hover {
 	border-color: var(--border-strong);
+	background-color: var(--surface);
 }
 
 .project-list strong {
@@ -166,8 +170,33 @@
 	text-decoration: none;
 }
 
-.project-list strong a:hover {
+/* The title link covers the whole card, so the card is clickable while
+   remaining a single link for keyboards and screen readers. */
+.project-list strong a::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border-radius: var(--radius-lg);
+}
+
+.project-list strong a:focus-visible {
+	outline: none;
+}
+
+.project-list strong a:focus-visible::after {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.project-list li:hover strong a,
+.project-list strong a:focus-visible {
 	color: var(--accent);
+}
+
+/* Other links in a card stay clickable above the covering title link. */
+.project-list li a:not(strong a) {
+	position: relative;
+	z-index: 1;
 }
 
 /* Lists of links with muted details, e.g. "Title – Publisher, Date". */
