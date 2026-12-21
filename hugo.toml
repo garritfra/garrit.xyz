@@ -179,3 +179,12 @@ target = 'static'
 [[module.mounts]]
 source = 'static/assets/five-years-of-blogging-cover-3d.png'
 target = 'assets/images/five-years-of-blogging-cover-3d.png'
+
+# Let the development server resolve /posts/foo to /posts/foo.html, like
+# GitHub Pages does in production. Only applies when no file exists at the
+# requested path, so static files are served as usual. Slugs may contain dots.
+[[server.redirects]]
+fromRe = '^(/.*[^/])$'
+to = '$1.html'
+status = 200
+force = false

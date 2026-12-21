@@ -17,7 +17,7 @@ No Node.js, npm or Dart Sass is needed. CSS and JavaScript are bundled by Hugo.
 
 > The site is published with `uglyURLs`, so pages are files like `posts/foo.html`.
 > GitHub Pages serves them at `/posts/foo`, which is how all links are written.
-> The local dev server doesn't, so open `/posts/foo.html` there.
+> The dev server does the same through a rewrite rule in `hugo.toml`.
 
 ## Generating posts
 
