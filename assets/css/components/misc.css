@@ -1,29 +1,16 @@
-.search input[type="search"],
-.search input[type="submit"] {
-	height: 2.5rem;
-	vertical-align: middle;
+/* Search forms embedded in content: <form class="search">. */
+.search {
+	display: flex;
+	gap: 0.5rem;
+	max-width: 28rem;
+	margin: 0 0 1.5rem;
 }
 
 .search input[type="search"] {
-	margin-bottom: 0;
-}
-
-.notice img {
-	display: block;
-	max-width: 100%;
-	margin: 0 auto;
-}
-
-.heading-anchor {
-	margin-left: 0.3em;
-	font-size: 0.7em;
-	text-decoration: none;
-	opacity: 0;
-}
-
-:is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
-.heading-anchor:focus {
-	opacity: 0.6;
+	flex: 1;
+	min-width: 0;
+	width: auto;
+	margin: 0;
 }
 
 .snow {
@@ -33,11 +20,4 @@
 	height: 100vh;
 	pointer-events: none;
 	z-index: 1;
-}
-
-.embed {
-	display: block;
-	width: 100%;
-	max-width: 100%;
-	border: 0;
 }

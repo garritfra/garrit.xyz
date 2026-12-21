@@ -1,0 +1,3 @@
+{{- /* Feeds get plain headings, without the section links of render-heading.html. */ -}}
+<h{{ .Level }} id="{{ .Anchor }}">{{ .Text }}</h{{ .Level }}>
+{{- /**/ -}}

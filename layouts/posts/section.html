@@ -1,12 +1,25 @@
 {{ define "main" }}
 {{- $posts := partial "posts.html" . }}
-<p>
-	<a href="{{ partial "url.html" (dict "page" (index (shuffle $posts) 0)) }}" data-random-post>✨ Random Post ✨</a>
-	·
-	<a href="{{ partial "url.html" (dict "page" (site.GetPage "/tags")) }}">Filter by tag</a>
-</p>
-<hr>
-{{ partial "post-list.html" $posts }}
+<div class="page">
+	<header class="page__header">
+		<h1>{{ .Title }}</h1>
+		<p class="page__lead">{{ len $posts }} posts, written since {{ (index (last 1 $posts) 0).Date.Year }}.</p>
+		<ul class="button-row">
+			<li><a class="button button--small button--secondary" href="{{ partial "url.html" (dict "page" (index (shuffle $posts) 0)) }}" data-random-post>Random Post</a></li>
+			<li><a class="button button--small button--secondary" href="{{ partial "url.html" (dict "page" (site.GetPage "/tags")) }}">Filter by Tag</a></li>
+			{{- with site.Home.OutputFormats.Get "rss" }}
+			<li><a class="button button--small button--secondary" href="{{ .RelPermalink }}">RSS Feed</a></li>
+			{{- end }}
+		</ul>
+	</header>
+
+	{{- range $posts.GroupByDate "2006" }}
+	<section class="archive__group" aria-labelledby="year-{{ .Key }}">
+		<h2 class="archive__year" id="year-{{ .Key }}">{{ .Key }}</h2>
+		{{ partial "post-list.html" (dict "pages" .Pages "dateFormat" "Jan 2") }}
+	</section>
+	{{- end }}
+</div>
 
 {{- /* Lets /posts?tags=<tag>, used by the previous site, forward to the tag page. */}}
 {{- $tags := slice }}

@@ -59,6 +59,13 @@ hugo.toml           site configuration, menus and parameters
 - **RSS**: `/rss.xml` with the 10 newest posts, and one feed per tag at `/feeds/<tag>.xml`.
 - **Tags**: `/tags/`, and `/tags/<tag>` for every tag. Old `/posts?tags=<tag>` links redirect.
 - **Related posts**: "Continue Reading" under each post, based on shared topic tags.
+- **Callouts**: quotes starting with `**Note**:`, `**Tip**:`, `**Warning**:`, `**TL;DR**:`
+  (and a few more, see `layouts/_markup/render-blockquote.html`) or GitHub-style
+  `> [!NOTE]` alerts are highlighted.
+- **Images**: standalone images become figures; the image title is the caption:
+  `![Alt text](/image.jpg "Caption")`.
+- **Syntax highlighting**: for code blocks with a language, colored by `assets/css/elements/syntax.css`.
+- **Block classes**: add a class below a Markdown block, e.g. `{.project-list}`.
 - **Edit on GitHub**: press `.` on any page, or append `/edit` to a URL.
 - **Analytics**: cookie-free [Plausible](https://plausible.io), in production builds only.
 - **Snow**: on the home page in December, unless the visitor prefers reduced motion.

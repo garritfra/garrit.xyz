@@ -9,7 +9,7 @@
 * [Todo List](/todo)
 * [Impossible List](/impossible)
 
-# Search
+## Search
 
 Looking for anything specific? This handy-dandy search field might get you there!
 
@@ -18,4 +18,3 @@ Looking for anything specific? This handy-dandy search field might get you there
     <input type="hidden" name="sites" value="garrit.xyz" />
     <input type="submit" value="Search" />
 </form>
-<br />

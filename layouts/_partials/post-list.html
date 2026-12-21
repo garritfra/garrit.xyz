@@ -1,9 +1,19 @@
-{{- with . }}
+{{- /*
+Renders a list of posts with their dates.
+
+Context: dict with
+	pages       the posts
+	dateFormat  Go layout for the date (default: see date.html)
+*/ -}}
+{{- $format := .dateFormat }}
+{{- with .pages }}
 <ul class="post-list">
-	{{- range . }}
+	{{- range $page := . }}
 	<li class="post-list__item">
-		<time class="post-list__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
-		<a href="{{ partial "url.html" (dict "page" .) }}">{{ .LinkTitle }}</a>
+		<a class="post-list__link" href="{{ partial "url.html" (dict "page" $page) }}">{{ $page.LinkTitle }}</a>
+		<time class="post-list__date" datetime="{{ $page.Date.Format "2006-01-02" }}">
+			{{- with $format }}{{ $page.Date.Format . }}{{ else }}{{ partial "date.html" $page.Date }}{{ end -}}
+		</time>
 	</li>
 	{{- end }}
 </ul>

@@ -1,35 +1,47 @@
 code,
 pre,
-pre span,
 kbd,
 samp {
 	font-family: var(--mono-font);
-	color: var(--code);
+	font-size: 0.875em;
 }
 
-kbd {
-	color: var(--preformatted);
-	border: 1px solid var(--preformatted);
-	border-bottom: 3px solid var(--preformatted);
-	border-radius: 5px;
-	padding: 0.1rem 0.4rem;
+code {
+	padding: 0.15em 0.35em;
+	border-radius: var(--radius-sm);
+	background-color: var(--code-bg);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+	overflow-wrap: break-word;
 }
 
 pre {
-	padding: 1rem 1.4rem;
+	margin: 0 0 1.5rem;
+	padding: 1rem 1.25rem;
 	max-width: 100%;
 	overflow: auto;
-	color: var(--preformatted);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background-color: var(--surface);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	tab-size: 4;
 }
 
 pre code {
-	color: var(--preformatted);
-	background: none;
-	margin: 0;
 	padding: 0;
+	border-radius: 0;
+	background: none;
+	font-size: inherit;
 }
 
-p code {
-	padding: 0.2em 0.35em;
-	white-space: pre;
+kbd {
+	padding: 0.1em 0.4em;
+	border: 1px solid var(--border-strong);
+	border-bottom-width: 2px;
+	border-radius: var(--radius-sm);
+	background-color: var(--surface);
+	color: var(--text);
+	font-size: 0.8em;
+	white-space: nowrap;
 }

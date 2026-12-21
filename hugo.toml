@@ -36,8 +36,24 @@ limit = 10
 # Content is authored by the site owner and embeds audio, iframes and forms.
 unsafe = true
 
+[markup.goldmark.parser]
+# Lets the image render hook turn standalone images into figures.
+wrapStandAloneImageWithinParagraph = false
+
+# Lets content add classes to blocks, e.g. `{.project-list}` below a list.
+[markup.goldmark.parser.attribute]
+block = true
+
+# Code blocks with a language get CSS classes, colored by
+# assets/css/elements/syntax.css to match the site's palette.
 [markup.highlight]
-codeFences = false
+codeFences = true
+noClasses = false
+guessSyntax = false
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
 
 [related]
 includeNewer = true
@@ -118,7 +134,7 @@ name = 'Contact'
 pageRef = '/contact'
 weight = 20
 [[menus.main]]
-name = 'More ...'
+name = 'More'
 pageRef = '/links'
 weight = 30
 

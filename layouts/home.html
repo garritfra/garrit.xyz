@@ -7,6 +7,9 @@
 	</div>
 
 	<h2>Recent posts</h2>
-	{{ partial "post-list.html" (partial "posts.html" . | first 5) }}
+	{{ partial "post-list.html" (dict "pages" (partial "posts.html" . | first 5)) }}
+	{{- with site.GetPage "/posts" }}
+	<p class="page__more"><a href="{{ partial "url.html" (dict "page" .) }}">View all posts →</a></p>
+	{{- end }}
 </article>
 {{ end }}

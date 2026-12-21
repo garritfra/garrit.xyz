@@ -1,31 +1,205 @@
-.page__info {
-	width: 100%;
-	max-width: 768px;
-	margin: 0 auto;
-	padding: 2rem 0;
+.page__header {
+	margin-bottom: 2.5rem;
 }
 
-.page__info h1 {
-	max-width: 500px;
-	margin: 0 0 0.66rem;
+.page__header h1 {
+	margin-bottom: 0.75rem;
 }
 
-.page__date {
-	color: var(--text-light);
+.page__lead {
+	margin: 0 0 1.25rem;
+	color: var(--text-muted);
+	font-size: var(--text-lg);
+	line-height: 1.6;
 }
 
-@media (min-width: 768px) {
-	.page__info {
-		text-align: center;
+.page__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+	margin: 0 0 1rem;
+	color: var(--text-muted);
+	font-size: 0.9375rem;
+}
+
+.page__meta a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.page__meta a:hover {
+	color: var(--text);
+	text-decoration: underline;
+}
+
+.page__meta-separator {
+	color: var(--border-strong);
+}
+
+.page__header > :last-child {
+	margin-bottom: 0;
+}
+
+/* Pages whose title is a "# Heading" in the Markdown content. */
+.page__body > h1:first-child {
+	margin-bottom: 1.5rem;
+}
+
+.page__body > :last-child {
+	margin-bottom: 0;
+}
+
+/* Below a post: reply and share actions, then related posts. */
+
+.page__footer {
+	margin-top: 3rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--border);
+}
+
+.section-title {
+	margin: 0 0 1rem;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.page__section {
+	margin-top: 3.5rem;
+}
+
+.page__section > .section-title {
+	margin-bottom: 0.5rem;
+}
+
+/* Blog posts */
+
+.post > .page__header:has(+ .tag-list) {
+	margin-bottom: 1rem;
+}
+
+.post > .tag-list {
+	margin-bottom: 2.5rem;
+}
+
+.toc {
+	margin: -0.5rem 0 2.5rem;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.toc summary {
+	color: var(--text);
+	font-size: var(--text-sm);
+}
+
+.toc ul {
+	margin: 0;
+	padding-left: 1.1em;
+}
+
+.toc > nav > ul {
+	padding-left: 1.1em;
+}
+
+.toc li {
+	margin: 0.35rem 0;
+}
+
+.toc a {
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.toc a:hover {
+	color: var(--accent);
+}
+
+.post-nav {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin-top: 2.5rem;
+}
+
+.post-nav__link {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	color: var(--text);
+	line-height: 1.4;
+	text-decoration: none;
+	transition: border-color 0.15s ease;
+}
+
+.post-nav__link:hover {
+	border-color: var(--border-strong);
+	color: var(--text);
+}
+
+.post-nav__link--newer {
+	grid-column: 2;
+	text-align: right;
+}
+
+.post-nav__label {
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+}
+
+.post-nav__title {
+	font-weight: 500;
+}
+
+.post-nav__link:hover .post-nav__title {
+	color: var(--accent);
+}
+
+/* On small screens, start reading right away: tags move below the post. */
+@media (max-width: 560px) {
+	.post {
+		display: flex;
+		flex-direction: column;
 	}
 
-	.page__info h1 {
-		margin: 0 auto 0.66rem;
+	.post > .page__header,
+	.post > .page__header:has(+ .tag-list) {
+		margin-bottom: 2rem;
+	}
+
+	.post > .tag-list {
+		order: 1;
+		margin: 2.5rem 0 0;
+	}
+
+	.post > .page__footer {
+		order: 2;
+		margin-top: 1.5rem;
+	}
+
+	.post > .post-nav {
+		order: 3;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.post-nav__link--newer {
+		grid-column: auto;
+		text-align: left;
+	}
+
+	.post > .page__section {
+		order: 4;
 	}
 }
 
-@media (min-width: 1440px) {
-	.page__info {
-		padding: 3rem 0;
-	}
+.page__more {
+	margin: 1.25rem 0 0;
+	font-size: 0.9375rem;
+	font-weight: 500;
 }

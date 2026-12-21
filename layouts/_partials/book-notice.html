@@ -1,23 +1,30 @@
 {{- with site.Params.book }}
-<div class="notice">
-	<p>
-		I invite you to read my new book
-		<a href="{{ .url }}" target="_blank" rel="noopener">{{ .title }}</a>.
-		Becoming a member on
-		<a href="{{ .membershipURL }}" target="_blank" rel="noopener">Buy Me a Coffee</a>
-		will grant you free access to the book!
-	</p>
+{{- $parts := split .title ": " }}
+<div class="book">
 	{{- with resources.Get .cover }}
-		{{- $image := .Resize "600x webp" }}
-	<a href="{{ site.Params.book.extrasURL }}">
+		{{- /* The render has a lot of transparent padding around the book. */}}
+		{{- $image := (.Crop "760x900 Center").Resize "240x webp" }}
+	<a class="book__cover" href="{{ site.Params.book.extrasURL }}" tabindex="-1" aria-hidden="true">
 		<img
 			src="{{ $image.RelPermalink }}"
 			width="{{ $image.Width }}"
 			height="{{ $image.Height }}"
-			alt="Cover of Five Years of Blogging"
+			alt=""
 			loading="lazy"
 			decoding="async">
 	</a>
 	{{- end }}
+	<div class="book__body">
+		<p class="book__label">My Book</p>
+		<p class="book__title">{{ index $parts 0 }}</p>
+		<p class="book__text">
+			{{- with after 1 $parts }}{{ delimit . ": " }}. {{ end -}}
+			Becoming a member on Buy Me a Coffee grants you free access to the book!
+		</p>
+		<ul class="button-row">
+			<li><a class="button button--small" href="{{ .url }}" target="_blank" rel="noopener">Get the book</a></li>
+			<li><a class="button button--small button--secondary" href="{{ .membershipURL }}" target="_blank" rel="noopener">Buy me a tea</a></li>
+		</ul>
+	</div>
 </div>
 {{- end }}

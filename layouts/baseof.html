@@ -9,6 +9,7 @@
 	<body
 		{{- with .File }} data-edit-url="{{ site.Params.editURL }}{{ .Path }}"{{ end }}
 		{{- block "body-attrs" . }}{{ end }}>
+		<a class="skip-link" href="#content">Skip to content</a>
 		{{ partial "header.html" . }}
 		<main id="content">
 			{{ block "main" . }}{{ end }}

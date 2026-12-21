@@ -1,75 +1,48 @@
-button,
-[role="button"],
-input[type="submit"],
-input[type="reset"],
-input[type="button"],
-label[type="button"] {
-	border: none;
-	border-radius: 5px;
-	background-color: var(--accent);
+textarea,
+select,
+input {
+	display: inline-block;
+	max-width: 100%;
+	margin-bottom: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
+	background-color: var(--bg);
+	box-shadow: none;
+	color: var(--text);
+	font-family: inherit;
 	font-size: 1rem;
-	color: var(--bg);
-	padding: 0.7rem 0.9rem;
-	margin: 0.5rem 0;
+	line-height: 1.5;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
 }
 
-button[disabled],
-[role="button"][aria-disabled="true"],
-input[type="submit"][disabled],
-input[type="reset"][disabled],
-input[type="button"][disabled],
-input[type="checkbox"][disabled],
-input[type="radio"][disabled],
-select[disabled] {
-	opacity: 0.5;
-	cursor: not-allowed;
+textarea:focus,
+select:focus,
+input:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+::placeholder {
+	color: var(--text-muted);
+	opacity: 1;
 }
 
 input:disabled,
 textarea:disabled,
 select:disabled {
+	opacity: 0.6;
 	cursor: not-allowed;
-	background-color: var(--disabled);
-}
-
-input[type="range"] {
-	padding: 0;
-}
-
-button:focus,
-button:enabled:hover,
-[role="button"]:focus,
-[role="button"]:not([aria-disabled="true"]):hover,
-input[type="submit"]:focus,
-input[type="submit"]:enabled:hover,
-input[type="reset"]:focus,
-input[type="reset"]:enabled:hover,
-input[type="button"]:focus,
-input[type="button"]:enabled:hover,
-label[type="button"]:focus,
-label[type="button"]:hover {
-	filter: brightness(1.4);
-	cursor: pointer;
-}
-
-textarea,
-select,
-input {
-	font-size: inherit;
-	font-family: inherit;
-	padding: 0.5rem;
-	margin-bottom: 0.5rem;
-	color: var(--text);
-	background-color: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 5px;
-	box-shadow: none;
-	max-width: 100%;
-	display: inline-block;
 }
 
 label {
 	display: block;
+	margin-bottom: 0.25rem;
+	font-size: var(--text-sm);
+	font-weight: 600;
 }
 
 textarea:not([cols]) {
@@ -77,68 +50,19 @@ textarea:not([cols]) {
 }
 
 select:not([multiple]) {
-	background-image: linear-gradient(45deg, transparent 49%, var(--text) 51%),
-		linear-gradient(135deg, var(--text) 51%, transparent 49%);
-	background-position: calc(100% - 15px), calc(100% - 10px);
-	background-size: 5px 5px, 5px 5px;
+	padding-right: 2rem;
+	background-image:
+		linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+		linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+	background-position:
+		calc(100% - 15px) 50%,
+		calc(100% - 10px) 50%;
+	background-size: 5px 5px;
 	background-repeat: no-repeat;
-	padding-right: 25px;
 }
 
-input[type="checkbox"],
-input[type="radio"] {
-	vertical-align: middle;
-	position: relative;
-	width: min-content;
-}
-
-input[type="checkbox"] + label,
-input[type="radio"] + label {
-	display: inline-block;
-}
-
-input[type="radio"] {
-	border-radius: 100%;
-}
-
-input[type="checkbox"]:checked,
-input[type="radio"]:checked {
-	background-color: var(--accent);
-}
-
-input[type="checkbox"]:checked::after {
-	content: " ";
-	width: 0.18em;
-	height: 0.32em;
-	border-radius: 0;
-	position: absolute;
-	top: 0.05em;
-	left: 0.17em;
-	background-color: transparent;
-	border-right: solid var(--bg) 0.08em;
-	border-bottom: solid var(--bg) 0.08em;
-	font-size: 1.8em;
-	transform: rotate(45deg);
-}
-
-input[type="radio"]:checked::after {
-	content: " ";
-	width: 0.25em;
-	height: 0.25em;
-	border-radius: 100%;
-	position: absolute;
-	top: 0.125em;
-	background-color: var(--bg);
-	left: 0.125em;
-	font-size: 32px;
-}
-
-@media only screen and (max-width: 720px) {
-	textarea,
-	select,
-	input {
-		width: 100%;
-	}
+input[type="range"] {
+	padding: 0;
 }
 
 input[type="color"] {
@@ -148,4 +72,68 @@ input[type="color"] {
 
 input[type="file"] {
 	border: 0;
+	padding-left: 0;
+}
+
+/* Checkboxes and radios, e.g. Markdown task lists. */
+
+input[type="checkbox"],
+input[type="radio"] {
+	position: relative;
+	width: 1.05em;
+	height: 1.05em;
+	margin: 0 0.4em 0 0;
+	padding: 0;
+	border-width: 1.5px;
+	border-radius: var(--radius-sm);
+	vertical-align: -0.15em;
+}
+
+input[type="radio"] {
+	border-radius: 50%;
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+	border-color: var(--accent);
+	background-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	top: 0.1em;
+	left: 0.3em;
+	width: 0.25em;
+	height: 0.5em;
+	border-right: 2px solid var(--accent-contrast);
+	border-bottom: 2px solid var(--accent-contrast);
+	transform: rotate(45deg);
+}
+
+input[type="radio"]:checked::after {
+	content: "";
+	position: absolute;
+	inset: 0.2em;
+	border-radius: 50%;
+	background-color: var(--accent-contrast);
+}
+
+input[type="checkbox"] + label,
+input[type="radio"] + label {
+	display: inline-block;
+}
+
+/* Task lists rendered from Markdown don't need bullets. */
+li:has(> input[type="checkbox"]:first-child) {
+	list-style: none;
+	margin-left: -1.4em;
+}
+
+@media (max-width: 720px) {
+	textarea,
+	select,
+	input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"]) {
+		width: 100%;
+	}
 }

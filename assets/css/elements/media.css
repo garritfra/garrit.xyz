@@ -2,34 +2,105 @@ img,
 video {
 	max-width: 100%;
 	height: auto;
-	border-radius: 5px;
+	border-radius: var(--radius);
+}
+
+iframe {
+	max-width: 100%;
+}
+
+audio {
+	display: block;
+	width: 100%;
+	margin-bottom: 0.5rem;
 }
 
 figure {
-	margin: 0;
+	margin: 2rem 0;
 	text-align: center;
 }
 
+/* Standalone Markdown images. Tall photos are capped so a single portrait
+   shot doesn't fill several screens; they stay centered at their aspect ratio. */
+.figure img {
+	display: block;
+	width: auto;
+	max-height: min(75vh, 36rem);
+	margin-inline: auto;
+}
+
+.figure + .figure {
+	margin-top: -0.75rem;
+}
+
 figcaption {
-	font-size: 0.9rem;
-	color: var(--text-light);
-	margin-bottom: 1rem;
+	margin-top: 0.5rem;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
 }
 
 blockquote {
-	margin: 2rem 0;
-	padding: 0.4rem 0.8rem;
-	border-left: 0.35rem solid var(--accent);
-	color: var(--text-light);
-	font-style: italic;
+	margin: 1.75rem 0;
+	padding: 0.125rem 0 0.125rem 1.25rem;
+	border-left: 3px solid var(--border-strong);
+	color: var(--text-muted);
+}
+
+blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+/* Callouts, see render-blockquote.html. */
+
+.callout {
+	--callout: var(--note);
+	padding: 0.875rem 1.125rem;
+	border: 1px solid color-mix(in srgb, var(--callout) 22%, var(--border));
+	border-left: 3px solid var(--callout);
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--callout) 7%, var(--bg));
+	color: var(--text);
+	font-size: 1rem;
+	line-height: 1.65;
+}
+
+.callout--tip {
+	--callout: var(--tip);
+}
+
+.callout--warning {
+	--callout: var(--warning);
+}
+
+.callout--summary {
+	--callout: var(--summary);
+}
+
+.callout > p:first-child > strong:first-child,
+.callout__title {
+	color: var(--callout);
+	font-weight: 650;
+}
+
+.callout__title {
+	margin-bottom: 0.25rem;
+}
+
+.callout code {
+	background-color: color-mix(in srgb, var(--callout) 10%, var(--code-bg));
 }
 
 cite {
-	font-size: 0.9rem;
-	color: var(--text-light);
+	color: var(--text-muted);
+	font-size: var(--text-sm);
 	font-style: normal;
 }
 
 dt {
-	color: var(--text-light);
+	font-weight: 600;
+}
+
+dd {
+	margin: 0 0 1em;
+	color: var(--text-muted);
 }

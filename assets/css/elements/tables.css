@@ -1,28 +1,67 @@
 table {
-	border-collapse: collapse;
 	display: block;
-	margin: 1.5rem 0;
-	overflow: auto;
 	width: 100%;
+	margin: 1.5rem 0 2rem;
+	overflow: auto;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
 }
 
 td,
 th {
-	border: 1px solid var(--border);
+	padding: 0.6rem 0.75rem;
+	border-bottom: 1px solid var(--border);
 	text-align: left;
-	padding: 0.5rem;
+	vertical-align: top;
 }
 
 th {
-	background-color: var(--accent-bg);
-	font-weight: bold;
+	border-bottom: 1px solid var(--border-strong);
+	font-weight: 600;
+	white-space: nowrap;
 }
 
-tr:nth-child(even) {
-	background-color: var(--accent-bg);
+/* Single short tokens like dates and numbers, see render-table.html. */
+.nowrap {
+	white-space: nowrap;
+}
+
+/* Text cells stay readable in narrow tables; the table scrolls instead. */
+td:not(.nowrap) {
+	min-width: 7.5rem;
+}
+
+/* Shadows at the edges show that a table or code block scrolls sideways.
+   The "local" layers cover them when scrolled to the respective end. */
+table,
+pre {
+	--scroll-bg: var(--bg);
+	--scroll-shadow: color-mix(in srgb, var(--text) 16%, transparent);
+	background:
+		linear-gradient(to right, var(--scroll-bg) 40%, transparent) left / 2.5rem 100% no-repeat local,
+		linear-gradient(to left, var(--scroll-bg) 40%, transparent) right / 2.5rem 100% no-repeat local,
+		radial-gradient(farthest-side at 0 50%, var(--scroll-shadow), transparent) left / 0.75rem 100% no-repeat scroll,
+		radial-gradient(farthest-side at 100% 50%, var(--scroll-shadow), transparent) right / 0.75rem 100% no-repeat scroll,
+		var(--scroll-bg);
+}
+
+pre {
+	--scroll-bg: var(--surface);
+}
+
+:is(td, th):first-child {
+	padding-left: 0;
+}
+
+:is(td, th):last-child {
+	padding-right: 0;
 }
 
 table caption {
-	font-weight: bold;
 	margin-bottom: 0.5rem;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	text-align: left;
 }
