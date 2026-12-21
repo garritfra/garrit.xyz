@@ -1,24 +1,19 @@
 on: [push, pull_request]
 
 name: Continuous integration
+
+env:
+  HUGO_VERSION: 0.172.4
+
 jobs:
   test-build:
     name: test build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
-        name: Checkout
-      - name: Cache Node Modules
-        id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: Install Dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm install
-      - name: Build
-        env:
-          GH_API_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+      - name: Install Hugo
         run: |
-          npm run build
+          curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i hugo.deb
+      - name: Build
+        run: hugo build --gc --minify --panicOnWarning --printPathWarnings

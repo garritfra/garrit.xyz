@@ -1,0 +1,31 @@
+<footer class="footer">
+	{{ partial "book-notice.html" . }}
+
+	<div class="footer__links">
+		<h3>Links of Interest</h3>
+		{{ partial "menu-list.html" site.Menus.links }}
+
+		<h3>Elsewhere</h3>
+		{{ partial "menu-list.html" site.Menus.elsewhere }}
+	</div>
+
+	<a href="{{ site.Params.book.membershipURL }}" target="_blank" rel="noopener">
+		<img
+			src="https://img.buymeacoffee.com/button-api/?text=Buy me a tea&emoji=&slug=garrit&button_colour=FFB300&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+			alt="Buy me a tea"
+			loading="lazy">
+	</a>
+
+	<p>
+		👻 Proud member of
+		<a href="https://darktheme.club/" target="_blank" rel="noopener">darktheme.club</a>
+		👻
+	</p>
+
+	<p>
+		© {{ site.Params.since }}-{{ now.Year }} {{ site.Copyright }}
+		<br>
+		<a href="{{ partial "url.html" (dict "page" (site.GetPage "/privacy")) }}">Privacy</a> |
+		<a href="{{ site.Params.repo }}" target="_blank" rel="noopener">Source Code</a>
+	</p>
+</footer>

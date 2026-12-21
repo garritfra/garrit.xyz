@@ -1,0 +1,55 @@
+.post-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.post-list__item {
+	margin-bottom: 1.5em;
+}
+
+.post-list__date {
+	display: block;
+	font-size: 0.9rem;
+	color: var(--text-light);
+}
+
+.tag-list,
+.horizontal-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 1em;
+	padding: 0;
+	list-style: none;
+}
+
+.tag-list {
+	justify-content: center;
+}
+
+@media (max-width: 768px) {
+	.tag-list {
+		justify-content: unset;
+	}
+}
+
+/* Links that look like buttons, used for post actions. */
+.button,
+.button:visited {
+	display: inline-block;
+	border: none;
+	border-radius: 5px;
+	background-color: var(--accent);
+	font-size: 1rem;
+	color: var(--bg);
+	padding: 0.7rem 0.9rem;
+	margin: 0.5rem 0;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button:hover,
+.button:focus {
+	filter: brightness(1.4);
+}

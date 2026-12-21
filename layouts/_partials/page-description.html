@@ -1,0 +1,9 @@
+{{- $description := site.Params.description }}
+{{- with .Description }}
+	{{- $description = . }}
+{{- else }}
+	{{- if and .IsPage (eq .Section "posts") }}
+		{{- $description = .Summary | plainify | htmlUnescape | truncate 160 }}
+	{{- end }}
+{{- end }}
+{{- return $description }}

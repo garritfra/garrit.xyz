@@ -1,7 +1,7 @@
 ---
 title: "git diff --ignore-all-space makes code review way easier"
 date: "2025-06-11"
-tags: "guide, note, til, git, tech, programming"
+tags: ["guide", "note", "til", "git", "tech", "programming"]
 ---
 
 I just learned a cool trick that I want to share. Let's review the diff of a file using `git diff`. I redacted most of it, but you probably found yourself in the situation of extremely long changes before:

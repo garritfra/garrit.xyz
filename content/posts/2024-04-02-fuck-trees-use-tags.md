@@ -1,7 +1,7 @@
 ---
 title: "Fuck trees, use tags"
 date: "2024-04-02"
-tags: "note, opinion, tech"
+tags: ["note", "opinion", "tech"]
 ---
 
 We've been trained to organize our files into a tree-like structure. A file can only exist once in the entire tree. It may have multiple contexts, but it can only exist once. Here's an example: you get a really important invoice for your car that you have to keep for your taxes. Where do you store this invoice alongside your other files?

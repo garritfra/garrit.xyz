@@ -1,7 +1,7 @@
 ---
 title: "Making family IT support effortless (and free)"
 date: "2025-09-15"
-tags: "note, life, tech"
+tags: ["note", "life", "tech"]
 ---
 
 Yesterday was one of those days where a family member had an issue with their computer. "It doesn't open when I click it" was all the information I had going into it. Debugging that through the telephone is just not happening.

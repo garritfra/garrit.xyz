@@ -1,0 +1,8 @@
+{{ define "body-attrs" }} data-not-found{{ end }}
+
+{{ define "main" }}
+<article class="page">
+	<h1>404 - Page Not Found</h1>
+	<a href="{{ partial "url.html" (dict "page" site.Home) }}">Go back home</a>
+</article>
+{{ end }}

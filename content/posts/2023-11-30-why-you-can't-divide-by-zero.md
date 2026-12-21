@@ -1,7 +1,8 @@
 ---
+url: "/posts/2023-11-30-why-you-can't-divide-by-zero.html"
 title: "Why you can't divide by zero"
 date: "2023-11-30"
-tags: "100DaysToOffload, note, til, math"
+tags: ["100DaysToOffload", "note", "til", "math"]
 ---
 
 I've always been wondering why dividing by zero is considered undefined. My intuitive answer would have always been "infinity" or "zero". I just had a discussion about this with a collegue who happens to have a degree in mathematics, and the way they explained it made it absolutely clear why it doesn't make sense to divide by zero.

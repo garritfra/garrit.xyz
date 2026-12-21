@@ -1,7 +1,7 @@
 ---
 title: "Dive Log: Vietnam"
 date: "2024-03-12"
-tags: "note, life, diving, divelog"
+tags: ["note", "life", "diving", "divelog"]
 ---
 
 So, after our [adventures in Phuket](/posts/2024-02-26-dive-log-phuket), we journeyed on to Nha Trang in Vietnam, where we also went diving.

@@ -2,30 +2,26 @@ on:
   push:
     branches:
       - main
+
 name: Deploy to Github Pages
+
+env:
+  HUGO_VERSION: 0.172.4
+
 jobs:
   deploy:
     name: deploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
-        name: Checkout
-      - name: Cache Node Modules
-        id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: Install Dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm install
-      - name: Build
+      - uses: actions/checkout@v7
+      - name: Install Hugo
         run: |
-          npm run build
-          touch out/.nojekyll
-          echo "garrit.xyz" > CNAME
+          curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i hugo.deb
+      - name: Build
+        run: hugo build --gc --minify --cleanDestinationDir
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4.8.0
         with:
           branch: gh-pages
-          folder: out
+          folder: public

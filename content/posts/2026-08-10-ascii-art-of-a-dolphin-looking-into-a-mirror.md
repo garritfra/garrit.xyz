@@ -1,7 +1,7 @@
 ---
 title: "ASCII art of a dolphin looking into a mirror"
 date: "2026-08-10"
-tags: "note, tech, llm, ai"
+tags: ["note", "tech", "llm", "ai"]
 ---
 
 Simon Willison has an amazing [personal benchmark](https://simonwillison.net/tags/pelican-riding-a-bicycle/) that he uses on any new AI model that comes out:

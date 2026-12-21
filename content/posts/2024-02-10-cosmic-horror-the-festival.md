@@ -1,7 +1,7 @@
 ---
 title: "Cosmic Horror: The Festival"
 date: "2024-02-10"
-tags: "note, quote, writing, review, horror"
+tags: ["note", "quote", "writing", "review", "horror"]
 ---
 
 > "The nethermost caverns are not for the fathoming of eyes that see; for their marvels are strange and terrific. Cursed the ground where dead thoughts live new and oddly bodied, and evil the mind that is held by no head."

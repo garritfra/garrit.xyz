@@ -1,7 +1,7 @@
 ---
 title: "Organizing multiple Git identities"
 date: "2023-10-13"
-tags: "100DaysToOffload, guide, note, til, git, tech"
+tags: ["100DaysToOffload", "guide", "note", "til", "git", "tech"]
 ---
 
 Here's a quick tip on how to manage multiple Git identities (e.g. personal, work, client1, client2).

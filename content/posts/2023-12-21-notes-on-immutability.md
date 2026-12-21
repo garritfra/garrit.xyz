@@ -1,7 +1,7 @@
 ---
 title: 'Notes on "Immutability Changes Everything"'
 date: "2023-12-21"
-tags: "100DaysToOffload, infrastructure, note, learnings, review, tech, papers"
+tags: ["100DaysToOffload", "infrastructure", "note", "learnings", "review", "tech", "papers"]
 ---
 
 > Published books are immutable. Accountants don't use erasers or they go to jail.

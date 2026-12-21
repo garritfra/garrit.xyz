@@ -1,7 +1,7 @@
 ---
 title: "A trick to manage frequently used prompts in Claude/ChatGPT"
 date: "2025-02-27"
-tags: "guide, note, tech, llm, ai"
+tags: ["guide", "note", "tech", "llm", "ai"]
 ---
 
 So far, whenever I wanted to recycle a prompt from another context in [Claude](https://www.anthropic.com/claude) (though this also applies to ChatGPT and some other LLMs), I went back in my conversation history, copied the prompt, pasted it in a new chat and adjusted the context. But I recently discovered that [Claude Projects](https://www.anthropic.com/news/projects) can be misused as "prompt templates", which makes it way easier to handle repetitive tasks.

@@ -1,7 +1,7 @@
 ---
 title: "Five Years of Blogging"
 date: "2024-04-07"
-tags: "note, books, writing, meta"
+tags: ["note", "books", "writing", "meta"]
 ---
 
 My blog just turned five years old! 🎉

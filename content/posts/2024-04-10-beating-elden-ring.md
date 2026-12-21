@@ -1,7 +1,7 @@
 ---
 title: "Beating Elden Ring"
 date: "2024-04-10"
-tags: "note, learnings, life, review, gaming"
+tags: ["note", "learnings", "life", "review", "gaming"]
 ---
 
 > **⚠️ WARNING ⚠️**: This post contains a lot of spoilers for the game Elden Ring.

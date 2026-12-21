@@ -1,7 +1,7 @@
 ---
 title: "On Seeking Order in Chaos"
 date: "2026-02-11"
-tags: "note, learnings, life"
+tags: ["note", "learnings", "life"]
 ---
 
 From my [notebook](https://garrit.xyz/posts/2023-09-09-everyday-carry-notebooks):

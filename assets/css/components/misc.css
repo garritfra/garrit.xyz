@@ -1,0 +1,43 @@
+.search input[type="search"],
+.search input[type="submit"] {
+	height: 2.5rem;
+	vertical-align: middle;
+}
+
+.search input[type="search"] {
+	margin-bottom: 0;
+}
+
+.notice img {
+	display: block;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+.heading-anchor {
+	margin-left: 0.3em;
+	font-size: 0.7em;
+	text-decoration: none;
+	opacity: 0;
+}
+
+:is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.heading-anchor:focus {
+	opacity: 0.6;
+}
+
+.snow {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.embed {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	border: 0;
+}

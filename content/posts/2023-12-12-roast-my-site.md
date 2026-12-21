@@ -1,7 +1,7 @@
 ---
 title: "Roast my Site!"
 date: "2023-12-12"
-tags: "100DaysToOffload, note, meta, writing, web, random"
+tags: ["100DaysToOffload", "note", "meta", "writing", "web", "random"]
 ---
 
 Let's try something: `#RoastMySite`!

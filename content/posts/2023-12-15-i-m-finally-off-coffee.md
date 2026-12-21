@@ -1,7 +1,7 @@
 ---
 title: "I'm finally off coffee"
 date: "2023-12-15"
-tags: "100DaysToOffload, note, life"
+tags: ["100DaysToOffload", "note", "life"]
 ---
 
 Disclaimer: There's no real story here — just a dump of my thoughts.
