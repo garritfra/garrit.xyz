@@ -1,8 +1,10 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Docker in plain english | Garrit's Notes</title><meta name=description content="Recently I saw some fellow Mastodon-users discussing resources and guides to get into the docker ecosystem. Given that most of my private infrastructure is …"><meta name=author content="Garrit Franke"><link rel=canonical href=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english><meta property="og:site_name" content="Garrit's Notes"><meta property="og:title" content="Docker in plain english"><meta property="og:description" content="Recently I saw some fellow Mastodon-users discussing resources and guides to get into the docker ecosystem. Given that most of my private infrastructure is …"><meta property="og:url" content="https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english"><meta property="og:type" content="article"><meta property="article:published_time" content="2022-05-02T00:00:00Z"><meta property="article:tag" content="guide"><meta property="article:tag" content="docker"><meta property="article:tag" content="infrastructure"><meta property="article:tag" content="100DaysToOffload"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=alternate type=application/rss+xml href=/rss.xml title="Garrit Franke"><link rel=webmention href=https://webmention.io/garrit.xyz/webmention><link rel=pingback href=https://webmention.io/garrit.xyz/xmlrpc><link rel=stylesheet href=/css/main.33e953b8288ebbb6196739322cfcc99f64050ba5e15cf08d34a9927552df1ce5.css integrity="sha256-M+lTuCiOu7YZZzkyLPzJn2QFC6XhXPCNNKmSdVLfHOU=" crossorigin=anonymous><script src=/js/main.4332c01655b941ebea5d44f3ca3a9f466ed84aa6c61b27c6c611f357e14ef821.js integrity="sha256-QzLAFlW5QevqXUTzyjqfRm7YSqbGGyfGxhHzV+FO+CE=" crossorigin=anonymous defer></script><script defer data-domain=garrit.xyz src=https://analytics.slashdev.space/js/plausible.js></script><script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script></head><body data-edit-url=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/_2022-05-02-docker-in-plain-english.md><header class=header><nav class=header__nav aria-label="Main navigation"><a href=/ class=header__logo>Garrit's Notes</a><ul class=header__links><li><a href=/posts/ aria-current=page>Blog</a></li><li><a href=/contact>Contact</a></li><li><a href=/links>More ...</a></li></ul></nav></header><main id=content><article class="page h-entry"><header class=page__info><h1 class=p-name>Docker in plain english</h1><a class=u-url href=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english><time class="page__date dt-published" datetime=2022-05-02>May 02 2022</time></a><ul class=tag-list aria-label=Tags><li><a href=/tags/guide rel=tag>#guide</a></li><li><a href=/tags/docker rel=tag>#docker</a></li><li><a href=/tags/infrastructure rel=tag>#infrastructure</a></li><li><a href=/tags/100DaysToOffload rel=tag>#100DaysToOffload</a></li></ul></header><div class="page__body e-content"><p>Recently I saw some fellow Mastodon-users discussing resources and guides to get
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Docker in plain english | Garrit's Notes</title><meta name=description content="Recently I saw some fellow Mastodon-users discussing resources and guides to get into the docker ecosystem. Given that most of my private infrastructure is …"><meta name=author content="Garrit Franke"><link rel=canonical href=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english><meta property="og:site_name" content="Garrit's Notes"><meta property="og:title" content="Docker in plain english"><meta property="og:description" content="Recently I saw some fellow Mastodon-users discussing resources and guides to get into the docker ecosystem. Given that most of my private infrastructure is …"><meta property="og:url" content="https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english"><meta property="og:type" content="article"><meta property="article:published_time" content="2022-05-02T00:00:00Z"><meta property="article:tag" content="guide"><meta property="article:tag" content="docker"><meta property="article:tag" content="infrastructure"><meta property="article:tag" content="100DaysToOffload"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=alternate type=application/rss+xml href=/rss.xml title="Garrit Franke"><link rel=webmention href=https://webmention.io/garrit.xyz/webmention><link rel=pingback href=https://webmention.io/garrit.xyz/xmlrpc><link rel=stylesheet href=/css/main.c73c631d67d3f39b7e0cdda46a90da7b46bbc3d718442b6baf58e520ecb7ab02.css integrity="sha256-xzxjHWfT85t+DN2kapDae0a7w9cYRCtrr1jlIOy3qwI=" crossorigin=anonymous><script src=/js/main.dbfbc12645e72a4c263dfc4903989f458f87be5f429754fe7a151707a4157c91.js integrity="sha256-2/vBJkXnKkwmPfxJA5ifRY+Hvl9Cl1T+ehUXB6QVfJE=" crossorigin=anonymous defer></script><script defer data-domain=garrit.xyz src=https://analytics.slashdev.space/js/plausible.js></script><script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script></head><body data-edit-url=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/_2022-05-02-docker-in-plain-english.md><a class=skip-link href=#content>Skip to content</a><header class="header full-bleed"><nav class=header__nav aria-label="Main navigation"><a href=/ class=header__logo>Garrit's Notes</a><ul class=header__links><li><a href=/posts/ aria-current=page>Blog</a></li><li><a href=/contact>Contact</a></li><li><a href=/links>More</a></li></ul></nav></header><main id=content><article class="page post h-entry"><header class=page__header><h1 class=p-name>Docker in plain english</h1><p class=page__meta><a class=u-url href=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english><time class=dt-published datetime=2022-05-02>May 2, 2022</time>
+</a><span class=page__meta-separator aria-hidden=true>·</span>
+<span>7 min read</span></p></header><ul class=tag-list aria-label=Tags><li><a href=/tags/guide rel=tag>#guide</a></li><li><a href=/tags/docker rel=tag>#docker</a></li><li><a href=/tags/infrastructure rel=tag>#infrastructure</a></li><li><a href=/tags/100DaysToOffload rel=tag>#100DaysToOffload</a></li></ul><details class=toc><summary>Contents</summary><nav id=TableOfContents><ul><li><a href=#docker-101>Docker 101</a></li><li><a href=#example-a-simple-nodejs-application>Example: A simple Node.js application</a></li><li><a href=#docker-compose-101>Docker Compose 101</a></li><li><a href=#how-i-deploy-my-services>How I deploy my services</a></li><li><a href=#conclusion>Conclusion</a></li></ul></nav></details><div class="page__body e-content"><p>Recently I saw some fellow Mastodon-users discussing resources and guides to get
 into the docker ecosystem. Given that most of my private infrastructure is built
 upon docker and docker-compose, I thought I&rsquo;d share how <strong>I</strong> use this tool. I
 will try to assume no prior container-knowledge, but if anything isn&rsquo;t clear to
-you, feel free to <a href=/contact>contact me</a>.</p><h2 id=docker-101>Docker 101</h2><p>First up: What on earth is Docker, and why should I use it?</p><p>Docker is a <em>container runtime</em>. It can be used to isolate system resources in a
+you, feel free to <a href=/contact>contact me</a>.</p><h2 id=docker-101>Docker 101 <a class=heading-anchor href=#docker-101 aria-label="Link to this section">#</a></h2><p>First up: What on earth is Docker, and why should I use it?</p><p>Docker is a <em>container runtime</em>. It can be used to isolate system resources in a
 reproducible manner, meaning if I containerize an application on my machine, I
 can be sure that it will function exactly the same on all machines. The benefits
 of this are obvious: You more or less eliminate all dependencies to a specific
@@ -14,11 +16,11 @@ machine. Each container is kind of like an operating system <strong>inside</stro
 actual operating system.</p><p>To describe what a container should look like, we need to write a &ldquo;recipe&rdquo; for
 it. In it, you describe a starting point from which you want to build upon, and
 the necessary steps to achieve the desired state. This &ldquo;recipe&rdquo; is called a
-<code>Dockerfile</code>. A very simple Dockerfile might look like this:</p><pre><code>FROM ubuntu
+<code>Dockerfile</code>. A very simple Dockerfile might look like this:</p><pre tabindex=0><code>FROM ubuntu
 
 RUN apt update &amp;&amp; apt upgrade -y
 
-CMD [&quot;echo&quot;, &quot;Hello World!&quot;]
+CMD [&#34;echo&#34;, &#34;Hello World!&#34;]
 </code></pre><p>If you now run <code>docker build -t hello-world .</code>, docker will take this recipe and
 build an <strong>image</strong> called &ldquo;hello-world&rdquo;. This image is a template that describes
 the state of your application. In our case, we take the definition provided by
@@ -28,51 +30,51 @@ commands in the Dockerfile do not run every time you launch a container! An
 image is the <strong>result</strong> of running the commands. The final instruction, <code>CMD</code>,
 is the command to run whenever you spawn a container, but more on that later.</p><p>Congrats! You just built your very first docker image. To verify that it&rsquo;s
 actually there, try running <code>docker image ls</code>. This will list all images on your
-system:</p><pre><code>➜  garrit.xyz git:(master) ✗ docker image ls
+system:</p><pre tabindex=0><code>➜  garrit.xyz git:(master) ✗ docker image ls
 REPOSITORY               TAG             IMAGE ID       CREATED          SIZE
 hello-world              latest          6e2240011a89   8 minutes ago    109MB
 </code></pre><p>An image doesn&rsquo;t really do anything on its own. You need to tell docker to
 construct a container out of that image. A container is essentially an
-<strong>instance</strong> of that image. Try running this command:</p><pre><code>docker run hello-world
+<strong>instance</strong> of that image. Try running this command:</p><pre tabindex=0><code>docker run hello-world
 </code></pre><p>And, as instructed with the <code>CMD</code> line, you should see the words &ldquo;Hello World!&rdquo;
 printed on the screen. You can verify that it&rsquo;s still there by running <code>docker ps -a</code>, which will list all containers on your system, including the one you
-just ran:</p><pre><code>CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS                      PORTS                                            NAMES
-05415bf66a91   hello-world              &quot;bash&quot;                   3 seconds ago    Exited (0) 2 seconds ago
+just ran:</p><pre tabindex=0><code>CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS                      PORTS                                            NAMES
+05415bf66a91   hello-world              &#34;bash&#34;                   3 seconds ago    Exited (0) 2 seconds ago
 </code></pre><p>&ldquo;This isn&rsquo;t really helpful!&rdquo;, I hear you yell. You&rsquo;re right, so let&rsquo;s look at a
-real world example.</p><h2 id=example-a-simple-nodejs-application>Example: A simple Node.js application</h2><p>A real world use case for a docker container is run your home-built application.
-Say we have a basic Node.js app that we wanted to containerize:</p><pre><code>.
+real world example.</p><h2 id=example-a-simple-nodejs-application>Example: A simple Node.js application <a class=heading-anchor href=#example-a-simple-nodejs-application aria-label="Link to this section">#</a></h2><p>A real world use case for a docker container is run your home-built application.
+Say we have a basic Node.js app that we wanted to containerize:</p><pre tabindex=0><code>.
 ├── app.js
 ├── package-lock.json
 └── package.json
-</code></pre><p>And your main setup-workflow for this application looks something like this:</p><pre><code>npm install
+</code></pre><p>And your main setup-workflow for this application looks something like this:</p><pre tabindex=0><code>npm install
 npm start
 </code></pre><p>Remember that a Dockerfile is a <strong>recipe</strong> of how an application is built. A
-corresponding recipe could look like this:</p><pre><code class=language-Dockerfile># Declare base image
-FROM node:16
-
-# Copy the application into the container
-COPY . .
-
-# Install dependencies
-RUN npm install
-
-# Launch the application
-CMD [&quot;npm&quot;, &quot;start&quot;]
-</code></pre><p>Like above, you can build this Dockerfile using <code>docker build -t testapp .</code>, or
-any name you&rsquo;d like to use.</p><blockquote><p><strong>Quick Tip</strong>: You might also want to add a <code>.Dockerignore</code> file, which lists
+corresponding recipe could look like this:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-Dockerfile data-lang=Dockerfile><span class=line><span class=cl><span class=c># Declare base image</span><span class=err>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=s>node:16</span><span class=err>
+</span></span></span><span class=line><span class=cl><span class=err>
+</span></span></span><span class=line><span class=cl><span class=c># Copy the application into the container</span><span class=err>
+</span></span></span><span class=line><span class=cl><span class=k>COPY</span> . .<span class=err>
+</span></span></span><span class=line><span class=cl><span class=err>
+</span></span></span><span class=line><span class=cl><span class=c># Install dependencies</span><span class=err>
+</span></span></span><span class=line><span class=cl><span class=k>RUN</span> npm install<span class=err>
+</span></span></span><span class=line><span class=cl><span class=err>
+</span></span></span><span class=line><span class=cl><span class=c># Launch the application</span><span class=err>
+</span></span></span><span class=line><span class=cl><span class=k>CMD</span> <span class=p>[</span><span class=s2>&#34;npm&#34;</span><span class=p>,</span> <span class=s2>&#34;start&#34;</span><span class=p>]</span><span class=err>
+</span></span></span></code></pre></div><p>Like above, you can build this Dockerfile using <code>docker build -t testapp .</code>, or
+any name you&rsquo;d like to use.</p><blockquote class="callout callout--tip"><p><strong>Quick Tip</strong>: You might also want to add a <code>.Dockerignore</code> file, which lists
 files and directories which should not be copied inside the container, just like
 a <code>.gitignore</code> file. I usually add <code>node_modules</code> since it will be recreated
 when building the image, and some files that are not relevant at runtime, like a
-README.</p></blockquote><p>Running <code>docker image ls</code> should now show the image you just created:</p><pre><code>REPOSITORY               TAG             IMAGE ID       CREATED             SIZE
+README.</p></blockquote><p>Running <code>docker image ls</code> should now show the image you just created:</p><pre tabindex=0><code>REPOSITORY               TAG             IMAGE ID       CREATED             SIZE
 testapp                  latest          463e68d86eee   5 minutes ago       857MB
 </code></pre><p>You can now &ldquo;run&rdquo; the image, which will result in a spawned container. Since
 Containers run in their own environment, they won&rsquo;t be able to receive any
 keystrokes by default, so you can&rsquo;t stop the application. To fix this, you can
 use the <code>-it</code> flags, which will establish an interactive session to the process
 inside the container. This makes it easier to stop the container after it is
-created:</p><pre><code>docker run -it testapp
+created:</p><pre tabindex=0><code>docker run -it testapp
 </code></pre><p>And voila! You should see the output of your application in the terminal. If
-you&rsquo;ve done some Node.js, this output might be familiar:</p><pre><code>➜  testapp git:(master) ✗ docker run -ti testapp
+you&rsquo;ve done some Node.js, this output might be familiar:</p><pre tabindex=0><code>➜  testapp git:(master) ✗ docker run -ti testapp
 
 &gt; testapp@1.0.0 start
 &gt; node app.js
@@ -83,12 +85,12 @@ a powerful networking engine, and each container has its own IP. You <em>could</
 figure out the IP of your container and access it like that. A simpler approach
 though is to just bind a port of your host machine to the container. For
 example, let&rsquo;s bind our port 4000 to port 8081 of the container. This can be
-done using the <code>-p</code> flag of the cli:</p><pre><code>docker run -p 4000:8081 -it testapp
-</code></pre><blockquote><p><strong>Quick Tip</strong>: To remember the order of the container- and the host-port, I
+done using the <code>-p</code> flag of the cli:</p><pre tabindex=0><code>docker run -p 4000:8081 -it testapp
+</code></pre><blockquote class="callout callout--tip"><p><strong>Quick Tip</strong>: To remember the order of the container- and the host-port, I
 always think of the container as laying on my desk. First, I grab the cable (the
 host machine) and then plug it into the container. Weird analogy, I know. But it
 really helped me make sense of this!</p></blockquote><p>If you now access <code>http://localhost:4000</code> on your host machine, you should see
-your application!</p><h2 id=docker-compose-101>Docker Compose 101</h2><p>Now that we&rsquo;ve looked at the basics of Docker, let&rsquo;s talk about Docker Compose.
+your application!</p><h2 id=docker-compose-101>Docker Compose 101 <a class=heading-anchor href=#docker-compose-101 aria-label="Link to this section">#</a></h2><p>Now that we&rsquo;ve looked at the basics of Docker, let&rsquo;s talk about Docker Compose.
 Docker Compose is a tool that allows you to define and manage multi-container
 applications. This means you can use a single docker-compose.yml file to define
 the services and dependencies of your application, and then use Docker Compose
@@ -97,32 +99,30 @@ have a complex application with multiple components that need to work together.
 With Docker Compose, you can specify the dependencies between your containers,
 as well as the ports, volumes, and other settings that they need to run
 properly. This makes it much easier to manage and maintain your application, and
-allows you to make changes to your environment quickly and easily.</p><p>Here is an example docker-compose.yml file for a simple Node.js application:</p><pre><code class=language-yaml>version: '3'
-services:
-  app:
-    build: .
-    ports:
-      - 3000:3000
-    volumes:
-      - .:/usr/src/app
-    command: npm start
-</code></pre><p>In this file, we define a single service called &ldquo;app&rdquo; that uses the Dockerfile
+allows you to make changes to your environment quickly and easily.</p><p>Here is an example docker-compose.yml file for a simple Node.js application:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl><span class=nt>version</span><span class=p>:</span><span class=w> </span><span class=s1>&#39;3&#39;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>services</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>app</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>build</span><span class=p>:</span><span class=w> </span><span class=l>.</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>ports</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=m>3000</span><span class=p>:</span><span class=m>3000</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>volumes</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=l>.:/usr/src/app</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>command</span><span class=p>:</span><span class=w> </span><span class=l>npm start</span><span class=w>
+</span></span></span></code></pre></div><p>In this file, we define a single service called &ldquo;app&rdquo; that uses the Dockerfile
 in the current directory to build an image. We then map port 3000 on the host
 machine to port 3000 on the container, mount the current directory as a volume,
-and specify the command to run when the container is started.</p><p>To start the containers defined in this docker-compose.yml file, you can run the following command:</p><pre><code>docker-compose up
+and specify the command to run when the container is started.</p><p>To start the containers defined in this docker-compose.yml file, you can run the following command:</p><pre tabindex=0><code>docker-compose up
 </code></pre><p>This will build the images, create the containers, and start all of the
-services. You can then access your application at http://localhost:3000.</p><p>To stop the containers and remove them, you can run the following command:</p><pre><code>docker-compose down
+services. You can then access your application at http://localhost:3000.</p><p>To stop the containers and remove them, you can run the following command:</p><pre tabindex=0><code>docker-compose down
 </code></pre><p>This will stop and remove the containers, as well as the networks and volumes
-that we&rsquo;ve created.</p><h2 id=how-i-deploy-my-services>How I deploy my services</h2><ul><li>Walkthrough of a simple deployment (miniflux?)</li><li>Traefik</li><li>Local volumes</li><li>Permissions</li></ul><h2 id=conclusion>Conclusion</h2><ul><li>Image size optimizations</li></ul><p>This is post 030 of <a href=https://100daystooffload.com/>#100DaysToOffload</a>.</p></div><ul class=horizontal-list><li><a class=button href="mailto:garrit@slashdev.space?subject=Re%3A%20Docker%20in%20plain%20english">💌️ Reply via E-Mail</a></li><li><button type=button data-share data-title="Docker in plain english" data-url=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english hidden>🔗 Share</button></li><li><a class=button href=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/_2022-05-02-docker-in-plain-english.md>✏️ Fix Typo</a></li></ul><hr><h2>Continue Reading</h2><ul class=post-list><li class=post-list__item><time class=post-list__date datetime=2023-03-30>Mar 30 2023</time>
-<a href=/posts/2023-03-30-designing-resilient-cloud-infrastructure>Designing resilient cloud infrastructure</a></li><li class=post-list__item><time class=post-list__date datetime=2023-03-10>Mar 10 2023</time>
-<a href=/posts/2023-03-10-debugging-ecs-tasks>Debugging ECS Tasks</a></li><li class=post-list__item><time class=post-list__date datetime=2023-03-04>Mar 04 2023</time>
-<a href=/posts/2023-03-04-pods-vs.-containers>Pods vs. Containers</a></li><li class=post-list__item><time class=post-list__date datetime=2023-03-03>Mar 03 2023</time>
-<a href=/posts/2023-03-03-notes-on-containerizing-php-applications>Notes on containerizing PHP applications</a></li><li class=post-list__item><time class=post-list__date datetime=2022-09-30>Sep 30 2022</time>
-<a href=/posts/2022-09-30-debugging-docker-images>Debugging Docker images</a></li></ul></article></main><footer class=footer><div class=notice><p>I invite you to read my new book
-<a href=https://www.buymeacoffee.com/garrit/e/233695 target=_blank rel=noopener>Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</a>.
-Becoming a member on
-<a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener>Buy Me a Coffee</a>
-will grant you free access to the book!</p><a href=https://www.buymeacoffee.com/garrit/extras><img src=/images/five-years-of-blogging-cover-3d_hu_95cf351cf4e2cb40.webp width=600 height=460 alt="Cover of Five Years of Blogging" loading=lazy decoding=async></a></div><div class=footer__links><h3>Links of Interest</h3><ul><li><a href=/rss.xml>RSS Feed</a></li><li><a href=/todo>Todo List</a></li><li><a href=https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D>PGP Key</a></li><li><a href=/guestbook>Guestbook</a></li><li><a href=/blogroll>Blogroll</a></li><li><a href=/ctf>Capture the Flag</a></li></ul><h3>Elsewhere</h3><ul><li><a href=https://github.com/garritfra rel=me>Github</a></li><li><a href=https://www.linkedin.com/in/garritfranke/>LinkedIn</a></li><li><a href=https://fosstodon.org/@garritfra rel=me>Mastodon (ActivityPub)</a></li><li><a href=/contact>Contact</a></li></ul></div><a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a tea&emoji=&slug=garrit&button_colour=FFB300&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a tea" loading=lazy></a><p>👻 Proud member of
-<a href=https://darktheme.club/ target=_blank rel=noopener>darktheme.club</a>
-👻</p><p>© 2018-2026 Garrit Franke<br><a href=/privacy>Privacy</a> |
-<a href=https://github.com/garritfra/garrit.xyz target=_blank rel=noopener>Source Code</a></p></footer></body></html>
+that we&rsquo;ve created.</p><h2 id=how-i-deploy-my-services>How I deploy my services <a class=heading-anchor href=#how-i-deploy-my-services aria-label="Link to this section">#</a></h2><ul><li>Walkthrough of a simple deployment (miniflux?)</li><li>Traefik</li><li>Local volumes</li><li>Permissions</li></ul><h2 id=conclusion>Conclusion <a class=heading-anchor href=#conclusion aria-label="Link to this section">#</a></h2><ul><li>Image size optimizations</li></ul><p>This is post 030 of <a href=https://100daystooffload.com/>#100DaysToOffload</a>.</p></div><footer class=page__footer><ul class=button-row><li><a class=button href="mailto:garrit@slashdev.space?subject=Re%3A%20Docker%20in%20plain%20english">Reply via E-Mail</a></li><li><button class="button button--secondary" type=button data-share data-title="Docker in plain english" data-url=https://garrit.xyz/posts/_2022-05-02-docker-in-plain-english hidden>Share</button></li><li><a class="button button--secondary" href=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/_2022-05-02-docker-in-plain-english.md>Fix Typo</a></li></ul></footer><section class=page__section aria-labelledby=continue-reading><h2 class=section-title id=continue-reading>Continue Reading</h2><ul class=post-list><li class=post-list__item><a class=post-list__link href=/posts/2023-03-30-designing-resilient-cloud-infrastructure>Designing resilient cloud infrastructure</a>
+<time class=post-list__date datetime=2023-03-30>Mar 30, 2023</time></li><li class=post-list__item><a class=post-list__link href=/posts/2023-03-10-debugging-ecs-tasks>Debugging ECS Tasks</a>
+<time class=post-list__date datetime=2023-03-10>Mar 10, 2023</time></li><li class=post-list__item><a class=post-list__link href=/posts/2023-03-04-pods-vs.-containers>Pods vs. Containers</a>
+<time class=post-list__date datetime=2023-03-04>Mar 4, 2023</time></li><li class=post-list__item><a class=post-list__link href=/posts/2023-03-03-notes-on-containerizing-php-applications>Notes on containerizing PHP applications</a>
+<time class=post-list__date datetime=2023-03-03>Mar 3, 2023</time></li><li class=post-list__item><a class=post-list__link href=/posts/2022-09-30-debugging-docker-images>Debugging Docker images</a>
+<time class=post-list__date datetime=2022-09-30>Sep 30, 2022</time></li></ul></section></article></main><footer class="footer full-bleed"><div class=book><a class=book__cover href=https://www.buymeacoffee.com/garrit/extras tabindex=-1 aria-hidden=true><img src=/images/five-years-of-blogging-cover-3d_hu_7ee7161e3da3d437.webp width=240 height=284 alt loading=lazy decoding=async></a><div class=book__body><p class=book__label>My Book</p><p class=book__title>Five Years of Blogging</p><p class=book__text>Ideas, Opinions and Guides written 2019 to 2024. Becoming a member on Buy Me a Coffee grants you free access to the book!</p><ul class=button-row><li><a class="button button--small" href=https://www.buymeacoffee.com/garrit/e/233695 target=_blank rel=noopener>Get the book</a></li><li><a class="button button--small button--secondary" href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener>Buy me a tea</a></li></ul></div></div><div class=footer__columns><nav class=footer__column aria-labelledby=footer-links><h2 class=footer__heading id=footer-links>Links of Interest</h2><ul><li><a href=/rss.xml>RSS Feed</a></li><li><a href=/todo>Todo List</a></li><li><a href=https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D>PGP Key</a></li><li><a href=/guestbook>Guestbook</a></li><li><a href=/blogroll>Blogroll</a></li><li><a href=/ctf>Capture the Flag</a></li></ul></nav><nav class=footer__column aria-labelledby=footer-elsewhere><h2 class=footer__heading id=footer-elsewhere>Elsewhere</h2><ul><li><a href=https://github.com/garritfra rel=me>Github</a></li><li><a href=https://www.linkedin.com/in/garritfranke/>LinkedIn</a></li><li><a href=https://fosstodon.org/@garritfra rel=me>Mastodon (ActivityPub)</a></li><li><a href=/contact>Contact</a></li></ul></nav></div><div class=footer__bottom><p>© 2018–2026 Garrit Franke
+·
+<a href=/privacy>Privacy</a>
+·
+<a href=https://github.com/garritfra/garrit.xyz target=_blank rel=noopener>Source Code</a></p><p>👻 Proud member of
+<a href=https://darktheme.club/ target=_blank rel=noopener>darktheme.club</a></p></div></footer></body></html>

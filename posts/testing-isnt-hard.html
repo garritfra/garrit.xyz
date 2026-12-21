@@ -1,77 +1,80 @@
 <!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Testing isn't hard | Garrit's Notes</title><meta name=description content="“I write two tests before implementing a method”, “My project has 90% coverage”.
 I don’t know about you, but that’s something I don’t hear very often. But why …"><meta name=author content="Garrit Franke"><link rel=canonical href=https://garrit.xyz/posts/testing-isnt-hard><meta property="og:site_name" content="Garrit's Notes"><meta property="og:title" content="Testing isn't hard"><meta property="og:description" content="“I write two tests before implementing a method”, “My project has 90% coverage”.
-I don’t know about you, but that’s something I don’t hear very often. But why …"><meta property="og:url" content="https://garrit.xyz/posts/testing-isnt-hard"><meta property="og:type" content="article"><meta property="article:published_time" content="2019-11-08T00:00:00Z"><meta property="article:tag" content="javascript"><meta property="article:tag" content="guide"><meta property="article:tag" content="web"><meta property="article:tag" content="programming"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=alternate type=application/rss+xml href=/rss.xml title="Garrit Franke"><link rel=webmention href=https://webmention.io/garrit.xyz/webmention><link rel=pingback href=https://webmention.io/garrit.xyz/xmlrpc><link rel=stylesheet href=/css/main.33e953b8288ebbb6196739322cfcc99f64050ba5e15cf08d34a9927552df1ce5.css integrity="sha256-M+lTuCiOu7YZZzkyLPzJn2QFC6XhXPCNNKmSdVLfHOU=" crossorigin=anonymous><script src=/js/main.4332c01655b941ebea5d44f3ca3a9f466ed84aa6c61b27c6c611f357e14ef821.js integrity="sha256-QzLAFlW5QevqXUTzyjqfRm7YSqbGGyfGxhHzV+FO+CE=" crossorigin=anonymous defer></script><script defer data-domain=garrit.xyz src=https://analytics.slashdev.space/js/plausible.js></script><script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script></head><body data-edit-url=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/testing-isnt-hard.md><header class=header><nav class=header__nav aria-label="Main navigation"><a href=/ class=header__logo>Garrit's Notes</a><ul class=header__links><li><a href=/posts/ aria-current=page>Blog</a></li><li><a href=/contact>Contact</a></li><li><a href=/links>More ...</a></li></ul></nav></header><main id=content><article class="page h-entry"><header class=page__info><h1 class=p-name>Testing isn't hard</h1><a class=u-url href=https://garrit.xyz/posts/testing-isnt-hard><time class="page__date dt-published" datetime=2019-11-08>Nov 08 2019</time></a><ul class=tag-list aria-label=Tags><li><a href=/tags/javascript rel=tag>#javascript</a></li><li><a href=/tags/guide rel=tag>#guide</a></li><li><a href=/tags/web rel=tag>#web</a></li><li><a href=/tags/programming rel=tag>#programming</a></li></ul></header><div class="page__body e-content"><p>&ldquo;I write two tests before implementing a method&rdquo;, &ldquo;My project has 90% coverage&rdquo;.</p><p>I don&rsquo;t know about you, but that&rsquo;s something I don&rsquo;t hear very often. But why is that?</p><p>Testing is not even that difficult to do, but yet it is always coming short in my projects. About a year ago, I&rsquo;ve tried to implement tests in my React applications with little success, mostly because integrating <code>enzyme</code> and configuring it correctly is not that intuitive as a relatively new developer. I want to share my (partly opinionated) approach to JavaScript testing with <code>jest</code>, to get you started. In a later post I will demonstrate a way to implement <code>enzyme</code> into your React projects.</p><h1 id=the-basics-of-testing-javascript-functions>The basics of testing JavaScript functions</h1><p>To get started, you need a npm-project. I don&rsquo;t think I have to explain that, but just in case:</p><pre><code class=language-bash>mkdir awesome-testing-project
-cd awesome-testing-project
-npm init -y
-</code></pre><p>Of course, we need a unit we want to test. What about a method that returns the first element of an array?</p><pre><code class=language-js>module.exports = function firstElement(arr) {
-	return arr[1];
-};
-</code></pre><p>You already spotted a bug, huh? Let&rsquo;s keep it simple for now.</p><p>Install and initialize Jest, an open-source testing framework maintained by Facebook. When initializing, you should check every question with <code>y</code>.</p><pre><code class=language-bash>npm i --save-dev jest
-npx jest --init
-</code></pre><p>Next up, we need to define our first test. Conventionally, we create a folder named <code>__tests__</code> in the directory of the module we want to test. inside it, there should be a file named <code>&lt;module>.test.js</code>. Something like this:</p><pre><code class=language-bash>▶ tree
-.
-├── package.json
-└── src
-    ├── __tests__
-    │   └── firstElement.test.js
-    └── firstElement.js
-</code></pre><p>Jest provides global functions that do not need to be imported in a file. A simple test can look like this:</p><pre><code class=language-js>const firstElement = require(&quot;../firstElement.js&quot;);
-
-test(&quot;firstElement gets first element of array&quot;, () =&gt; {
-	expect(firstElement([1, 2])).toBe(1);
-});
-</code></pre><p><code>expect</code> is another word for <code>assert</code>. If you ask me, &ldquo;Expect firstElement of [1, 2] to be 1&rdquo; sounds reasonably english, doesn&rsquo;t it? After defining the test, all there is to do left is to run the <code>npm test</code> command, which has been created for us by running <code>npx jest --init</code> earlier.</p><pre><code class=language-bash>▶ npm test
-&gt; jest
-
- FAIL  src/__tests__/firstElement.test.js
-  ✕ firstElement (6ms)
-
-  ● firstElement
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 1
-    Received: 2
-
-      2 |
-      3 | test('firstElement', () =&gt; {
-    &gt; 4 |   expect(firstElement([1, 2])).toBe(1);
-        |                                ^
-      5 | });
-      6 |
-
-      at Object.&lt;anonymous&gt;.test (src/__tests__/firstElement.test.js:4:32)
-
-Test Suites: 1 failed, 1 total
-Tests:       1 failed, 1 total
-Snapshots:   0 total
-Time:        1.1s
-Ran all test suites.
-npm ERR! Test failed.  See above for more details.
-</code></pre><p>Whoops! Looks like we have found a bug! Let&rsquo;s fix it by adjusting the index of the return value in the firstElement function:</p><pre><code class=language-js>module.exports = function firstElement(arr) {
-	return arr[0];
-};
-</code></pre><p>And after rerunning <code>npm test</code>:</p><pre><code class=language-bash>▶ npm test
-&gt; jest
-
- PASS  src/__tests__/firstElement.test.js
-  ✓ firstElement (4ms)
-
-Test Suites: 1 passed, 1 total
-Tests:       1 passed, 1 total
-Snapshots:   0 total
-Time:        0.666s, estimated 2s
-Ran all test suites.
-</code></pre><p>Yay, your first unit test! Of course, there is much more to find out about the Jest framework. To see a full guide, read the <a href=https://jestjs.io/>official docs</a>.</p><p>I have prepared a <a href=https://github.com/garritfra/react-parcel-boilerplate>template repository</a> for building react apps. It also uses Jest to run tests, you don&rsquo;t have to worry about a thing! If you found this interesting, consider checking out my other blog posts, and/or check out my <a href=https://github.com/garritfra>GitHub</a>!</p></div><ul class=horizontal-list><li><a class=button href="mailto:garrit@slashdev.space?subject=Re%3A%20Testing%20isn%27t%20hard">💌️ Reply via E-Mail</a></li><li><button type=button data-share data-title="Testing isn't hard" data-url=https://garrit.xyz/posts/testing-isnt-hard hidden>🔗 Share</button></li><li><a class=button href=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/testing-isnt-hard.md>✏️ Fix Typo</a></li></ul><hr><h2>Continue Reading</h2><ul class=post-list><li class=post-list__item><time class=post-list__date datetime=2019-04-07>Apr 07 2019</time>
-<a href=/posts/fighting-array-functions-with-es6>Fighting Array Functions with ES6</a></li><li class=post-list__item><time class=post-list__date datetime=2024-09-24>Sep 24 2024</time>
-<a href=/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application>Installing MSSQL Client Drivers for a PHP Application</a></li><li class=post-list__item><time class=post-list__date datetime=2024-04-15>Apr 15 2024</time>
-<a href=/posts/2024-04-15-beware-of-base64-encoded-strings>Beware of base64 encoded strings</a></li><li class=post-list__item><time class=post-list__date datetime=2024-04-11>Apr 11 2024</time>
-<a href=/posts/2024-04-11-a-simple-search-bar>A simple search bar</a></li><li class=post-list__item><time class=post-list__date datetime=2023-06-01>Jun 01 2023</time>
-<a href=/posts/2023-06-01-single-page-applications-on-github-pages>Single Page Applications on GitHub Pages</a></li></ul></article></main><footer class=footer><div class=notice><p>I invite you to read my new book
-<a href=https://www.buymeacoffee.com/garrit/e/233695 target=_blank rel=noopener>Five Years of Blogging: Ideas, Opinions and Guides written 2019 to 2024</a>.
-Becoming a member on
-<a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener>Buy Me a Coffee</a>
-will grant you free access to the book!</p><a href=https://www.buymeacoffee.com/garrit/extras><img src=/images/five-years-of-blogging-cover-3d_hu_95cf351cf4e2cb40.webp width=600 height=460 alt="Cover of Five Years of Blogging" loading=lazy decoding=async></a></div><div class=footer__links><h3>Links of Interest</h3><ul><li><a href=/rss.xml>RSS Feed</a></li><li><a href=/todo>Todo List</a></li><li><a href=https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D>PGP Key</a></li><li><a href=/guestbook>Guestbook</a></li><li><a href=/blogroll>Blogroll</a></li><li><a href=/ctf>Capture the Flag</a></li></ul><h3>Elsewhere</h3><ul><li><a href=https://github.com/garritfra rel=me>Github</a></li><li><a href=https://www.linkedin.com/in/garritfranke/>LinkedIn</a></li><li><a href=https://fosstodon.org/@garritfra rel=me>Mastodon (ActivityPub)</a></li><li><a href=/contact>Contact</a></li></ul></div><a href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a tea&emoji=&slug=garrit&button_colour=FFB300&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a tea" loading=lazy></a><p>👻 Proud member of
-<a href=https://darktheme.club/ target=_blank rel=noopener>darktheme.club</a>
-👻</p><p>© 2018-2026 Garrit Franke<br><a href=/privacy>Privacy</a> |
-<a href=https://github.com/garritfra/garrit.xyz target=_blank rel=noopener>Source Code</a></p></footer></body></html>
+I don’t know about you, but that’s something I don’t hear very often. But why …"><meta property="og:url" content="https://garrit.xyz/posts/testing-isnt-hard"><meta property="og:type" content="article"><meta property="article:published_time" content="2019-11-08T00:00:00Z"><meta property="article:tag" content="javascript"><meta property="article:tag" content="guide"><meta property="article:tag" content="web"><meta property="article:tag" content="programming"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=alternate type=application/rss+xml href=/rss.xml title="Garrit Franke"><link rel=webmention href=https://webmention.io/garrit.xyz/webmention><link rel=pingback href=https://webmention.io/garrit.xyz/xmlrpc><link rel=stylesheet href=/css/main.c73c631d67d3f39b7e0cdda46a90da7b46bbc3d718442b6baf58e520ecb7ab02.css integrity="sha256-xzxjHWfT85t+DN2kapDae0a7w9cYRCtrr1jlIOy3qwI=" crossorigin=anonymous><script src=/js/main.dbfbc12645e72a4c263dfc4903989f458f87be5f429754fe7a151707a4157c91.js integrity="sha256-2/vBJkXnKkwmPfxJA5ifRY+Hvl9Cl1T+ehUXB6QVfJE=" crossorigin=anonymous defer></script><script defer data-domain=garrit.xyz src=https://analytics.slashdev.space/js/plausible.js></script><script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script></head><body data-edit-url=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/testing-isnt-hard.md><a class=skip-link href=#content>Skip to content</a><header class="header full-bleed"><nav class=header__nav aria-label="Main navigation"><a href=/ class=header__logo>Garrit's Notes</a><ul class=header__links><li><a href=/posts/ aria-current=page>Blog</a></li><li><a href=/contact>Contact</a></li><li><a href=/links>More</a></li></ul></nav></header><main id=content><article class="page post h-entry"><header class=page__header><h1 class=p-name>Testing isn't hard</h1><p class=page__meta><a class=u-url href=https://garrit.xyz/posts/testing-isnt-hard><time class=dt-published datetime=2019-11-08>Nov 8, 2019</time>
+</a><span class=page__meta-separator aria-hidden=true>·</span>
+<span>3 min read</span></p></header><ul class=tag-list aria-label=Tags><li><a href=/tags/javascript rel=tag>#javascript</a></li><li><a href=/tags/guide rel=tag>#guide</a></li><li><a href=/tags/web rel=tag>#web</a></li><li><a href=/tags/programming rel=tag>#programming</a></li></ul><div class="page__body e-content"><p>&ldquo;I write two tests before implementing a method&rdquo;, &ldquo;My project has 90% coverage&rdquo;.</p><p>I don&rsquo;t know about you, but that&rsquo;s something I don&rsquo;t hear very often. But why is that?</p><p>Testing is not even that difficult to do, but yet it is always coming short in my projects. About a year ago, I&rsquo;ve tried to implement tests in my React applications with little success, mostly because integrating <code>enzyme</code> and configuring it correctly is not that intuitive as a relatively new developer. I want to share my (partly opinionated) approach to JavaScript testing with <code>jest</code>, to get you started. In a later post I will demonstrate a way to implement <code>enzyme</code> into your React projects.</p><h1 id=the-basics-of-testing-javascript-functions>The basics of testing JavaScript functions</h1><p>To get started, you need a npm-project. I don&rsquo;t think I have to explain that, but just in case:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>mkdir awesome-testing-project
+</span></span><span class=line><span class=cl><span class=nb>cd</span> awesome-testing-project
+</span></span><span class=line><span class=cl>npm init -y
+</span></span></code></pre></div><p>Of course, we need a unit we want to test. What about a method that returns the first element of an array?</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-js data-lang=js><span class=line><span class=cl><span class=nx>module</span><span class=p>.</span><span class=nx>exports</span> <span class=o>=</span> <span class=kd>function</span> <span class=nx>firstElement</span><span class=p>(</span><span class=nx>arr</span><span class=p>)</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>	<span class=k>return</span> <span class=nx>arr</span><span class=p>[</span><span class=mi>1</span><span class=p>];</span>
+</span></span><span class=line><span class=cl><span class=p>};</span>
+</span></span></code></pre></div><p>You already spotted a bug, huh? Let&rsquo;s keep it simple for now.</p><p>Install and initialize Jest, an open-source testing framework maintained by Facebook. When initializing, you should check every question with <code>y</code>.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>npm i --save-dev jest
+</span></span><span class=line><span class=cl>npx jest --init
+</span></span></code></pre></div><p>Next up, we need to define our first test. Conventionally, we create a folder named <code>__tests__</code> in the directory of the module we want to test. inside it, there should be a file named <code>&lt;module>.test.js</code>. Something like this:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>▶ tree
+</span></span><span class=line><span class=cl>.
+</span></span><span class=line><span class=cl>├── package.json
+</span></span><span class=line><span class=cl>└── src
+</span></span><span class=line><span class=cl>    ├── __tests__
+</span></span><span class=line><span class=cl>    │   └── firstElement.test.js
+</span></span><span class=line><span class=cl>    └── firstElement.js
+</span></span></code></pre></div><p>Jest provides global functions that do not need to be imported in a file. A simple test can look like this:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-js data-lang=js><span class=line><span class=cl><span class=kr>const</span> <span class=nx>firstElement</span> <span class=o>=</span> <span class=nx>require</span><span class=p>(</span><span class=s2>&#34;../firstElement.js&#34;</span><span class=p>);</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nx>test</span><span class=p>(</span><span class=s2>&#34;firstElement gets first element of array&#34;</span><span class=p>,</span> <span class=p>()</span> <span class=p>=&gt;</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>	<span class=nx>expect</span><span class=p>(</span><span class=nx>firstElement</span><span class=p>([</span><span class=mi>1</span><span class=p>,</span> <span class=mi>2</span><span class=p>])).</span><span class=nx>toBe</span><span class=p>(</span><span class=mi>1</span><span class=p>);</span>
+</span></span><span class=line><span class=cl><span class=p>});</span>
+</span></span></code></pre></div><p><code>expect</code> is another word for <code>assert</code>. If you ask me, &ldquo;Expect firstElement of [1, 2] to be 1&rdquo; sounds reasonably english, doesn&rsquo;t it? After defining the test, all there is to do left is to run the <code>npm test</code> command, which has been created for us by running <code>npx jest --init</code> earlier.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>▶ npm <span class=nb>test</span>
+</span></span><span class=line><span class=cl>&gt; jest
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl> FAIL  src/__tests__/firstElement.test.js
+</span></span><span class=line><span class=cl>  ✕ firstElement <span class=o>(</span>6ms<span class=o>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>  ● firstElement
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    expect<span class=o>(</span>received<span class=o>)</span>.toBe<span class=o>(</span>expected<span class=o>)</span> // Object.is equality
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    Expected: <span class=m>1</span>
+</span></span><span class=line><span class=cl>    Received: <span class=m>2</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>      <span class=m>2</span> <span class=p>|</span>
+</span></span><span class=line><span class=cl>      <span class=m>3</span> <span class=p>|</span> test<span class=o>(</span><span class=s1>&#39;firstElement&#39;</span>, <span class=o>()</span> <span class=o>=</span>&gt; <span class=o>{</span>
+</span></span><span class=line><span class=cl>    &gt; <span class=m>4</span> <span class=p>|</span>   expect<span class=o>(</span>firstElement<span class=o>([</span>1, 2<span class=o>]))</span>.toBe<span class=o>(</span>1<span class=o>)</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=p>|</span>                                ^
+</span></span><span class=line><span class=cl>      <span class=m>5</span> <span class=p>|</span> <span class=o>})</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>      <span class=m>6</span> <span class=p>|</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>      at Object.&lt;anonymous&gt;.test <span class=o>(</span>src/__tests__/firstElement.test.js:4:32<span class=o>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>Test Suites: <span class=m>1</span> failed, <span class=m>1</span> total
+</span></span><span class=line><span class=cl>Tests:       <span class=m>1</span> failed, <span class=m>1</span> total
+</span></span><span class=line><span class=cl>Snapshots:   <span class=m>0</span> total
+</span></span><span class=line><span class=cl>Time:        1.1s
+</span></span><span class=line><span class=cl>Ran all <span class=nb>test</span> suites.
+</span></span><span class=line><span class=cl>npm ERR! Test failed.  See above <span class=k>for</span> more details.
+</span></span></code></pre></div><p>Whoops! Looks like we have found a bug! Let&rsquo;s fix it by adjusting the index of the return value in the firstElement function:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-js data-lang=js><span class=line><span class=cl><span class=nx>module</span><span class=p>.</span><span class=nx>exports</span> <span class=o>=</span> <span class=kd>function</span> <span class=nx>firstElement</span><span class=p>(</span><span class=nx>arr</span><span class=p>)</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>	<span class=k>return</span> <span class=nx>arr</span><span class=p>[</span><span class=mi>0</span><span class=p>];</span>
+</span></span><span class=line><span class=cl><span class=p>};</span>
+</span></span></code></pre></div><p>And after rerunning <code>npm test</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>▶ npm <span class=nb>test</span>
+</span></span><span class=line><span class=cl>&gt; jest
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl> PASS  src/__tests__/firstElement.test.js
+</span></span><span class=line><span class=cl>  ✓ firstElement <span class=o>(</span>4ms<span class=o>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>Test Suites: <span class=m>1</span> passed, <span class=m>1</span> total
+</span></span><span class=line><span class=cl>Tests:       <span class=m>1</span> passed, <span class=m>1</span> total
+</span></span><span class=line><span class=cl>Snapshots:   <span class=m>0</span> total
+</span></span><span class=line><span class=cl>Time:        0.666s, estimated 2s
+</span></span><span class=line><span class=cl>Ran all <span class=nb>test</span> suites.
+</span></span></code></pre></div><p>Yay, your first unit test! Of course, there is much more to find out about the Jest framework. To see a full guide, read the <a href=https://jestjs.io/>official docs</a>.</p><p>I have prepared a <a href=https://github.com/garritfra/react-parcel-boilerplate>template repository</a> for building react apps. It also uses Jest to run tests, you don&rsquo;t have to worry about a thing! If you found this interesting, consider checking out my other blog posts, and/or check out my <a href=https://github.com/garritfra>GitHub</a>!</p></div><footer class=page__footer><ul class=button-row><li><a class=button href="mailto:garrit@slashdev.space?subject=Re%3A%20Testing%20isn%27t%20hard">Reply via E-Mail</a></li><li><button class="button button--secondary" type=button data-share data-title="Testing isn't hard" data-url=https://garrit.xyz/posts/testing-isnt-hard hidden>Share</button></li><li><a class="button button--secondary" href=https://github.com/garritfra/garrit.xyz/edit/main/content/posts/testing-isnt-hard.md>Fix Typo</a></li></ul></footer><nav class=post-nav aria-label="Older and newer posts"><a class="post-nav__link post-nav__link--older" href=/posts/fighting-array-functions-with-es6 rel=prev><span class=post-nav__label>← Older</span>
+<span class=post-nav__title>Fighting Array Functions with ES6</span>
+</a><a class="post-nav__link post-nav__link--newer" href=/posts/quick-tip-terminal-pastebin rel=next><span class=post-nav__label>Newer →</span>
+<span class=post-nav__title>Quick Tip! Sharing terminal output with Termbin</span></a></nav><section class=page__section aria-labelledby=continue-reading><h2 class=section-title id=continue-reading>Continue Reading</h2><ul class=post-list><li class=post-list__item><a class=post-list__link href=/posts/fighting-array-functions-with-es6>Fighting Array Functions with ES6</a>
+<time class=post-list__date datetime=2019-04-07>Apr 7, 2019</time></li><li class=post-list__item><a class=post-list__link href=/posts/2024-09-24-installing-mssql-client-drivers-for-a-php-application>Installing MSSQL Client Drivers for a PHP Application</a>
+<time class=post-list__date datetime=2024-09-24>Sep 24, 2024</time></li><li class=post-list__item><a class=post-list__link href=/posts/2024-04-15-beware-of-base64-encoded-strings>Beware of base64 encoded strings</a>
+<time class=post-list__date datetime=2024-04-15>Apr 15, 2024</time></li><li class=post-list__item><a class=post-list__link href=/posts/2024-04-11-a-simple-search-bar>A simple search bar</a>
+<time class=post-list__date datetime=2024-04-11>Apr 11, 2024</time></li><li class=post-list__item><a class=post-list__link href=/posts/2023-06-01-single-page-applications-on-github-pages>Single Page Applications on GitHub Pages</a>
+<time class=post-list__date datetime=2023-06-01>Jun 1, 2023</time></li></ul></section></article></main><footer class="footer full-bleed"><div class=book><a class=book__cover href=https://www.buymeacoffee.com/garrit/extras tabindex=-1 aria-hidden=true><img src=/images/five-years-of-blogging-cover-3d_hu_7ee7161e3da3d437.webp width=240 height=284 alt loading=lazy decoding=async></a><div class=book__body><p class=book__label>My Book</p><p class=book__title>Five Years of Blogging</p><p class=book__text>Ideas, Opinions and Guides written 2019 to 2024. Becoming a member on Buy Me a Coffee grants you free access to the book!</p><ul class=button-row><li><a class="button button--small" href=https://www.buymeacoffee.com/garrit/e/233695 target=_blank rel=noopener>Get the book</a></li><li><a class="button button--small button--secondary" href=https://www.buymeacoffee.com/garrit target=_blank rel=noopener>Buy me a tea</a></li></ul></div></div><div class=footer__columns><nav class=footer__column aria-labelledby=footer-links><h2 class=footer__heading id=footer-links>Links of Interest</h2><ul><li><a href=/rss.xml>RSS Feed</a></li><li><a href=/todo>Todo List</a></li><li><a href=https://keys.openpgp.org/vks/v1/by-fingerprint/2218337E54AA1DBE207B404DBB54AF7EB0939F3D>PGP Key</a></li><li><a href=/guestbook>Guestbook</a></li><li><a href=/blogroll>Blogroll</a></li><li><a href=/ctf>Capture the Flag</a></li></ul></nav><nav class=footer__column aria-labelledby=footer-elsewhere><h2 class=footer__heading id=footer-elsewhere>Elsewhere</h2><ul><li><a href=https://github.com/garritfra rel=me>Github</a></li><li><a href=https://www.linkedin.com/in/garritfranke/>LinkedIn</a></li><li><a href=https://fosstodon.org/@garritfra rel=me>Mastodon (ActivityPub)</a></li><li><a href=/contact>Contact</a></li></ul></nav></div><div class=footer__bottom><p>© 2018–2026 Garrit Franke
+·
+<a href=/privacy>Privacy</a>
+·
+<a href=https://github.com/garritfra/garrit.xyz target=_blank rel=noopener>Source Code</a></p><p>👻 Proud member of
+<a href=https://darktheme.club/ target=_blank rel=noopener>darktheme.club</a></p></div></footer></body></html>
