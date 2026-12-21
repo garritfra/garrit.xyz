@@ -1,23 +1,56 @@
 {{ define "main" }}
-<article class="page h-entry">
-	<header class="page__info">
+<article class="page post h-entry">
+	<header class="page__header">
 		<h1 class="p-name">{{ .Title }}</h1>
-		<a class="u-url" href="{{ partial "url.html" (dict "page" . "absolute" true) }}">
-			<time class="page__date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
-		</a>
-		{{ partial "tag-list.html" . }}
+		<p class="page__meta">
+			<a class="u-url" href="{{ partial "url.html" (dict "page" . "absolute" true) }}">
+				<time class="dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" .Date }}</time>
+			</a>
+			<span class="page__meta-separator" aria-hidden="true">·</span>
+			<span>{{ .ReadingTime }} min read</span>
+		</p>
 	</header>
+
+	{{- /* Placed below the post on small screens, see page.css. */}}
+	{{ partial "tag-list.html" . }}
+
+	{{- if and (ge (len .Fragments.HeadingsMap) 3) (ge .WordCount 600) }}
+	<details class="toc">
+		<summary>Contents</summary>
+		{{ .TableOfContents }}
+	</details>
+	{{- end }}
 
 	<div class="page__body e-content">
 		{{ .Content }}
 	</div>
 
-	{{ partial "post-actions.html" . }}
+	<footer class="page__footer">
+		{{ partial "post-actions.html" . }}
+	</footer>
+
+	{{- if or .PrevInSection .NextInSection }}
+	<nav class="post-nav" aria-label="Older and newer posts">
+		{{- with .PrevInSection }}
+		<a class="post-nav__link post-nav__link--older" href="{{ partial "url.html" (dict "page" .) }}" rel="prev">
+			<span class="post-nav__label">← Older</span>
+			<span class="post-nav__title">{{ .LinkTitle }}</span>
+		</a>
+		{{- end }}
+		{{- with .NextInSection }}
+		<a class="post-nav__link post-nav__link--newer" href="{{ partial "url.html" (dict "page" .) }}" rel="next">
+			<span class="post-nav__label">Newer →</span>
+			<span class="post-nav__title">{{ .LinkTitle }}</span>
+		</a>
+		{{- end }}
+	</nav>
+	{{- end }}
 
 	{{- with partial "related-posts.html" . }}
-	<hr>
-	<h2>Continue Reading</h2>
-	{{ partial "post-list.html" . }}
+	<section class="page__section" aria-labelledby="continue-reading">
+		<h2 class="section-title" id="continue-reading">Continue Reading</h2>
+		{{ partial "post-list.html" (dict "pages" .) }}
+	</section>
 	{{- end }}
 </article>
 {{ end }}

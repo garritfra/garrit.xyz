@@ -5,9 +5,11 @@
 @import "elements/tables.css";
 @import "elements/forms.css";
 @import "elements/code.css";
+@import "elements/syntax.css";
 @import "elements/media.css";
 @import "elements/misc.css";
 
+@import "components/buttons.css";
 @import "components/header.css";
 @import "components/page.css";
 @import "components/footer.css";

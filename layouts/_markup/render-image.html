@@ -1,2 +1,16 @@
+{{- /*
+Standalone images become figures, with the image title as caption:
+![Description](/image.jpg "Caption")
+Images within text, like badges, stay inline.
+*/ -}}
+{{- if .IsBlock }}
+<figure class="figure">
+	<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+	{{- with .Title }}
+	<figcaption>{{ . }}</figcaption>
+	{{- end }}
+</figure>
+{{- else -}}
 <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" {{- with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}
 {{- /**/ -}}

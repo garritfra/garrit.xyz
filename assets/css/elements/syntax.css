@@ -1,0 +1,86 @@
+/*
+Syntax highlighting for the classes Chroma generates (see markup.highlight in
+hugo.toml). Colors come from tokens.css, so both color schemes match the site.
+Tokens Chroma can't parse (.err) are left unstyled on purpose.
+*/
+
+.highlight {
+	margin: 0 0 1.5rem;
+}
+
+.highlight pre {
+	margin: 0;
+}
+
+/* Comments */
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) {
+	color: var(--syntax-comment);
+	font-style: italic;
+}
+
+/* Keywords, preprocessor */
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .cp, .ow) {
+	color: var(--syntax-keyword);
+}
+
+/* Strings */
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .se) {
+	color: var(--syntax-string);
+}
+
+/* Numbers and constants */
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .l, .ld, .no) {
+	color: var(--syntax-number);
+}
+
+/* Functions */
+.chroma :is(.nf, .fm, .nd) {
+	color: var(--syntax-function);
+}
+
+/* Types, classes, builtins, namespaces */
+.chroma :is(.kt, .nc, .nb, .bp, .nn, .ne) {
+	color: var(--syntax-type);
+}
+
+/* Markup tags */
+.chroma .nt {
+	color: var(--syntax-tag);
+}
+
+/* Attributes, properties, variables */
+.chroma :is(.na, .py, .nv, .vc, .vg, .vi, .vm) {
+	color: var(--syntax-attribute);
+}
+
+/* Diffs */
+.chroma .gd {
+	color: var(--syntax-tag);
+	background-color: color-mix(in srgb, var(--syntax-tag) 12%, transparent);
+}
+
+.chroma .gi {
+	color: var(--syntax-string);
+	background-color: color-mix(in srgb, var(--syntax-string) 12%, transparent);
+}
+
+.chroma :is(.gh, .gu) {
+	color: var(--syntax-function);
+	font-weight: 600;
+}
+
+.chroma .ge {
+	font-style: italic;
+}
+
+.chroma .gs {
+	font-weight: 600;
+}
+
+/* Highlighted lines, e.g. ```js {hl_lines=[2]} */
+.chroma .hl {
+	display: block;
+	margin-inline: -1.25rem;
+	padding-inline: 1.25rem;
+	background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}

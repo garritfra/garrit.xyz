@@ -1,13 +1,15 @@
 {{ define "main" }}
 <article class="page">
-	<header class="page__info">
+	<header class="page__header">
 		<h1>#{{ .Title }}</h1>
-		<p>
+		<p class="page__meta">
+			<span>{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }}</span>
+			<span class="page__meta-separator" aria-hidden="true">·</span>
 			<a href="{{ partial "feed-url.html" . }}">RSS feed</a>
-			·
+			<span class="page__meta-separator" aria-hidden="true">·</span>
 			<a href="{{ partial "url.html" (dict "page" .Parent) }}">All tags</a>
 		</p>
 	</header>
-	{{ partial "post-list.html" .Pages.ByDate.Reverse }}
+	{{ partial "post-list.html" (dict "pages" .Pages.ByDate.Reverse) }}
 </article>
 {{ end }}

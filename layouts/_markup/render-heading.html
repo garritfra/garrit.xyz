@@ -1,0 +1,9 @@
+{{- /* Adds a link to each section, shown when hovering or focusing the heading. */ -}}
+<h{{ .Level }} id="{{ .Anchor }}"
+	{{- range $k, $v := .Attributes }}
+		{{- if and $v (ne $k "id") }}{{ printf " %s=%q" $k $v | safeHTMLAttr }}{{ end }}
+	{{- end }}>
+	{{- .Text }}
+	{{- if ge .Level 2 }} <a class="heading-anchor" href="#{{ .Anchor }}" aria-label="Link to this section">#</a>{{ end -}}
+</h{{ .Level }}>
+{{- /**/ -}}

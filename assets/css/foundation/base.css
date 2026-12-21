@@ -1,15 +1,21 @@
 html {
 	font-family: var(--sans-font);
-	scroll-behavior: smooth;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
 	color: var(--text);
 	background-color: var(--bg);
-	font-size: 1.15rem;
-	line-height: 1.5;
+	font-size: var(--text-base);
+	line-height: 1.7;
 	display: grid;
-	grid-template-columns: 1fr min(45rem, 90%) 1fr;
+	grid-template-columns:
+		1fr
+		min(var(--content-width), 100% - 2 * var(--gutter))
+		1fr;
+	grid-template-rows: auto 1fr auto;
+	min-height: 100vh;
 	margin: 0;
 	overflow-x: hidden;
 	-webkit-font-smoothing: antialiased;
@@ -20,42 +26,120 @@ body > * {
 	grid-column: 2;
 }
 
-a,
-a:visited {
+/* Full-width bands (header, footer) whose content lines up with the text column. */
+.full-bleed {
+	grid-column: 1 / -1;
+	padding-inline: max(var(--gutter), (100% - var(--content-width)) / 2);
+}
+
+main {
+	padding-block: 3rem 4rem;
+	min-width: 0;
+}
+
+/* Links */
+
+a {
 	color: var(--accent);
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-underline-offset: 0.2em;
+	transition:
+		color 0.15s ease,
+		text-decoration-color 0.15s ease;
 }
 
 a:hover {
-	text-decoration: none;
+	color: var(--accent-hover);
+	text-decoration-color: currentColor;
+}
+
+/* Headings */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	color: var(--text);
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	margin: 2.25em 0 0.75em;
+	text-wrap: balance;
 }
 
 h1 {
-	font-size: 3rem;
+	font-size: var(--text-2xl);
+	line-height: 1.15;
+	letter-spacing: -0.025em;
+	margin: 0 0 1.25rem;
 }
 
 h2 {
-	font-size: 2.6rem;
-	margin-top: 3rem;
+	font-size: 1.75rem;
+	letter-spacing: -0.02em;
 }
 
 h3 {
-	font-size: 2rem;
-	margin-top: 3rem;
+	font-size: 1.375rem;
+	margin-top: 2em;
 }
 
 h4 {
-	font-size: 1.44rem;
+	font-size: 1.125rem;
+	margin-top: 1.75em;
 }
 
-h5 {
-	font-size: 1.15rem;
-}
-
+/* Small headings use caps, so they still read as headings next to bold text. */
+h5,
 h6 {
-	font-size: 0.96rem;
+	margin-top: 1.75em;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* Section links, added by the heading render hook. */
+.heading-anchor {
+	margin-left: 0.3em;
+	color: var(--text-muted);
+	font-weight: 400;
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+:is(h2, h3, h4, h5, h6):hover > .heading-anchor,
+.heading-anchor:focus-visible {
+	opacity: 1;
+}
+
+.heading-anchor:hover {
+	color: var(--accent);
+}
+
+/* Leave room above headings when jumping to them. */
+:is(h2, h3, h4, h5, h6)[id] {
+	scroll-margin-top: 1.5rem;
+}
+
+/* Headings that directly follow another heading don't need the full gap. */
+:is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+	margin-top: 1em;
+}
+
+/* Text */
+
+p {
+	margin: 0 0 1.25em;
 }
 
 p,
+li,
 h1,
 h2,
 h3,
@@ -65,65 +149,73 @@ h6 {
 	overflow-wrap: break-word;
 }
 
-h1,
-h2,
-h3 {
-	line-height: 1.1;
+strong,
+b {
+	font-weight: 600;
 }
 
-@media only screen and (max-width: 720px) {
-	h1 {
-		font-size: 2.5rem;
-	}
-
-	h2 {
-		font-size: 2.1rem;
-	}
-
-	h3 {
-		font-size: 1.75rem;
-	}
-
-	h4 {
-		font-size: 1.25rem;
-	}
+small {
+	font-size: var(--text-sm);
 }
 
-strong {
-	font-weight: bold;
+/* Keep superscripts, e.g. footnote references, from stretching the line. */
+sup,
+sub {
+	line-height: 0;
 }
+
+.footnote-ref {
+	padding-inline: 0.1em;
+	font-size: 0.8em;
+	text-decoration: none;
+}
+
+.footnotes {
+	margin-top: 3rem;
+	color: var(--text-muted);
+	font-size: 0.9375rem;
+}
+
+.footnotes hr {
+	margin: 0 0 1.25rem;
+}
+
+.footnote-backref {
+	text-decoration: none;
+}
+
+/* Lists */
 
 ul,
 ol {
-	margin: 0 0 1em;
-	list-style-position: outside;
-	list-style-image: none;
-}
-
-ol {
-	padding-top: 0;
-	padding-right: 0;
-	padding-bottom: 0;
+	margin: 0 0 1.25em;
+	padding-left: 1.5em;
 }
 
 li {
-	padding-left: 0;
+	margin-bottom: 0.35em;
+	padding-left: 0.15em;
+}
+
+li::marker {
+	color: var(--text-muted);
 }
 
 li > ol,
 li > ul {
-	margin-left: 1.45rem;
-	margin-top: calc(1.45rem / 2);
-	margin-bottom: calc(1.45rem / 2);
-}
-
-li *:last-child {
-	margin-bottom: 0;
+	margin-top: 0.35em;
+	margin-bottom: 0.35em;
 }
 
 li > p {
-	margin-bottom: calc(1.45rem / 2);
+	margin-bottom: 0.5em;
 }
+
+li > :last-child {
+	margin-bottom: 0;
+}
+
+/* Utilities */
 
 .visually-hidden {
 	position: absolute;
@@ -132,4 +224,24 @@ li > p {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+.skip-link {
+	position: absolute;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 10;
+	padding: 0.5rem 0.875rem;
+	border-radius: var(--radius);
+	background-color: var(--accent);
+	color: var(--accent-contrast);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	text-decoration: none;
+	transform: translateY(-200%);
+}
+
+.skip-link:focus {
+	color: var(--accent-contrast);
+	transform: none;
 }

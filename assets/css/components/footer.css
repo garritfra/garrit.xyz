@@ -1,23 +1,134 @@
 .footer {
-	margin-top: 4rem;
-	padding: 2rem 1rem 1.5rem;
-	color: var(--text-light);
-	font-size: 0.9rem;
-	text-align: center;
+	padding-block: 3rem 2rem;
 	border-top: 1px solid var(--border);
+	background-color: var(--surface);
+	color: var(--text-muted);
+	font-size: 0.9375rem;
+	line-height: 1.6;
 }
 
 .footer a {
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.footer a:hover {
+	color: var(--text);
 	text-decoration: underline;
 }
 
-.footer__links {
-	text-align: left;
-	margin-bottom: 3rem;
+.footer__columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+	gap: 2rem 1.5rem;
+	margin-top: 2.5rem;
 }
 
-.footer__links ul {
+.footer__heading {
+	margin: 0 0 0.75rem;
+	color: var(--text);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.footer__column ul {
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+.footer__column li {
+	margin: 0 0 0.35rem;
+	padding: 0;
+}
+
+.footer__bottom {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	margin-top: 2.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--border);
+	font-size: var(--text-sm);
+}
+
+.footer__bottom p {
+	margin: 0;
+}
+
+.footer__bottom a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* Book promotion */
+
+.book {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background-color: var(--bg);
+}
+
+.book__cover {
+	flex-shrink: 0;
+	width: 6.5rem;
+}
+
+.book__cover img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 0;
+}
+
+.book__label {
+	margin: 0 0 0.25rem;
+	color: var(--accent);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.book__title {
+	margin: 0 0 0.375rem;
+	color: var(--text);
+	font-size: 1.0625rem;
+	font-weight: 650;
+	line-height: 1.35;
+}
+
+.book__text {
+	margin: 0 0 1rem;
+}
+
+.book .button-row a {
+	text-decoration: none;
+}
+
+.book .button-row .button {
+	color: var(--accent-contrast);
+}
+
+.book .button-row .button--secondary {
+	color: var(--text);
+}
+
+@media (max-width: 560px) {
+	.book {
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 1.25rem;
+	}
+
+	.book__cover {
+		width: 5.5rem;
+	}
 }

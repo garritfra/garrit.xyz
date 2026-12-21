@@ -1,14 +1,14 @@
 {{- $mailto := printf "mailto:%s?subject=%s" site.Params.email (replace (printf "Re: %s" .Title | urlquery) "+" "%20") }}
-<ul class="horizontal-list">
+<ul class="button-row">
 	<li>
-		<a class="button" href="{{ $mailto | safeURL }}">💌️ Reply via E-Mail</a>
+		<a class="button" href="{{ $mailto | safeURL }}">Reply via E-Mail</a>
 	</li>
 	<li>
-		<button type="button" data-share data-title="{{ .Title }}" data-url="{{ partial "url.html" (dict "page" . "absolute" true) }}" hidden>🔗 Share</button>
+		<button class="button button--secondary" type="button" data-share data-title="{{ .Title }}" data-url="{{ partial "url.html" (dict "page" . "absolute" true) }}" hidden>Share</button>
 	</li>
 	{{- with .File }}
 	<li>
-		<a class="button" href="{{ site.Params.editURL }}{{ .Path }}">✏️ Fix Typo</a>
+		<a class="button button--secondary" href="{{ site.Params.editURL }}{{ .Path }}">Fix Typo</a>
 	</li>
 	{{- end }}
 </ul>

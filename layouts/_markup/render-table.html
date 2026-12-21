@@ -1,0 +1,33 @@
+{{- /*
+Renders Markdown tables like Hugo's default, but keeps cells that hold a single
+short token, like dates or numbers, on one line. Otherwise "2024-02-16" breaks
+at its hyphens in narrow columns.
+*/ -}}
+{{- define "_partials/inline/table-cell.html" }}
+	{{- $plain := .cell.Text | plainify | htmlUnescape | strings.TrimSpace }}
+	{{- $nowrap := and $plain (not (findRE `\s` $plain 1)) (le (strings.RuneCount $plain) 24) }}
+	{{- $attrs := "" }}
+	{{- with .cell.Alignment }}{{ $attrs = printf ` style="text-align: %s"` . }}{{ end }}
+	{{- if $nowrap }}{{ $attrs = printf `%s class="nowrap"` $attrs }}{{ end }}
+	{{- printf "<%s%s>" .tag $attrs | safeHTML }}{{ .cell.Text }}{{ printf "</%s>" .tag | safeHTML }}
+{{- end }}
+<table
+	{{- range $k, $v := .Attributes }}
+		{{- if $v }}{{ printf " %s=%q" $k $v | safeHTMLAttr }}{{ end }}
+	{{- end }}>
+	<thead>
+		{{- range .THead }}
+		<tr>
+			{{- range . }}{{ partial "inline/table-cell.html" (dict "cell" . "tag" "th") }}{{ end }}
+		</tr>
+		{{- end }}
+	</thead>
+	<tbody>
+		{{- range .TBody }}
+		<tr>
+			{{- range . }}{{ partial "inline/table-cell.html" (dict "cell" . "tag" "td") }}{{ end }}
+		</tr>
+		{{- end }}
+	</tbody>
+</table>
+{{- /**/ -}}

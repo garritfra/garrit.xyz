@@ -1,15 +1,15 @@
 {{ define "main" }}
 <article class="page">
-	<header class="page__info">
+	<header class="page__header">
 		<h1>Filter posts by tag</h1>
+		<p class="page__lead">
+			Each tag also has its own RSS feed, under <code>/feeds/<em>tag</em>.xml</code>.
+		</p>
 	</header>
 	<ul class="tag-list">
 		{{- range .Data.Terms.ByCount }}
-		<li><a href="{{ partial "url.html" (dict "page" .Page) }}">{{ .Page.LinkTitle }} ({{ .Count }})</a></li>
+		<li><a href="{{ partial "url.html" (dict "page" .Page) }}">#{{ .Page.LinkTitle }} <span class="tag-list__count">{{ .Count }}</span></a></li>
 		{{- end }}
 	</ul>
-	<p>
-		Each tag also has its own RSS feed, under <code>/feeds/<em>tag</em>.xml</code>.
-	</p>
 </article>
 {{ end }}

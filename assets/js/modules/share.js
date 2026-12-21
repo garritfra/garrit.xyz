@@ -21,7 +21,7 @@ export default function share() {
 			} else {
 				await navigator.clipboard.writeText(data.url);
 				const label = button.textContent;
-				button.textContent = "✅ Link copied";
+				button.textContent = "Link copied";
 				setTimeout(() => (button.textContent = label), 2000);
 			}
 		} catch (error) {

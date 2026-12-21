@@ -1,0 +1,37 @@
+{{- /*
+Renders callouts. Two forms are supported:
+
+	> **Note**: Text      (the style used in existing posts)
+	> [!NOTE]             (GitHub-style alerts)
+	> Text
+
+Other blockquotes render as regular quotes.
+*/ -}}
+{{- $types := dict
+	"note" "note"
+	"update" "note"
+	"edit" "note"
+	"disclaimer" "note"
+	"important" "summary"
+	"tl;dr" "summary"
+	"tip" "tip"
+	"quick tip" "tip"
+	"warning" "warning"
+	"caution" "warning"
+}}
+{{- if eq .Type "alert" }}
+<blockquote class="callout callout--{{ index $types .AlertType | default "note" }}">
+	<p class="callout__title">{{ with .AlertTitle }}{{ . }}{{ else }}{{ .AlertType | strings.FirstUpper }}{{ end }}</p>
+	{{ .Text }}
+</blockquote>
+{{- else }}
+	{{- $type := "" }}
+	{{- with findRESubmatch `^\s*<p>\s*<strong>([^<]{2,24}?):?</strong>` .Text 1 }}
+		{{- $label := index (index . 0) 1 | lower | strings.TrimSpace }}
+		{{- $type = index $types $label }}
+	{{- end }}
+<blockquote {{- with $type }} class="callout callout--{{ . }}"{{ end }}>
+	{{ .Text }}
+</blockquote>
+{{- end }}
+{{- /**/ -}}
